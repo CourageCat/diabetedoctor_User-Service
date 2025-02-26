@@ -1,6 +1,1 @@
-﻿namespace UserService;
-
-public class GlobalUsing
-{
-    
-}
+﻿global using MicroElements.Swashbuckle.FluentValidation.AspNetCore;
