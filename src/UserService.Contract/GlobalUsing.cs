@@ -1,6 +1,2 @@
-﻿namespace UserService.Contract;
-
-public class GlobalUsing
-{
-    
-}
+﻿global using MediatR;
+global using UserService.Contract.Abstractions.Shared;
