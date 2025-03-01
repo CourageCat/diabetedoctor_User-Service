@@ -1,11 +1,13 @@
 using Carter;
 using UserService.DependencyInjection.Extensions;
+using UserService.Infrastructure.DependencyInjection.Extentions;
 using UserService.Presentation.Endpoints.Version_1;
 
 var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddWebService();
+builder.Services.AddInfrastuctureService();
 
 var app = builder.Build();
 

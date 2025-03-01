@@ -13,4 +13,8 @@
     <ItemGroup>
       <ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="DependencyInjection\Options\" />
+    </ItemGroup>
 </Project>
