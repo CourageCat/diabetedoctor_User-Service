@@ -4,8 +4,6 @@ using Swashbuckle.AspNetCore.SwaggerUI;
 using UserService.DependencyInjection.Options;
 
 namespace UserService.DependencyInjection.Extensions;
-
-
     public static class SwaggerExtensions
     {
         public static void AddSwagger(this IServiceCollection services)

@@ -1,11 +1,8 @@
-﻿
-using Carter;
-
-namespace UserService.DependencyInjection.Extensions;
+﻿namespace UserService.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions 
 {
-    public static IServiceCollection AddWebService(this IServiceCollection services)
+    public static IServiceCollection AddWebService(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddCarter();
 
@@ -17,6 +14,13 @@ public static class ServiceCollectionExtensions
             .AddFluentValidationRulesToSwagger()
             .AddEndpointsApiExplorer()
             .AddSwagger();
+
+        services.AddConfigureMediatR();
+        services.AddConfigurationAppSetting(configuration);
+
+        services.AddDatabaseConfiguration(configuration);
+        services.AddInfrastuctureService();
+        services.AddPersistenceServices();
 
         services
             .AddApiVersioning(options => options.ReportApiVersions = true)

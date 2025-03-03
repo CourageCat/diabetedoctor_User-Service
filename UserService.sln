@@ -1,5 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35707.178 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Web", "src\UserService.Web\UserService.Web.csproj", "{111A307F-9F4B-4BD5-B399-DA63D59A9785}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Application", "src\UserService.Application\UserService.Application.csproj", "{64C1D953-3304-4F3A-8B52-48B742929441}"
@@ -13,6 +16,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Domain", "src\UserService.Domain\UserService.Domain.csproj", "{839DF53B-F658-46D4-9B9D-AE42A5259F7A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Contract", "src\UserService.Contract\UserService.Contract.csproj", "{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4BE27587-31F8-4FC4-A5E9-3A545154AA28}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,5 +53,17 @@ Global
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{111A307F-9F4B-4BD5-B399-DA63D59A9785} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{64C1D953-3304-4F3A-8B52-48B742929441} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{3A1A524B-980B-4C35-9068-FF94AD7EADF7} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{079472C3-DD65-4D44-B3D6-1FC7564D4012} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{ACFB22DF-D9DE-40BD-8B3F-5CF8A978D212} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{839DF53B-F658-46D4-9B9D-AE42A5259F7A} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
+		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA} = {4BE27587-31F8-4FC4-A5E9-3A545154AA28}
 	EndGlobalSection
 EndGlobal

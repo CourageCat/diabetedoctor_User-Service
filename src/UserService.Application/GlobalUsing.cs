@@ -1,6 +1,16 @@
-﻿namespace UserService.Application;
-
-public class GlobalUsing
-{
-    
-}
+﻿global using UserService.Contract.Abstractions.Message;
+global using System.Linq.Expressions;
+global using Microsoft.Extensions.DependencyInjection;
+global using System.Reflection;
+global using FluentValidation;
+global using Mapster;
+global using UserService.Contract.Helpers;
+global using Microsoft.Extensions.Options;
+global using UserService.Contract.Abstractions.Shared;
+global using UserService.Contract.Common.Messages;
+global using UserService.Contract.Services.Commands;
+global using UserService.Contract.Settings;
+global using UserService.Contract.Services.Queries;
+global using UserService.Contract.Services.Responses;
+global using UserService.Application.Persistence;
+global using UserService.Domain.ValueObjects;
