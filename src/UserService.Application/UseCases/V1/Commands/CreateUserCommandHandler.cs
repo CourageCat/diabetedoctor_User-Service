@@ -21,8 +21,8 @@ public sealed class CreateUserCommandHandler
         var url = userSetting.Value.AvatarDefaultUrl;
 
         var avatar = Image.Of(url);
-        var user = Domain.Models.User.Create(Guid.NewGuid(), command.Email, command.FullName, command.Gender, avatar);
-
+        //var user = Domain.Models.User.Create(Guid.NewGuid(), command.Email, command.FullName, command.Gender, avatar);
+        var user = new Domain.Models.User();
         return user;
     }
 }
