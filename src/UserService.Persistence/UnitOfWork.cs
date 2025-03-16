@@ -4,10 +4,11 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable, IDisposable
 {
     private readonly ApplicationDbContext _context;
 
-    public UnitOfWork(ApplicationDbContext context, IUserRepository userRepository)
+    public UnitOfWork(ApplicationDbContext context, IUserRepository userRepository, IHospitalRepository hospitalRepository)
     {
         _context = context;
         UserRepository = userRepository;
+        HospitalRepository = hospitalRepository;
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -23,4 +24,6 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable, IDisposable
     }
 
     public IUserRepository UserRepository { get; }
+
+    public IHospitalRepository HospitalRepository { get; }
 }

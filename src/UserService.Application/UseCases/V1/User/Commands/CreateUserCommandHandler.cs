@@ -1,13 +1,15 @@
-﻿namespace UserService.Application.UseCases.V1.Commands;
+﻿using UserService.Contract.Services.User;
+
+namespace UserService.Application.UseCases.V1.User.Commands;
 
 public sealed class CreateUserCommandHandler
     (IOptions<UserSetting> userSetting, IUnitOfWork unitOfWork)
-    : ICommandHandler<CreateUserCommand>
+    : ICommandHandler<Command.CreateUserCommand>
 {
-    public async Task<Result> Handle(CreateUserCommand command, CancellationToken cancellationToken)
+    public async Task<Result> Handle(Command.CreateUserCommand command, CancellationToken cancellationToken)
     {
         var user = MapToUser(command);
-        
+
         unitOfWork.UserRepository.Add(user);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -16,8 +18,10 @@ public sealed class CreateUserCommandHandler
             UserMessage.CreateUserSuccessfully.GetMessage().Message));
     }
 
-    private Domain.Models.User MapToUser(CreateUserCommand command)
+    private Domain.Models.User MapToUser(Command.CreateUserCommand command)
     {
+        ArgumentNullException.ThrowIfNull(command);
+
         var url = userSetting.Value.AvatarDefaultUrl;
 
         var avatar = Image.Of(url);

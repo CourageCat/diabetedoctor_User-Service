@@ -22,7 +22,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>()
             .AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>))
-            .AddScoped<IUserRepository, UserRepository>();
+            .AddScoped<IUserRepository, UserRepository>()
+            .AddScoped<IHospitalRepository, HospitalRepository>();
 
         return services;
     }

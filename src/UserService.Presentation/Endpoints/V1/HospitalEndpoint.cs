@@ -1,20 +1,22 @@
-﻿namespace UserService.Presentation.Endpoints.Version_1;
+﻿using UserService.Contract.Services.Hospital;
 
-public static class UserEndpoints
+namespace UserService.Presentation.Endpoints.V1;
+
+public static class HospitalEndpoint
 {
-    private const string BaseUrl = "/api/v{version:apiVersion}/users";
+    private const string BaseUrl = "/api/v{version:apiVersion}/hospitals";
 
     public static IVersionedEndpointRouteBuilder MapUserApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("create-user", HandleCreateUserAsync);
+        group.MapPost("create-hospital", HandleCreateHospitalAsync);
 
         return builder;
     }
 
-    private static async Task<IResult> HandleCreateUserAsync(ISender sender, 
-        [FromBody] CreateUserCommand request)
+    private static async Task<IResult> HandleCreateHospitalAsync(ISender sender,
+        [FromBody] Command.CreateHospitalCommand request)
     {
         var result = await sender.Send(request);
         if (result.IsFailure)
@@ -39,7 +41,7 @@ public static class UserEndpoints
                         "Bab Request", StatusCodes.Status400BadRequest,
                         result.Error))
         };
- 
+
     private static ProblemDetails CreateProblemDetails(
         string title,
         int status,
@@ -53,5 +55,5 @@ public static class UserEndpoints
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };
-    
+
 }

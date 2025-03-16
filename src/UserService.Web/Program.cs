@@ -1,5 +1,5 @@
 using UserService.DependencyInjection.Extensions;
-using UserService.Presentation.Endpoints.Version_1;
+using UserService.Presentation.Endpoints.V1;
 
 var builder = WebApplication.CreateBuilder(args);
 
