@@ -1,19 +1,18 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using UserService.Contract.Abstractions.Kafka;
-using UserService.Infrastructure.DependencyInjection.Extensions;
-using UserService.Infrastructure.Services.Kafka;
+﻿using UserService.Infrastructure.EventBus;
+using UserService.Infrastructure.EventBus.Kafka;
 
-namespace UserService.Infrastructure.DependencyInjection.Extentions;
+namespace UserService.Infrastructure.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddInfrastuctureService(this IServiceCollection services)
+    public static void AddInfrastructureService(this IHostApplicationBuilder builder)
     {
-        services.AddKafka();
+        builder.AddKafkaSettingEventBus();
+        builder.AddKafkaProducer();
+        builder.AddKafkaEventPublisher();
+        builder.AddKafkaConsumer();
         
-        services.AddScoped<IProducerService, ProducerService>();
-        
-        
-        return services;
+        builder.Services.AddSingleton(typeof(IntegrationEventFactory<>));
+
     }
 }

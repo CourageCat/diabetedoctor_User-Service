@@ -16,5 +16,6 @@
 
     <ItemGroup>
       <Folder Include="DependencyInjection\Options\" />
+      <Folder Include="Services\" />
     </ItemGroup>
 </Project>

@@ -1,11 +1,12 @@
 ﻿using Asp.Versioning.Builder;
-using KafkaFlow;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using UserService.Contract.Abstractions.Kafka;
 using UserService.Contract.Abstractions.Shared;
+using UserService.Contract.EventBus.Abstractions;
+using UserService.Contract.EventBus.Abstractions.Message;
+using UserService.Contract.EventBus.Events.TodoIntegrationEvents;
 
 namespace UserService.Presentation.Endpoints.Version_1;
 
@@ -25,20 +26,9 @@ public static class UserEndpoints
         return builder;
     }
 
-    private static async Task Test(IProducerService producer)
+    private static async Task Test(IEventPublisher producer)
     {
-        await Task.WhenAll(
-            producer.ProduceAsync("cho_vy", "vy la th cho"),
-            producer.ProduceWithKeyAsync("cho_vy_1", new Guid().ToString(), "vy la th cho"),
-             producer.ProduceObjectAsync("cho_vy_2", new {name = "vy la th cho", age = 42}),
-             producer.ProduceObjectWithKeyAsync("cho_vy_2", new Guid().ToString() , new []
-             {
-                 new {name = "vy la th cho", age = 42},
-                 new {name = "vy la th cho", age = 42},
-                 new {name = "vy la th cho", age = 42},
-
-             }) 
-        );
+        await producer.PublishAsync("todo", new TodoExampleIntegrationEvent() { Id = Guid.NewGuid(), Example = "ABC" });
     }
 
     private static IResult HandlerFailure(Result result) =>
