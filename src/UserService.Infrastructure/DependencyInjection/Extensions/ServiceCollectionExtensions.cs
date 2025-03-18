@@ -1,7 +1,4 @@
-﻿using UserService.Infrastructure.EventBus;
-using UserService.Infrastructure.EventBus.Kafka;
-
-namespace UserService.Infrastructure.DependencyInjection.Extensions;
+﻿namespace UserService.Infrastructure.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
@@ -14,5 +11,7 @@ public static class ServiceCollectionExtensions
         
         builder.Services.AddSingleton(typeof(IntegrationEventFactory<>));
 
+        builder.Services
+          .AddSingleton<ICurrentTimeService, CurrentTimeService>();
     }
 }

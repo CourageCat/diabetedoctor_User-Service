@@ -1,6 +1,5 @@
 ﻿using UserService.Contract.EventBus.Events.TodoIntegrationEvents;
 
-
 namespace UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
 public class TodoSubscriber(

@@ -1,4 +1,5 @@
-﻿using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
+﻿using UserService.Contract.Settings;
+using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 

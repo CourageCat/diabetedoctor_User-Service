@@ -12,7 +12,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="UseCase\V1\Commands\" />
       <Folder Include="UseCase\V1\DomainEvents\" />
       <Folder Include="UseCase\V1\Queries\" />
     </ItemGroup>

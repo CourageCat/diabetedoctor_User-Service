@@ -1,5 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35707.178 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Web", "src\UserService.Web\UserService.Web.csproj", "{111A307F-9F4B-4BD5-B399-DA63D59A9785}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserService.Application", "src\UserService.Application\UserService.Application.csproj", "{64C1D953-3304-4F3A-8B52-48B742929441}"
@@ -48,5 +51,8 @@ Global
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D9C1AD87-F842-43E5-8F82-3EEEEEB191CA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal
