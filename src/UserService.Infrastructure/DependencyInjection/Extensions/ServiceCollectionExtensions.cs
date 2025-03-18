@@ -13,6 +13,5 @@ public static class ServiceCollectionExtensions
 
         builder.Services
           .AddSingleton<ICurrentTimeService, CurrentTimeService>();
-
     }
 }

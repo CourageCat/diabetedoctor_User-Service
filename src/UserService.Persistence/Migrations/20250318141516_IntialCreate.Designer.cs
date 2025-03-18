@@ -12,7 +12,7 @@ using UserService.Persistence;
 namespace UserService.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250313071617_IntialCreate")]
+    [Migration("20250318141516_IntialCreate")]
     partial class IntialCreate
     {
         /// <inheritdoc />
