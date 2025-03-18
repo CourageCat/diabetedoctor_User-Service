@@ -1,15 +1,11 @@
-using Carter;
-using UserService.Application.DependencyInjection.Extensions;
-using UserService.DependencyInjection.Extensions;
-using UserService.Infrastructure.DependencyInjection.Extensions;
-using UserService.Presentation.Endpoints.Version_1;
+using UserService.Contract.Exceptions.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-builder.Services.AddWebService();
+builder.AddWebService();
 builder.AddInfrastructureService();
 builder.AddApplicationService();
+builder.AddPersistenceServices();
 
 var app = builder.Build();
 
@@ -19,11 +15,23 @@ if (app.Environment.IsDevelopment())
     app.ConfigureSwagger();
 }
 
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapCarter();
-app.NewVersionedApi("UserService")
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.Map("/userservice", () =>
+{
+    return Results.Ok("Hello world");
+});
+
+app.NewVersionedApi("User")
     .MapUserApiV1();
 
+app.NewVersionedApi("Hospital")
+    .MapHospitalApiV1();
+
+
+app.UseHttpsRedirection();
 app.Run();

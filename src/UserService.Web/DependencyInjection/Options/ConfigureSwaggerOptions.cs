@@ -28,7 +28,7 @@ public class ConfigureSwaggerOptions : IConfigureOptions<SwaggerGenOptions>
             Format = "date",
             Example = new OpenApiString(DateOnly.MinValue.ToString())
         });
-
+        
         options.CustomSchemaIds(type => type.ToString().Replace("+", "."));
     }
 }

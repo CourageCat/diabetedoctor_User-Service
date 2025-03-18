@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using UserService.Contract.SettingOptions;
+using UserService.Contract.Settings;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 

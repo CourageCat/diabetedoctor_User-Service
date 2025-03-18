@@ -1,6 +1,12 @@
-﻿namespace UserService;
-
-public class GlobalUsing
-{
-    
-}
+﻿global using System.Linq.Expressions;
+global using UserService.Domain.Abstractions;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Diagnostics;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using UserService.Application.Persistence.Repository;
+global using UserService.Application.Persistence;
+global using UserService.Contract.Infrastructure.Services;
+global using UserService.Persistence.DependencyInjection.Options;
+global using UserService.Persistence.Interceptors;
+global using UserService.Persistence.Repositories;

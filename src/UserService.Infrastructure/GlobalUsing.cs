@@ -10,5 +10,9 @@ global using MediatR;
 // Assembly
 global using UserService.Contract.EventBus.Abstractions;
 global using UserService.Contract.EventBus.Abstractions.Message;
-global using UserService.Contract.SettingOptions;
+global using UserService.Contract.Infrastructure.Services;
+global using UserService.Contract.Settings;
+global using UserService.Infrastructure.EventBus;
+global using UserService.Infrastructure.EventBus.Kafka;
+global using UserService.Infrastructure.Services;
 

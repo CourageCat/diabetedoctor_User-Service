@@ -1,16 +1,8 @@
-﻿using Asp.Versioning.Builder;
-using MediatR;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using UserService.Contract.Abstractions.Shared;
-using UserService.Contract.EventBus.Abstractions;
-using UserService.Contract.EventBus.Abstractions.Message;
-using UserService.Contract.EventBus.Events.TodoIntegrationEvents;
+﻿using UserService.Contract.Services.User;
 
-namespace UserService.Presentation.Endpoints.Version_1;
+namespace UserService.Presentation.Endpoints.V1;
 
-public static class UserEndpoints
+public static class UserEndpoint
 {
     private const string BaseUrl = "/api/v{version:apiVersion}/users";
 
@@ -18,17 +10,19 @@ public static class UserEndpoints
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapGet(string.Empty, () => "Cho vy");
-        group.MapGet("test", Test).WithName("sdfhvbsdcvsdjgvsfvbsdkh");
-
-        // group.MapGet("get-user", HandleGetUserByEmailAsync);
+        group.MapPost("create-user", HandleCreateUserAsync);
 
         return builder;
     }
 
-    private static async Task Test(IEventPublisher producer)
+    private static async Task<IResult> HandleCreateUserAsync(ISender sender,
+        [FromBody] CreateUserCommand request)
     {
-        await producer.PublishAsync("todo", new TodoExampleIntegrationEvent() { Id = Guid.NewGuid(), Example = "ABC" });
+        var result = await sender.Send(request);
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
     }
 
     private static IResult HandlerFailure(Result result) =>
@@ -47,7 +41,7 @@ public static class UserEndpoints
                         "Bab Request", StatusCodes.Status400BadRequest,
                         result.Error))
         };
- 
+
     private static ProblemDetails CreateProblemDetails(
         string title,
         int status,
@@ -61,5 +55,5 @@ public static class UserEndpoints
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };
-    
+
 }
