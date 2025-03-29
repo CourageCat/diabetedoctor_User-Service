@@ -10,6 +10,10 @@ public class Hospital : DomainEntity<Guid>
     public string Email { get; private set; } = default!; // Địa chỉ Email của bệnh viện
     public Image Logo { get; private set; } = default!; // Logo của bệnh viện
 
+    // Khóa ngoại và mối quan hệ 1-1 User
+    public Guid UserId { get; private set; }
+    public User User { get; private set; } = default!;
+
     // Mối quan hệ 1-n với Doctor, 1 bệnh viện sẽ quản lí nhiều bác sĩ
     public ICollection<Doctor> Doctors { get; private set; } = [];
 
@@ -30,5 +34,10 @@ public class Hospital : DomainEntity<Guid>
         };
 
         return hospital;
+    }
+
+    public void AssignUser(Guid userId)
+    {
+        UserId = userId;
     }
 }

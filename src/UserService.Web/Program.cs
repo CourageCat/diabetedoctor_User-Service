@@ -32,6 +32,5 @@ app.NewVersionedApi("User")
 app.NewVersionedApi("Hospital")
     .MapHospitalApiV1();
 
-
 app.UseHttpsRedirection();
 app.Run();

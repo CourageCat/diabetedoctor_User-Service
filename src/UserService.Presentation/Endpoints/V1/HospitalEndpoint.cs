@@ -10,13 +10,13 @@ public static class HospitalEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("create-hospital", HandleCreateHospitalAsync);
+        group.MapPost("create-hospital", HandleCreateHospitalAsync).DisableAntiforgery();
 
         return builder;
     }
 
     private static async Task<IResult> HandleCreateHospitalAsync(ISender sender,
-        [FromBody] CreateHospitalCommand request)
+        [FromForm] CreateHospitalCommand request)
     {
         var result = await sender.Send(request);
         if (result.IsFailure)

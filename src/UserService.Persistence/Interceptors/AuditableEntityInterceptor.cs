@@ -2,7 +2,7 @@
 
 namespace UserService.Persistence.Interceptors;
 public sealed class AuditableEntityInterceptor
-    (ICurrentTimeService currentTime)
+    (ICurrentTimeService currentTimeService)
     : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -20,17 +20,17 @@ public sealed class AuditableEntityInterceptor
     public void UpdateEntities(DbContext? context)
     {
         if (context == null) return;
-
+        var date = DateTime.SpecifyKind(currentTimeService.GetCurrentTime(), DateTimeKind.Utc);
         foreach (var entry in context.ChangeTracker.Entries<IDomainEntity>())
         {
             if (entry.State == EntityState.Added)
             {
-                entry.Entity.CreatedDate = currentTime.GetCurrentTime();
+                entry.Entity.CreatedDate = date;
             }
 
             if (entry.State == EntityState.Added || entry.State == EntityState.Modified || entry.HasChangedOwnedEntities())
             {
-                entry.Entity.ModifiedDate = currentTime.GetCurrentTime();
+                entry.Entity.ModifiedDate = date;
             }
         }
     }

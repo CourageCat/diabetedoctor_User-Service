@@ -1,6 +1,6 @@
 ﻿global using System.Reflection;
-global using System.Reflection.Metadata;
 global using Microsoft.Extensions.DependencyInjection;
+global using MediatR;
 global using Microsoft.Extensions.Hosting;
 global using FluentValidation;
 global using System.Linq.Expressions;
@@ -15,3 +15,4 @@ global using UserService.Application.Persistence;
 global using UserService.Domain.ValueObjects;
 global using UserService.Contract.Exceptions.BussinessExceptions;
 global using UserService.Application.Persistence.Repository;
+
