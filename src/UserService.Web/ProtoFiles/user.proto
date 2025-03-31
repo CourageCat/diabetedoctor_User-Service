@@ -5,7 +5,7 @@ package UserService.Web.Protos;
 option csharp_namespace = "UserService.Web.Protos.cs";
 
 service UserProtoService {
-	rpc CreateMember (CreateMemberRequest) returns (CreateMemberResponse);
+	rpc CreateMember (CreateMemberRequest) returns (User);
 	rpc GetUserByEmail (GetUserByEmailRequest) returns (User);
 }
 
@@ -13,11 +13,6 @@ message CreateMemberRequest {
 	 string email = 1;
 	 string fullName = 2;
 	 string gender = 3;
-}
-
-message CreateMemberResponse {
-  bool success = 1;
-  string message = 2;
 }
 
 message GetUserByEmailRequest {

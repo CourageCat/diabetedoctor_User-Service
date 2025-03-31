@@ -10,7 +10,8 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<KafkaSetting>(configuration.GetSection(KafkaSetting.SectionName))
-            .Configure<UserSetting>(configuration.GetSection(UserSetting.SectionName));
+            .Configure<UserSetting>(configuration.GetSection(UserSetting.SectionName))
+            .Configure<HospitalSetting>(configuration.GetSection(HospitalSetting.SectionName));
 
         return services;
     }
@@ -18,6 +19,8 @@ public static class ServiceCollectionExtensions
     public static void AddWebService(this IHostApplicationBuilder builder)
     {
         builder.Services.AddConfigurationAppSetting(builder.Configuration);
+
+        builder.Services.AddGrpc();
 
         builder.Services.AddCarter();
 

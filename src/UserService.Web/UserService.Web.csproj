@@ -8,6 +8,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <None Remove="ProtoFiles\user.proto" />
+    </ItemGroup>
+
+    <ItemGroup>
 		<PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.12" />
@@ -26,6 +30,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="ProtoEndpoints\" />
+      <Protobuf Include="ProtoFiles\user.proto" GrpcServices="Server">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Protobuf>
     </ItemGroup>
 </Project>

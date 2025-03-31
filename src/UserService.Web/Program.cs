@@ -1,4 +1,5 @@
 using UserService.Contract.Exceptions.Middlewares;
+using UserService.ProtoEndpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,7 @@ app.UseAuthorization();
 app.MapCarter();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.MapGrpcService<UserProtoEndpoint>();
 
 app.Map("/userservice", () =>
 {

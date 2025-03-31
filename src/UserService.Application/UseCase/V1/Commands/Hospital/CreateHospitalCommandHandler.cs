@@ -4,16 +4,16 @@ using UserService.Contract.Services.User;
 namespace UserService.Application.UseCase.V1.Commands.Hospital;
 
 public sealed class CreateHospitalCommandHandler
-    (IUnitOfWork unitOfWork, ISender sender, IPublisher publisher)
+    (IUnitOfWork unitOfWork, ISender sender, IPublisher publisher, IOptions<HospitalSetting> hospitalSetting)
     : ICommandHandler<CreateHospitalCommand>
 {
     public async Task<Result> Handle(CreateHospitalCommand command, CancellationToken cancellationToken)
     {
-        // Gửi qua command user để tạo thông tin về user
-        var user = await sender.Send(new CreateUserCommand(command.Email, command.Name, "Male"), cancellationToken);
-        
         // Kiểm tra trước khi tạo tài khoản bệnh viện
         await ValidateBeforeCreateHospital(command);
+
+        // Gửi qua command user để tạo thông tin về user
+        var user = await sender.Send(new CreateUserCommand(command.Email, command.Name, "Male"), cancellationToken);
 
         // Tạo thông tin bệnh viện
         var hospitalEntity = MapToHospital(command, (Guid)user.Value.Data.User.Id);
@@ -61,7 +61,15 @@ public sealed class CreateHospitalCommandHandler
         await unitOfWork.SaveChangesAsync();
 
         // Gửi sự kiện đi
-        var hospitalCreatedEvent = new HospitalCreatedEvent(Guid.NewGuid());
+        var hospitalCreatedEvent = new HospitalCreatedEvent
+            (Id: Guid.NewGuid(),
+            HospitalName: hospitalEntity.Name,
+            Avatar: "",
+            Email: hospitalEntity.Email,
+            Password: hospitalSetting.Value.DefaultPassword,
+            UserId: hospitalEntity.UserId.ToString()
+        );
+
         await publisher.Publish(hospitalCreatedEvent);
         
         return true;

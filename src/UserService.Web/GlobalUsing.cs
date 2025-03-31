@@ -5,3 +5,5 @@ global using UserService.DependencyInjection.Extensions;
 global using UserService.Infrastructure.DependencyInjection.Extensions;
 global using UserService.Persistence.DependencyInjection.Extensions;
 global using UserService.Presentation.Endpoints.V1;
+global using Grpc.Core;
+global using MediatR;
