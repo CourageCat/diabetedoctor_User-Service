@@ -1,7 +1,6 @@
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
+﻿using System.Text.Json;
 
-namespace UserService.Contract.Exceptions.Middlewares;
+namespace UserService.Presentation.Middlewares;
 
 public class ExceptionHandlingMiddleware : IMiddleware
 {
@@ -19,7 +18,6 @@ public class ExceptionHandlingMiddleware : IMiddleware
         catch (Exception e)
         {
             _logger.LogError(e, e.Message);
-
             await HandleExceptionAsync(context, e);
         }
     }
@@ -50,7 +48,6 @@ public class ExceptionHandlingMiddleware : IMiddleware
             BadRequestException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             AuthorizeException => StatusCodes.Status401Unauthorized,
-            //Application.Exceptions.ValidationException => StatusCodes.Status422UnprocessableEntity,
             ValidationException => StatusCodes.Status400BadRequest,
             FormatException => StatusCodes.Status422UnprocessableEntity,
             _ => StatusCodes.Status500InternalServerError

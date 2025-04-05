@@ -4,7 +4,8 @@ namespace UserService.Presentation.Endpoints.V1;
 
 public static class UserEndpoint
 {
-    private const string BaseUrl = "/api/v{version:apiVersion}/users";
+    public const string ApiName = "users";
+    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapUserApiV1(this IVersionedEndpointRouteBuilder builder)
     {

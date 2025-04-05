@@ -1,4 +1,6 @@
-﻿namespace UserService.Domain.Models;
+﻿using UserService.Domain.Abstractions.Entities;
+
+namespace UserService.Domain.Models;
 
 public class BloodSugarLog : DomainEntity<Guid>
 {

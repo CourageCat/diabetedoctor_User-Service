@@ -1,5 +1,4 @@
-﻿using UserService.Contract.Settings;
-using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
+﻿using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 
@@ -7,15 +6,15 @@ public static class KafkaEventBusExtensions
 {
     public static void AddKafkaSettingEventBus(this IHostApplicationBuilder builder)
     {
-        builder.Services.Configure<KafkaSetting>(builder.Configuration.GetSection("KafkaSetting"));
+        builder.Services.Configure<KafkaSettings>(builder.Configuration.GetSection(KafkaSettings.SectionName));
     }
-    
+
     public static void AddKafkaProducer(this IHostApplicationBuilder builder)
     {
         builder.Services.AddSingleton<IProducer<string, EventEnvelope>>(sp =>
         {
-            var kafkaSetting = sp.GetRequiredService<IOptions<KafkaSetting>>();
-            
+            var kafkaSetting = sp.GetRequiredService<IOptions<KafkaSettings>>();
+
             if (kafkaSetting?.Value is null)
             {
                 throw new InvalidOperationException("Kafka configuration is missing.");
@@ -43,7 +42,7 @@ public static class KafkaEventBusExtensions
                 .Build();
         });
     }
-    
+
     public static void AddKafkaEventPublisher(this IHostApplicationBuilder builder)
     {
         builder.Services.AddTransient<IEventPublisher>(services => new KafkaEventPublisher(
@@ -51,12 +50,12 @@ public static class KafkaEventBusExtensions
             services.GetRequiredService<ILoggerFactory>().CreateLogger("EventPublisher")
         ));
     }
-    
+
     public static void AddKafkaConsumer(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddHostedService<TodoSubscriber>();
+        builder.Services.AddHostedService<UserCreatedSubscriber>();
     }
-    
+
     private class EventEnvelopeSerializer : ISerializer<EventEnvelope>
     {
         public byte[] Serialize(EventEnvelope data, SerializationContext context)

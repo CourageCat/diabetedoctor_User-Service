@@ -1,13 +1,17 @@
-﻿using UserService.Contract.EventBus.Abstractions;
-using UserService.Contract.EventBus.Events;
-using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital;
 
-namespace UserService.Application.UseCase.V1.DomainEvents;
+namespace UserService.Application.UseCase.V1.Events;
 
 public sealed class WhenHospitalChangedEventHandler
-    (IEventPublisher publisher)
     : IDomainEventHandler<HospitalCreatedEvent>
 {
+    private readonly IEventPublisher _publisher;
+
+    public WhenHospitalChangedEventHandler(IEventPublisher publisher)
+    {
+        _publisher = publisher;
+    }
+
     public async Task Handle(HospitalCreatedEvent hospitalCreatedEvent, CancellationToken cancellationToken)
     {
         // Gửi event đi sang auth service để tạo tài khoản
@@ -21,6 +25,6 @@ public sealed class WhenHospitalChangedEventHandler
             UserId = hospitalCreatedEvent.UserId
         };
 
-        await publisher.PublishAsync("create-hospital", hospitalRegisteredIntegrationEvent);
+        await _publisher.PublishAsync("create-hospital", hospitalRegisteredIntegrationEvent);
     }
 }

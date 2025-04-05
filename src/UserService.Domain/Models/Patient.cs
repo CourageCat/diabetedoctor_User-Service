@@ -1,4 +1,5 @@
-﻿using UserService.Domain.Enums;
+﻿using UserService.Domain.Abstractions.Entities;
+using UserService.Domain.Enums;
 
 namespace UserService.Domain.Models;
 

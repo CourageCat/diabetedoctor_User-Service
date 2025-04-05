@@ -1,14 +1,13 @@
+﻿
 namespace UserService.Persistence;
 
 public class UnitOfWork : IUnitOfWork, IAsyncDisposable, IDisposable
 {
     private readonly ApplicationDbContext _context;
 
-    public UnitOfWork(ApplicationDbContext context, IUserRepository userRepository, IHospitalRepository hospitalRepository)
+    public UnitOfWork(ApplicationDbContext context)
     {
         _context = context;
-        UserRepository = userRepository;
-        HospitalRepository = hospitalRepository;
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -22,8 +21,4 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable, IDisposable
         _context.Dispose();
         GC.SuppressFinalize(this);
     }
-
-    public IUserRepository UserRepository { get; }
-
-    public IHospitalRepository HospitalRepository { get; }
 }

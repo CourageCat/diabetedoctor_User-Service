@@ -12,8 +12,8 @@ using UserService.Persistence;
 namespace UserService.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250329094419_IntialCreate")]
-    partial class IntialCreate
+    [Migration("20250405172325_IntialCraete")]
+    partial class IntialCraete
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

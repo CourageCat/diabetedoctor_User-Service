@@ -1,7 +1,7 @@
 namespace UserService.Contract.Settings;
 
-public class HospitalSetting
+public class HospitalSettings
 {
-    public const string SectionName = "HospitalSetting";
+    public const string SectionName = "HospitalSettings";
     public string DefaultPassword { get; set; } = default!;
 }

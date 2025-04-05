@@ -1,4 +1,4 @@
-namespace UserService.Domain.Abstractions;
+namespace UserService.Domain.Abstractions.Entities;
 
 public interface IDomainEntity<T> : IDomainEntity
 {

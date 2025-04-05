@@ -1,4 +1,6 @@
-﻿namespace UserService.Domain.Models;
+﻿using UserService.Domain.Abstractions.Entities;
+
+namespace UserService.Domain.Models;
 
 public class Hospital : DomainEntity<Guid>
 {
@@ -20,7 +22,7 @@ public class Hospital : DomainEntity<Guid>
     // Tạo Object Hospital
     public static Hospital Create(Guid id, string name, string email,  string address, string description, string contactNumber, DateTime establishedDate)
     {
-        var logo = Image.Of("");
+        var logo = Image.Of("123");
         var hospital = new Hospital
         {
             Id = id,

@@ -1,5 +1,5 @@
-﻿using UserService.Contract.DTOs.UserDTOs;
+﻿using UserService.Contract.DTOs;
 
 namespace UserService.Contract.Services.User;
 
-public record GetInfoUserResponse(UserDTO User);
+public record GetInfoUserResponse(UserDto User);

@@ -4,7 +4,8 @@ namespace UserService.Presentation.Endpoints.V1;
 
 public static class HospitalEndpoint
 {
-    private const string BaseUrl = "/api/v{version:apiVersion}/hospitals";
+    public const string ApiName = "hospitals";
+    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
     
     public static IVersionedEndpointRouteBuilder MapHospitalApiV1(this IVersionedEndpointRouteBuilder builder)
     {

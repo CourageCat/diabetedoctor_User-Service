@@ -1,4 +1,3 @@
 ﻿namespace UserService.Contract.Services.User;
 
-public record CreateUserCommand(string Email, string FullName, string Gender) : ICommand<Success<GetInfoUserResponse>>;
-
+public record CreateUserCommand(Guid UserId, string Email, string FullName, GenderType Gender) : ICommand<Success<GetInfoUserResponse>>;

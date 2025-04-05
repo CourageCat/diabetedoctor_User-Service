@@ -1,14 +1,12 @@
-﻿using UserService.Contract.EventBus.Events.TodoIntegrationEvents;
+﻿namespace UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
-namespace UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
-
-public class TodoSubscriber(
-    ILogger<KafkaSubscriberBase<TodoExampleIntegrationEvent>> logger,
-    IOptions<KafkaSetting> kafkaSetting,
-    IntegrationEventFactory<TodoExampleIntegrationEvent> integrationEventFactory,
+public class UserCreatedSubscriber(
+    ILogger<KafkaSubscriberBase<UserCreatedIntegrationEvent>> logger,
+    IOptions<KafkaSettings> kafkaSetting,
+    IntegrationEventFactory<UserCreatedIntegrationEvent> integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase<TodoExampleIntegrationEvent>(logger, kafkaSetting, "todo", "todo-group")
+    : KafkaSubscriberBase<UserCreatedIntegrationEvent>(logger, kafkaSetting, "user.created", "user-group")
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
@@ -27,9 +25,9 @@ public class TodoSubscriber(
                 logger.LogWarning("Event type not found: {t}", messageValue.EventTypeName);
             }
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            Console.WriteLine(e.Message);
+            logger.LogError(ex, "An error occurred while processing the message.");
         }
     }
 }
