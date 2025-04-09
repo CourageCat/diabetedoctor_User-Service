@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Services.User;
 
-namespace UserService.Application.UseCase.V1.Commands.User;
+namespace UserService.Application.UseCases.V1.Commands.User;
 
 public sealed class CreateUserCommandHandler
     : ICommandHandler<CreateUserCommand, Success<GetInfoUserResponse>>

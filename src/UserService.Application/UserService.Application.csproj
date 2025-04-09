@@ -12,7 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="UseCase\V1\Queries\" />
+      <Folder Include="UseCases\V1\Queries\" />
     </ItemGroup>
 
 </Project>

@@ -5,14 +5,13 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>UserService</RootNamespace>
+        <UserSecretsId>5a4ce74b-df89-408c-b9ab-99a0183f5581</UserSecretsId>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+        <DockerfileContext>..\..</DockerfileContext>
+        <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
     </PropertyGroup>
 
     <ItemGroup>
-      <None Remove="ProtoFiles\user.proto" />
-    </ItemGroup>
-
-    <ItemGroup>
-		<PackageReference Include="Grpc.AspNetCore" Version="2.49.0" />
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.12" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.8" />
@@ -27,11 +26,5 @@
       <ProjectReference Include="..\UserService.Infrastructure\UserService.Infrastructure.csproj" />
       <ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
       <ProjectReference Include="..\UserService.Presentation\UserService.Presentation.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Protobuf Include="ProtoFiles\user.proto" GrpcServices="Server">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Protobuf>
     </ItemGroup>
 </Project>

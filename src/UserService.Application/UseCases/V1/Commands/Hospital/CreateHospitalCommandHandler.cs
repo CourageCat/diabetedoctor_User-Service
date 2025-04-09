@@ -1,7 +1,7 @@
 ﻿using UserService.Contract.Services.Hospital;
 using UserService.Contract.Services.User;
 
-namespace UserService.Application.UseCase.V1.Commands.Hospital;
+namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
 public sealed class CreateHospitalCommandHandler
     : ICommandHandler<CreateHospitalCommand>

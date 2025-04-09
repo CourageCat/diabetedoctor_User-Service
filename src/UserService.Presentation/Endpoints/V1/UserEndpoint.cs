@@ -13,6 +13,8 @@ public static class UserEndpoint
 
         group.MapPost("create-user", HandleCreateUserAsync);
 
+        group.MapGet("get-user", () => "Okk");
+
         return builder;
     }
 

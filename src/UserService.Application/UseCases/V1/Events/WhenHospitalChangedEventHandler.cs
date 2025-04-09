@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Services.Hospital;
 
-namespace UserService.Application.UseCase.V1.Events;
+namespace UserService.Application.UseCases.V1.Events;
 
 public sealed class WhenHospitalChangedEventHandler
     : IDomainEventHandler<HospitalCreatedEvent>

@@ -1,0 +1,6 @@
+services:
+  userservice.web:
+    image: ${DOCKER_REGISTRY-}userserviceweb
+    build:
+      context: .
+      dockerfile: src/UserService.Web/Dockerfile
