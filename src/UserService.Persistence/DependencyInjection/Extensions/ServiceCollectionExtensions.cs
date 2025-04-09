@@ -1,4 +1,5 @@
-using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using UserService.Domain.Abstractions;
 
 namespace UserService.Persistence.DependencyInjection.Extensions;
 
@@ -8,26 +9,21 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<ISaveChangesInterceptor, AuditableEntityInterceptor>();
 
-        // Regist InitialData
-        services.AddSingleton<InitialData>();
-
-        var connectionStrings = configuration.GetConnectionString("Database");
-
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
+            var connectionString = configuration.GetConnectionString("DatabaseConnectionString");
+
             options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
-            options.UseNpgsql(connectionStrings);
+            options.UseNpgsql(connectionString);
         });
     }
 
-    public static void AddPersistenceServices(this IHostApplicationBuilder builder)
+    public static void ConfigurePersistenceServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddDatabaseConfiguration(builder.Configuration);
 
-        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>()
-            .AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>))
-            .AddScoped<IUserRepository, UserRepository>()
-            .AddScoped<IHospitalRepository, HospitalRepository>();
-
+        builder.Services
+            .AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork))
+            .AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>));
     }
 }

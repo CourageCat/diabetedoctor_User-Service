@@ -1,22 +1,16 @@
-﻿
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using UserService.Contract.Settings;
-
-namespace UserService.Infrastructure.EventBus.Kafka;
+﻿namespace UserService.Infrastructure.EventBus.Kafka;
 
 public abstract class KafkaSubscriberBase<T> : BackgroundService
 {
     private readonly IConsumer<string, EventEnvelope> _consumer;
     private readonly ILogger<KafkaSubscriberBase<T>> _logger;
     private readonly string _topicName;
-    
-    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase<T>> logger, IOptions<KafkaSetting> kafkaSetting, string topicName, string groupId)
+
+    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase<T>> logger, IOptions<KafkaSettings> kafkaSetting, string topicName, string groupId)
     {
         _logger = logger;
         _topicName = topicName;
-        
+
         var consumerConfig = new ConsumerConfig
         {
             BootstrapServers = kafkaSetting.Value.BootstrapServer,
@@ -31,11 +25,11 @@ public abstract class KafkaSubscriberBase<T> : BackgroundService
         _consumer = new ConsumerBuilder<string, EventEnvelope>(consumerConfig)
             .SetValueDeserializer(new EventEnvelopeDeserializer()).Build();
     }
-    
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Subscribing to topics [{topic}]...", _topicName);
-        
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -74,13 +68,13 @@ public abstract class KafkaSubscriberBase<T> : BackgroundService
             {
                 _logger.LogError(ex, "Error subscribing to topics");
             }
-            
+
             await Task.Delay(3000, stoppingToken);
         }
         _consumer.Unsubscribe();
         _consumer.Close();
     }
-    
+
     protected abstract Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken);
 
     private class EventEnvelopeDeserializer : IDeserializer<EventEnvelope>

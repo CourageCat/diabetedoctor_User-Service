@@ -2,8 +2,9 @@
 
 public enum UserMessage
 {
-    [Message("Đã lấy thông tin người dùng thành công", "user01")]
+    [Message("Đã lấy thông tin người dùng thành công", "USERL_001")]
     GetUserSuccessfully,
-    [Message("Tạo thông tin người dùng thành công", "user02")]
+
+    [Message("Tạo thông tin người dùng thành công", "USERL_002")]
     CreateUserSuccessfully,
 }

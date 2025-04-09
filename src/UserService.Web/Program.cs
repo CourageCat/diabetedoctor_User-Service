@@ -1,37 +1,12 @@
-using UserService.Contract.Exceptions.Middlewares;
-
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddWebService();
-builder.AddInfrastructureService();
-builder.AddApplicationService();
-builder.AddPersistenceServices();
+builder.ConfigureWebService();
+builder.ConfigureApplicationService();
+builder.ConfigureInfrastructureService();
+builder.ConfigurePersistenceServices();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.ConfigureSwagger();
-}
+app.ConfigureMiddleware();
 
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapCarter();
-
-app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-app.Map("/userservice", () =>
-{
-    return Results.Ok("Hello world");
-});
-
-app.NewVersionedApi("User")
-    .MapUserApiV1();
-
-app.NewVersionedApi("Hospital")
-    .MapHospitalApiV1();
-
-
-app.UseHttpsRedirection();
 app.Run();

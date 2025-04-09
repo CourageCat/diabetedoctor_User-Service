@@ -4,19 +4,20 @@ namespace UserService.Presentation.Endpoints.V1;
 
 public static class HospitalEndpoint
 {
-    private const string BaseUrl = "/api/v{version:apiVersion}/hospitals";
+    public const string ApiName = "hospitals";
+    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
     
     public static IVersionedEndpointRouteBuilder MapHospitalApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("create-hospital", HandleCreateHospitalAsync);
+        group.MapPost("create-hospital", HandleCreateHospitalAsync).DisableAntiforgery();
 
         return builder;
     }
 
     private static async Task<IResult> HandleCreateHospitalAsync(ISender sender,
-        [FromBody] CreateHospitalCommand request)
+        [FromForm] CreateHospitalCommand request)
     {
         var result = await sender.Send(request);
         if (result.IsFailure)

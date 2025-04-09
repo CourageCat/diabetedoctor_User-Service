@@ -18,6 +18,12 @@ public class UserConfiguration : IEntityTypeConfiguration<Domain.Models.User>
                    .IsRequired();
            });
 
+        // Thiết lập mối quan hệ 1 - 1 với Hospital
+        builder
+            .HasOne(u => u.Hospital)
+            .WithOne(d => d.User)
+            .HasForeignKey<Hospital>(d => d.UserId);
+
         // Thiết lập mối quan hệ 1-1 với Doctor
         builder
             .HasOne(u => u.Doctor)

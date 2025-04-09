@@ -16,5 +16,6 @@
 
     <ItemGroup>
       <Folder Include="DependencyInjection\Options\" />
+      <Folder Include="EventBus\Kafka\EventSubscribers\" />
     </ItemGroup>
 </Project>

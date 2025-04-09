@@ -1,7 +1,4 @@
-﻿using UserService.Contract.Exceptions.Middlewares;
-using UserService.Contract.Settings;
-
-namespace UserService.DependencyInjection.Extensions;
+﻿namespace UserService.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions 
 {
@@ -9,13 +6,25 @@ public static class ServiceCollectionExtensions
      (this IServiceCollection services, IConfiguration configuration)
     {
         services
-            .Configure<KafkaSetting>(configuration.GetSection(KafkaSetting.SectionName))
-            .Configure<UserSetting>(configuration.GetSection(UserSetting.SectionName));
+            .Configure<UserSettings>(configuration.GetSection(UserSettings.SectionName))
+            .Configure<HospitalSettings>(configuration.GetSection(HospitalSettings.SectionName))
+            .Configure<KafkaSettings>(configuration.GetSection(KafkaSettings.SectionName));
 
         return services;
     }
 
-    public static void AddWebService(this IHostApplicationBuilder builder)
+    private static IServiceCollection AddSwaggerServices(this IServiceCollection services)
+    {
+        services
+            .AddSwaggerGenNewtonsoftSupport()
+            .AddFluentValidationRulesToSwagger()
+            .AddEndpointsApiExplorer()
+            .AddSwagger();
+
+        return services;
+    }
+
+    public static void ConfigureWebService(this IHostApplicationBuilder builder)
     {
         builder.Services.AddConfigurationAppSetting(builder.Configuration);
 
@@ -23,14 +32,7 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddScoped<ExceptionHandlingMiddleware>();
 
-        builder.Services.AddAuthorization();
-        builder.Services.AddAuthentication();
-
-        builder.Services
-            .AddSwaggerGenNewtonsoftSupport()
-            .AddFluentValidationRulesToSwagger()
-            .AddEndpointsApiExplorer()
-            .AddSwagger();
+        builder.Services.AddSwaggerServices();
 
         builder.Services
             .AddApiVersioning(options => options.ReportApiVersions = true)

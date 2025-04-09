@@ -141,7 +141,13 @@ namespace UserService.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Hospital");
                 });
@@ -211,9 +217,8 @@ namespace UserService.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Gender")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("Gender")
+                        .HasColumnType("integer");
 
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("boolean");
@@ -258,6 +263,12 @@ namespace UserService.Persistence.Migrations
 
             modelBuilder.Entity("UserService.Domain.Models.Hospital", b =>
                 {
+                    b.HasOne("UserService.Domain.Models.User", "User")
+                        .WithOne("Hospital")
+                        .HasForeignKey("UserService.Domain.Models.Hospital", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("UserService.Domain.ValueObjects.Image", "Logo", b1 =>
                         {
                             b1.Property<Guid>("HospitalId")
@@ -277,6 +288,8 @@ namespace UserService.Persistence.Migrations
 
                     b.Navigation("Logo")
                         .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Patient", b =>
@@ -326,6 +339,9 @@ namespace UserService.Persistence.Migrations
             modelBuilder.Entity("UserService.Domain.Models.User", b =>
                 {
                     b.Navigation("Doctor")
+                        .IsRequired();
+
+                    b.Navigation("Hospital")
                         .IsRequired();
 
                     b.Navigation("Patient")

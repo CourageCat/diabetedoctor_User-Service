@@ -6,12 +6,14 @@ public class KafkaEventPublisher(IProducer<string, EventEnvelope> producer, ILog
     {
         var json = JsonSerializer.Serialize(@event);
         logger.LogInformation("Publishing event {type} to topic {topic}: {event}", @event.GetType().Name, topic, json);
-        
+
         try
         {
-            await producer.ProduceAsync(topic, new Message<string, EventEnvelope> { Key = @event.EventId.ToString(), 
-                Value = new EventEnvelope(typeof(TEvent), json) }
-            );
+            await producer.ProduceAsync(topic, new Message<string, EventEnvelope>
+            {
+                Key = @event.EventId.ToString(),
+                Value = new EventEnvelope(typeof(TEvent), json)
+            });
 
             logger.LogInformation("Published event {@event}", @event.EventId);
         }
