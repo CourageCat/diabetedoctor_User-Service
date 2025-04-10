@@ -12,9 +12,7 @@ public static class UserEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
         group.MapPost("create-user", HandleCreateUserAsync);
-
-        group.MapGet("get-user", () => "Okk");
-
+        
         return builder;
     }
 

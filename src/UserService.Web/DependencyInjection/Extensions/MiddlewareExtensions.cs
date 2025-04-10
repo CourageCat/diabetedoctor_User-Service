@@ -4,10 +4,12 @@ public static class MiddlewareExtensions
 {
     public static void ConfigureMiddleware(this WebApplication app)
     {
-        if (app.Environment.IsDevelopment())
-        {
-            app.ConfigureSwagger();
-        }
+        //if (app.Environment.IsDevelopment())
+        //{
+        //    app.ConfigureSwagger();
+        //}
+
+        app.ConfigureSwagger();
 
         app.UseHttpsRedirection();
 
