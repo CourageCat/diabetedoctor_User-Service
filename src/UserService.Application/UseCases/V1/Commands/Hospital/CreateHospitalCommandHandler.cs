@@ -1,5 +1,5 @@
 ﻿using UserService.Contract.Services.Hospital;
-using UserService.Contract.Services.User;
+using UserService.Contract.Services.User.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
@@ -34,7 +34,7 @@ public sealed class CreateHospitalCommandHandler
 
         // Gửi qua command user để tạo thông tin về user
         var userId = Guid.NewGuid();
-        var user = await _sender.Send(new CreateUserCommand(userId, command.Email, command.Name, Contract.Common.Enums.GenderType.Male), cancellationToken);
+        var user = await _sender.Send(new CreateUserCommand(userId, command.Email, command.Name, Contract.Common.Enums.GenderType.Male, Contract.Common.Enums.RoleType.Hospital), cancellationToken);
 
         // Tạo thông tin bệnh viện
         var hospitalEntity = MapToHospital(command, (Guid)user.Value.Data.User.Id);

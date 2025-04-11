@@ -7,4 +7,7 @@ public enum UserMessage
 
     [Message("Tạo thông tin người dùng thành công", "USERL_002")]
     CreateUserSuccessfully,
+
+    [Message("Không tìm thấy thông tin người dùng", "USERL_003")]
+    UserNotFoundException,
 }

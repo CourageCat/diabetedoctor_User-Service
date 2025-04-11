@@ -1,4 +1,6 @@
-﻿using UserService.Contract.Services.User;
+﻿using UserService.Contract.Common.Enums;
+using UserService.Contract.Services.User.Commands;
+using UserService.Contract.Services.User.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.User;
 
@@ -43,7 +45,28 @@ public sealed class CreateUserCommandHandler
 
         var id = command.UserId;
         var avatar = Image.Of(url);
-        var user = Domain.Models.User.Create(id, command.Email, command.FullName, Domain.Enums.GenderType.Male, avatar, DateTime.UtcNow);
+
+        RoleType userRole = command.Role;
+
+        Domain.Models.User? user = null;
+
+        switch (userRole)
+        {
+            case RoleType.Patient:
+                user = Domain.Models.User.CreateWithRolePatient(id, command.Email, command.FullName, Domain.Enums.GenderType.Male, avatar, DateTime.UtcNow);
+                break;
+            case RoleType.Doctor:
+                user = Domain.Models.User.CreateWithRoleDoctor(id, command.Email, command.FullName, Domain.Enums.GenderType.Male, avatar, DateTime.UtcNow);
+                break;
+            case RoleType.Hospital:
+                user = Domain.Models.User.CreateWithRoleHospital(id, command.Email, command.FullName, Domain.Enums.GenderType.Male, avatar, DateTime.UtcNow);
+                break;
+            case RoleType.Admin:
+                break;
+            default:
+                throw new ArgumentException("Invalid role type");
+        }
+
         return user;
     }
 }

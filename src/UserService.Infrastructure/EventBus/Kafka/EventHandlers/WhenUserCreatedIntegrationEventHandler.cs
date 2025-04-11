@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.User;
+﻿using UserService.Contract.Services.User.Commands;
 
 namespace UserService.Infrastructure.EventBus.Kafka.EventHandlers;
 
