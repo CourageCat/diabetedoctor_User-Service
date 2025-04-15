@@ -6,7 +6,7 @@ public class UserCreatedSubscriber(
     IntegrationEventFactory<UserCreatedIntegrationEvent> integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase<UserCreatedIntegrationEvent>(logger, kafkaSetting, "user.created", "user-group")
+    : KafkaSubscriberBase<UserCreatedIntegrationEvent>(logger, kafkaSetting, "user-topic", "user-user-group")
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
