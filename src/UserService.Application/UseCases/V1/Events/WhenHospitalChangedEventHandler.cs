@@ -25,6 +25,6 @@ public sealed class WhenHospitalChangedEventHandler
             UserId = hospitalCreatedEvent.UserId
         };
 
-        await _publisher.PublishAsync("create-hospital", hospitalRegisteredIntegrationEvent);
+        await _publisher.PublishAsync("hospital-topic", hospitalRegisteredIntegrationEvent);
     }
 }
