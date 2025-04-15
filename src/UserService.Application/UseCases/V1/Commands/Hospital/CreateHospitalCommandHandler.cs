@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using System.Data.Entity.Core.Metadata.Edm;
+using UserService.Contract.Services.Hospital;
 using UserService.Contract.Services.User;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
