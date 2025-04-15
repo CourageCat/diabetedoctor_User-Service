@@ -6,3 +6,4 @@ riderModule.iml
 **/obj/
 
 .vs
+/src/UserService.Web/appsettings.Development.json
