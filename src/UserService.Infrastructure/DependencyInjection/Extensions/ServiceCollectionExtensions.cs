@@ -9,7 +9,7 @@ public static class ServiceCollectionExtensions
         builder.AddKafkaEventPublisher();
         builder.AddKafkaConsumer();
 
-        builder.Services.AddSingleton(typeof(IntegrationEventFactory<>));
+        builder.Services.AddSingleton(typeof(IntegrationEventFactory));
 
         return builder;
     }

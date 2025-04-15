@@ -22,5 +22,8 @@ public static class MiddlewareExtensions
 
         app.NewVersionedApi(HospitalEndpoint.ApiName)
             .MapHospitalApiV1();
+
+        app.NewVersionedApi(DoctorEndpoint.ApiName)
+            .MapDoctorApiV1();
     }
 }

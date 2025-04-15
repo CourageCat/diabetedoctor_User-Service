@@ -10,20 +10,8 @@ public static class UserEndpoint
     public static IVersionedEndpointRouteBuilder MapUserApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
-
-        group.MapPost("create-user", HandleCreateUserAsync);
         
         return builder;
-    }
-
-    private static async Task<IResult> HandleCreateUserAsync(ISender sender,
-        [FromBody] CreateUserCommand request)
-    {
-        var result = await sender.Send(request);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
     }
 
     private static IResult HandlerFailure(Result result) =>

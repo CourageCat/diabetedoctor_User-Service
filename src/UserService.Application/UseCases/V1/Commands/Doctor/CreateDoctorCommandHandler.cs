@@ -46,8 +46,8 @@ public sealed class CreateDoctorCommandHandler
         // Lưu xuống database và gửi sự kiện khi thông tin bác sĩ được tạo thành công
         await SaveAndSendEventToDatabaseAsync(doctorEntity, command);
 
-        return Result.Success(new Success(HospitalMessage.CreateHospitalSuccessfully.GetMessage().Code,
-            HospitalMessage.CreateHospitalSuccessfully.GetMessage().Message));
+        return Result.Success(new Success(DoctorMessage.CreateDoctorSuccessfully.GetMessage().Code,
+            DoctorMessage.CreateDoctorSuccessfully.GetMessage().Message));
     }
 
     private async Task ValidateBeforeCreateDoctorAsync(CreateDoctorCommand command)

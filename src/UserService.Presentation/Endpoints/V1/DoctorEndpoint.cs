@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital.Commands;
+﻿using UserService.Contract.Services.Doctor.Commands;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -11,13 +11,13 @@ public static class DoctorEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("create-hospital", HandleCreateHospitalAsync).DisableAntiforgery();
+        group.MapPost(string.Empty, HandleCreateDoctorAsync).DisableAntiforgery();
 
         return builder;
     }
 
-    private static async Task<IResult> HandleCreateHospitalAsync(ISender sender,
-        [FromForm] CreateHospitalCommand request)
+    private static async Task<IResult> HandleCreateDoctorAsync(ISender sender,
+        [FromForm] CreateDoctorCommand request)
     {
         var result = await sender.Send(request);
         if (result.IsFailure)
