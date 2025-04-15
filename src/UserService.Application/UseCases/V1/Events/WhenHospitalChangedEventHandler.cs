@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Events;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -25,6 +25,6 @@ public sealed class WhenHospitalChangedEventHandler
             UserId = hospitalCreatedEvent.UserId
         };
 
-        await _publisher.PublishAsync("create-hospital", hospitalRegisteredIntegrationEvent);
+        await _publisher.PublishAsync("create-user", hospitalRegisteredIntegrationEvent);
     }
 }

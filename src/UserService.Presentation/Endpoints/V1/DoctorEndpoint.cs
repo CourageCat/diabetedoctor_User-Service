@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Commands;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -7,7 +7,7 @@ public static class DoctorEndpoint
     public const string ApiName = "doctors";
     private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
 
-    public static IVersionedEndpointRouteBuilder MapHospitalApiV1(this IVersionedEndpointRouteBuilder builder)
+    public static IVersionedEndpointRouteBuilder MapDoctorApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 

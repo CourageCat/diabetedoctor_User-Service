@@ -11,4 +11,12 @@ public static class HospitalException
                     HospitalMessage.HospitalNameExistException.GetMessage().Code)
         { }
     }
+
+    public sealed class HospitalNotFoundException : NotFoundException
+    {
+        public HospitalNotFoundException()
+                : base(HospitalMessage.HospitalNameExistException.GetMessage().Message,
+                    HospitalMessage.HospitalNameExistException.GetMessage().Code)
+        { }
+    }
 }

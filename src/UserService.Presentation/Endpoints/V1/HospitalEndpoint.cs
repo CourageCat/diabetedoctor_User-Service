@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Commands;
 
 namespace UserService.Presentation.Endpoints.V1;
 

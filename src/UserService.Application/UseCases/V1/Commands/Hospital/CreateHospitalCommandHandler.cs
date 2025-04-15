@@ -1,6 +1,6 @@
-﻿using System.Data.Entity.Core.Metadata.Edm;
-using UserService.Contract.Services.Hospital;
-using UserService.Contract.Services.User;
+﻿using UserService.Contract.Services.Hospital.Commands;
+using UserService.Contract.Services.Hospital.Events;
+using UserService.Contract.Services.User.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
@@ -31,7 +31,7 @@ public sealed class CreateHospitalCommandHandler
         (CreateHospitalCommand command, CancellationToken cancellationToken)
     {
         // Kiểm tra trước khi tạo tài khoản bệnh viện
-        await ValidateBeforeCreateHospital(command);
+        await ValidateBeforeCreateHospitalAsync(command);
 
         // Gửi qua command user để tạo thông tin về user
         var userId = Guid.NewGuid();
@@ -41,13 +41,13 @@ public sealed class CreateHospitalCommandHandler
         var hospitalEntity = MapToHospital(command, (Guid)user.Value.Data.User.Id);
 
         // Lưu xuống database và gửi sự kiện khi thông tin bệnh viện được tạo thành công
-        await SaveAndSendEventToDatabase(hospitalEntity);
+        await SaveAndSendEventToDatabaseAsync(hospitalEntity);
 
         return Result.Success(new Success(HospitalMessage.CreateHospitalSuccessfully.GetMessage().Code,
             HospitalMessage.CreateHospitalSuccessfully.GetMessage().Message));
     }
 
-    private async Task ValidateBeforeCreateHospital(CreateHospitalCommand command)
+    private async Task ValidateBeforeCreateHospitalAsync(CreateHospitalCommand command)
     {
         // Kiểm tra xem tên bệnh viện có bị trùng không
         var isValidate = await _hospitalRepository
@@ -76,7 +76,7 @@ public sealed class CreateHospitalCommandHandler
         return hospitalEntity;
     }
 
-    private async Task<bool> SaveAndSendEventToDatabase(Domain.Models.Hospital hospitalEntity)
+    private async Task<bool> SaveAndSendEventToDatabaseAsync(Domain.Models.Hospital hospitalEntity)
     {
         // Lưu xuống database
         _hospitalRepository.Add(hospitalEntity);
@@ -91,7 +91,7 @@ public sealed class CreateHospitalCommandHandler
             Password: _hospitalSetting.DefaultPassword,
             UserId: hospitalEntity.UserId.ToString()
         );
-
+        
         await _publisher.Publish(hospitalCreatedEvent);
 
         return true;

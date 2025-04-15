@@ -22,6 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Services\Hospital\Queries\" />
+      <Folder Include="Services\Hospital\Responses\" />
       <Folder Include="Services\Hospital\Validators\" />
       <Folder Include="Services\User\Validators\" />
     </ItemGroup>

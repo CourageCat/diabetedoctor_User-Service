@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.User;
+﻿using UserService.Contract.Services.User.Commands;
+using UserService.Contract.Services.User.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.User;
 

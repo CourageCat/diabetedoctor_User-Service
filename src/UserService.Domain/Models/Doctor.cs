@@ -14,4 +14,27 @@ public class Doctor : DomainEntity<Guid>
     // Khóa ngoại và mối quan hệ 1-1 với Bệnh viện
     public Guid HospitalId { get; private set; }
     public Hospital Hospital { get; private set; } = default!;
+
+    public static Doctor Create(Guid id, string specialty, int yearOfExperience)
+    {
+        var doctor = new Doctor
+        {
+            Id = id,
+            Specialty = specialty,
+            YearOfExperience = yearOfExperience,
+            IsDeleted = false,
+        };
+
+        return doctor;
+    }
+
+    public void AssignUser(Guid userId)
+    {
+        UserId = userId;
+    }
+
+    public void AssignHospital(Guid hospitalId)
+    {
+        HospitalId = hospitalId;
+    }
 }
