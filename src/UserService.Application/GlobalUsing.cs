@@ -18,3 +18,4 @@ global using UserService.Contract.EventBus.Events;
 global using UserService.Domain.Abstractions;
 global using UserService.Domain.Abstractions.Repositories;
 global using UserService.Contract.DTOs;
+global using UserService.Contract.Common.Constant;

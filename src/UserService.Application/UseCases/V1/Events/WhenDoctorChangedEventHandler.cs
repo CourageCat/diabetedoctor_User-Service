@@ -25,6 +25,6 @@ public sealed class WhenDoctorChangedEventHandler
             UserId = request.UserId
         };
 
-        await _publisher.PublishAsync(KafkaTopics.UserChanged, doctorCreatedIntegrationEvent, "user-service");
+        await _publisher.PublishAsync(KafkaConstants.UserChangedTopic, doctorCreatedIntegrationEvent, "user-service");
     }
 }

@@ -1,5 +1,4 @@
-﻿using UserService.Contract.Common.Constant;
-using UserService.Contract.Services.Hospital.Events;
+﻿using UserService.Contract.Services.Hospital.Events;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -26,6 +25,6 @@ public sealed class WhenHospitalChangedEventHandler
             UserId = request.UserId
         };
 
-        await _publisher.PublishAsync(KafkaTopics.UserChanged, hospitalRegisteredIntegrationEvent, "user-service");
+        await _publisher.PublishAsync(KafkaConstants.UserChangedTopic, hospitalRegisteredIntegrationEvent, KafkaConstants.Source);
     }
 }

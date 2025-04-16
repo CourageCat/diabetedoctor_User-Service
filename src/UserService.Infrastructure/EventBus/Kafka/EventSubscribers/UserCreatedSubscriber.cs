@@ -6,13 +6,13 @@ public class UserCreatedSubscriber(
     IntegrationEventFactory integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase(logger, kafkaSetting, KafkaTopics.UserChanged, KafkaConsumerGroups.UserUserGroup)
+    : KafkaSubscriberBase(logger, kafkaSetting, KafkaConstants.UserChangedTopic, KafkaConstants.UserServiceUserConsumerGroup)
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
         try
         {
-            if (messageValue.Source == "user-service")
+            if (messageValue.Source == KafkaConstants.Source)
             {
                 logger.LogInformation("Skipping event from self: {Source}", messageValue.Source);
                 return;
