@@ -35,6 +35,9 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddSwaggerServices();
 
+        builder.Services.AddAuthentication();
+        builder.Services.AddAuthorization();
+
         builder.Services
             .AddApiVersioning(options => options.ReportApiVersions = true)
             .AddApiExplorer(options =>

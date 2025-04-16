@@ -13,6 +13,9 @@ public static class MiddlewareExtensions
 
         app.UseHttpsRedirection();
 
+        app.UseAuthentication();
+        app.UseAuthorization();
+
         app.MapCarter();
 
         app.UseMiddleware<ExceptionHandlingMiddleware>();

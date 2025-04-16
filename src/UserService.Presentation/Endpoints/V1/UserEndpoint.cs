@@ -1,6 +1,4 @@
-﻿using UserService.Contract.Services.User.Commands;
-
-namespace UserService.Presentation.Endpoints.V1;
+﻿namespace UserService.Presentation.Endpoints.V1;
 
 public static class UserEndpoint
 {
