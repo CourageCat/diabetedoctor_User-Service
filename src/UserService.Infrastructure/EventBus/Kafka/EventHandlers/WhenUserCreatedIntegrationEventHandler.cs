@@ -8,6 +8,6 @@ public class WhenUserCreatedIntegrationEventHandler
 {
     public async Task Handle(UserCreatedIntegrationEvent request, CancellationToken cancellationToken)
     {
-        await sender.Send(new CreateUserCommand(Guid.Parse(request.UserId), request.Email, request.FullName, Contract.Common.Enums.GenderType.Male), cancellationToken);
+        await sender.Send(new CreateUserCommand(Guid.Parse(request.UserId), request.FullName), cancellationToken);
     }
 }

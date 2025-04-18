@@ -1,6 +1,6 @@
 ﻿namespace UserService.Contract.Common.Messages;
 
-public enum DoctorMessage
+public enum DoctorMessages
 {
     [Message("Tạo thông tin bác sĩ thành công", "HOSPITAL_001")]
     CreateDoctorSuccessfully,

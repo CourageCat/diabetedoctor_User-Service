@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UserService.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class IntialCraete : Migration
+    public partial class InitailCraete : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,11 +16,8 @@ namespace UserService.Persistence.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: false),
                     FullName = table.Column<string>(type: "text", nullable: false),
-                    Gender = table.Column<int>(type: "integer", nullable: false),
                     Avatar_PublicUrl = table.Column<string>(type: "text", nullable: false),
-                    DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: true)
@@ -63,11 +60,8 @@ namespace UserService.Persistence.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    MedicalHistory = table.Column<string>(type: "text", nullable: false),
-                    CurrentTreatment = table.Column<string>(type: "text", nullable: false),
-                    DiabetesType = table.Column<int>(type: "integer", nullable: false),
-                    Condition = table.Column<string>(type: "text", nullable: false),
-                    Treatment = table.Column<string>(type: "text", nullable: false),
+                    DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Gender_Value = table.Column<int>(type: "integer", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -115,35 +109,29 @@ namespace UserService.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "BloodSugarLog",
+                name: "MedicalRecord",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Timestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    BloodSugarLevel = table.Column<double>(type: "double precision", nullable: false),
-                    MeasurementType = table.Column<string>(type: "text", nullable: false),
-                    Notes = table.Column<string>(type: "text", nullable: false),
-                    MealInfo = table.Column<string>(type: "text", nullable: false),
                     PatientId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DiabetesType_Type = table.Column<int>(type: "integer", nullable: false),
+                    Treatment = table.Column<string>(type: "text", nullable: false),
+                    MedicalHistory = table.Column<string>(type: "text", nullable: false),
+                    Condition = table.Column<string>(type: "text", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_BloodSugarLog", x => x.Id);
+                    table.PrimaryKey("PK_MedicalRecord", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_BloodSugarLog_Patient_PatientId",
+                        name: "FK_MedicalRecord_Patient_PatientId",
                         column: x => x.PatientId,
                         principalTable: "Patient",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BloodSugarLog_PatientId",
-                table: "BloodSugarLog",
-                column: "PatientId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Doctor_HospitalId",
@@ -163,6 +151,11 @@ namespace UserService.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_MedicalRecord_PatientId",
+                table: "MedicalRecord",
+                column: "PatientId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Patient_UserId",
                 table: "Patient",
                 column: "UserId",
@@ -173,16 +166,16 @@ namespace UserService.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "BloodSugarLog");
-
-            migrationBuilder.DropTable(
                 name: "Doctor");
 
             migrationBuilder.DropTable(
-                name: "Patient");
+                name: "MedicalRecord");
 
             migrationBuilder.DropTable(
                 name: "Hospital");
+
+            migrationBuilder.DropTable(
+                name: "Patient");
 
             migrationBuilder.DropTable(
                 name: "Users");

@@ -1,6 +1,6 @@
 ﻿namespace UserService.Contract.Common.Messages;
 
-public enum HospitalMessage
+public enum HospitalMessages
 {
     [Message("Tên bệnh viện đã tồn tại", "HOSPITAL_001")]
     HospitalNameExistException,

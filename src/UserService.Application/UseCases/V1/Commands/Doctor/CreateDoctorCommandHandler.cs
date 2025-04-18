@@ -38,7 +38,7 @@ public sealed class CreateDoctorCommandHandler
 
         // Gửi qua command user để tạo thông tin về user
         var userId = Guid.NewGuid();
-        var user = await _sender.Send(new CreateUserCommand(userId, command.Email, command.FullName, command.Gender), cancellationToken);
+        var user = await _sender.Send(new CreateUserCommand(userId, command.FullName), cancellationToken);
 
         // Tạo thông tin bệnh viện
         var doctorEntity = MapToDoctor(command, (Guid)user.Value.Data.User.Id);
@@ -46,8 +46,8 @@ public sealed class CreateDoctorCommandHandler
         // Lưu xuống database và gửi sự kiện khi thông tin bác sĩ được tạo thành công
         await SaveAndSendEventToDatabaseAsync(doctorEntity, command);
 
-        return Result.Success(new Success(DoctorMessage.CreateDoctorSuccessfully.GetMessage().Code,
-            DoctorMessage.CreateDoctorSuccessfully.GetMessage().Message));
+        return Result.Success(new Success(DoctorMessages.CreateDoctorSuccessfully.GetMessage().Code,
+            DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
     }
 
     private async Task ValidateBeforeCreateDoctorAsync(CreateDoctorCommand command)
@@ -57,7 +57,7 @@ public sealed class CreateDoctorCommandHandler
 
         // Nếu bệnh viện không tìm thấy sẽ báo lỗi
         if (isHospitalAsync == false)
-            throw new HospitalException.HospitalNotFoundException();
+            throw new HospitalExceptions.HospitalNotFoundException();
     }
 
     private Domain.Models.Doctor MapToDoctor(CreateDoctorCommand command, Guid userId)

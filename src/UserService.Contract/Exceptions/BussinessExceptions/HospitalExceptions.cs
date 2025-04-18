@@ -2,21 +2,21 @@
 
 namespace UserService.Contract.Exceptions.BussinessExceptions;
 
-public static class HospitalException
+public static class HospitalExceptions
 {
     public sealed class HospitalNameExistException : BadRequestException
     {
         public HospitalNameExistException()
-                : base(HospitalMessage.HospitalNameExistException.GetMessage().Message,
-                    HospitalMessage.HospitalNameExistException.GetMessage().Code)
+                : base(HospitalMessages.HospitalNameExistException.GetMessage().Message,
+                    HospitalMessages.HospitalNameExistException.GetMessage().Code)
         { }
     }
 
     public sealed class HospitalNotFoundException : NotFoundException
     {
         public HospitalNotFoundException()
-                : base(HospitalMessage.HospitalNotFoundException.GetMessage().Message,
-                    HospitalMessage.HospitalNotFoundException.GetMessage().Code)
+                : base(HospitalMessages.HospitalNotFoundException.GetMessage().Message,
+                    HospitalMessages.HospitalNotFoundException.GetMessage().Code)
         { }
     }
 }

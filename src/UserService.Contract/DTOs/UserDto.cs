@@ -2,9 +2,6 @@
 
 public record UserDto
     (Guid? Id,
-    string Email = "",
-    string FullName = "",
-    string Gender = "",
-    string IsActive = "",
-    ImageDto? Avatar = null);
-
+    string? FullName = null,
+    ImageDto? Avatar = null,
+    PatientDto? Patient = null);

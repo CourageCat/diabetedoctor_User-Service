@@ -2,5 +2,4 @@
 
 namespace UserService.Contract.Services.User.Queries;
 
-public record GetInfoUserByEmailQuery(string Email)
-  : IQuery<Success<GetInfoUserResponse>>;
+public record GetMyInfoQuery(Guid UserId) : IQuery<Success<GetUserInfoResponse>>;

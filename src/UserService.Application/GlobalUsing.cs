@@ -19,3 +19,7 @@ global using UserService.Domain.Abstractions;
 global using UserService.Domain.Abstractions.Repositories;
 global using UserService.Contract.DTOs;
 global using UserService.Contract.Common.Constant;
+global using UserService.Persistence;
+global using Microsoft.EntityFrameworkCore;
+global using UserService.Domain.Enums;
+global using UserService.Application.Mapping;

@@ -35,7 +35,7 @@ public sealed class CreateHospitalCommandHandler
 
         // Gửi qua command user để tạo thông tin về user
         var userId = Guid.NewGuid();
-        var user = await _sender.Send(new CreateUserCommand(userId, command.Email, command.Name, Contract.Common.Enums.GenderType.Male), cancellationToken);
+        var user = await _sender.Send(new CreateUserCommand(userId, command.Name), cancellationToken);
 
         // Tạo thông tin bệnh viện
         var hospitalEntity = MapToHospital(command, (Guid)user.Value.Data.User.Id);
@@ -43,8 +43,8 @@ public sealed class CreateHospitalCommandHandler
         // Lưu xuống database và gửi sự kiện khi thông tin bệnh viện được tạo thành công
         await SaveAndSendEventToDatabaseAsync(hospitalEntity);
 
-        return Result.Success(new Success(HospitalMessage.CreateHospitalSuccessfully.GetMessage().Code,
-            HospitalMessage.CreateHospitalSuccessfully.GetMessage().Message));
+        return Result.Success(new Success(HospitalMessages.CreateHospitalSuccessfully.GetMessage().Code,
+            HospitalMessages.CreateHospitalSuccessfully.GetMessage().Message));
     }
 
     private async Task ValidateBeforeCreateHospitalAsync(CreateHospitalCommand command)
@@ -55,7 +55,7 @@ public sealed class CreateHospitalCommandHandler
 
         // Nếu tên bệnh viên trùng sẽ trả về lỗi
         if (isValidate == true)
-            throw new HospitalException.HospitalNameExistException();
+            throw new HospitalExceptions.HospitalNameExistException();
     }
 
     private Domain.Models.Hospital MapToHospital(CreateHospitalCommand command, Guid userId)

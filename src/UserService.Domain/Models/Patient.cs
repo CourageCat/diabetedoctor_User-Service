@@ -1,21 +1,39 @@
-﻿using UserService.Domain.Abstractions.Entities;
-using UserService.Domain.Enums;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public class Patient : DomainEntity<Guid>
 {
-    public string MedicalHistory { get; private set; } = default!;  // Tiền sử bệnh
-    public string CurrentTreatment { get; private set; } = default!;  // Điều trị hiện tại
-    public DiabetesType DiabetesType { get; private set; } = default!; // Loại tiểu đường
+    // Thông tin của bệnh nhân
+    public DateTime DateOfBirth { get; private set; } // Ngày tháng năm sinh
+    public Gender Gender { get; private set; } = default!; // Giới tính
 
-    public string Condition { get;private set; } = default!; // Bệnh lý (VD: Cao huyết áp, Suy thận giai đoạn 1)
-    public string Treatment { get; private set; } = default!; // Điều trị (VD: Thuốc A, Insulin)
-
-    // Khóa ngoại User
+    // Liên kết với User
     public Guid UserId { get; private set; }
     public User User { get; private set; } = default!;
 
-    // Mối quan hệ 1-n với BloodSugarLogs
-    public ICollection<BloodSugarLog> BloodSugarLogs { get; set; } = [];
+    // Danh sách MedicalRecord để lưu trữ các bản ghi y tế
+    public List<MedicalRecord> MedicalRecords { get; private set; } = [];
+
+    public static Patient Create(Guid userId, DateTime dateOfBirth, Gender gender, Guid? id = null)
+    {
+        return new Patient
+        {
+            Id = id ?? Guid.NewGuid(),
+            UserId = userId,
+            DateOfBirth = dateOfBirth,
+            Gender = gender
+        };
+    }
+
+    // Phương thức cập nhật thông tin bệnh nhân
+    public void UpdatePatientInformation(DateTime dateOfBirth, Gender gender)
+    {
+        DateOfBirth = dateOfBirth;
+        Gender = gender;
+    }
+
+    // Phương thức thêm bản ghi y tế
+    public void AddMedicalRecord(MedicalRecord medicalRecord)
+    {
+        MedicalRecords.Add(medicalRecord);
+    }
 }

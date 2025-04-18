@@ -2,4 +2,5 @@
 
 namespace UserService.Contract.Services.User.Commands;
 
-public record CreateUserCommand(Guid UserId, string Email, string FullName, GenderType Gender) : ICommand<Success<GetInfoUserResponse>>;
+public record CreateUserCommand(Guid UserId, string FullName) 
+    : ICommand<Success<GetUserInfoResponse>>;

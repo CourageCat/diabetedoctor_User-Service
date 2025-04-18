@@ -1,6 +1,6 @@
 ﻿namespace UserService.Contract.EventBus.Events;
 
-public class DoctorCreatedIntegrationEvent : IntegrationEvent
+public sealed class DoctorCreatedIntegrationEvent : IntegrationEvent
 {
     public Guid Id { get; set; }
     public string DoctorName { get; set; } = default!;

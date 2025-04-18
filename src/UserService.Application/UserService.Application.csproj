@@ -9,10 +9,13 @@
     <ItemGroup>
       <ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
       <ProjectReference Include="..\UserService.Domain\UserService.Domain.csproj" />
+      <ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="UseCases\V1\Queries\" />
+      <Folder Include="UseCases\V1\Queries\Doctor\" />
+      <Folder Include="UseCases\V1\Queries\Hospital\" />
+      <Folder Include="UseCases\V1\Queries\Patient\" />
     </ItemGroup>
 
 </Project>

@@ -1,3 +1,3 @@
 ﻿namespace UserService.Contract.Services.User.Responses;
 
-public record GetInfoUserResponse(UserDto User);
+public record GetUserInfoResponse(UserDto User);
