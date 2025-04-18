@@ -7,8 +7,8 @@ public static class PatientExceptions
     public sealed class PatientNotFoundException : NotFoundException
     {
         public PatientNotFoundException()
-                : base(UserMessages.UserNotFoundException.GetMessage().Message,
-                    UserMessages.UserNotFoundException.GetMessage().Code)
+                : base(PatientMessages.PatientNotFoundException.GetMessage().Message,
+                    PatientMessages.PatientNotFoundException.GetMessage().Code)
         { }
     }
 }

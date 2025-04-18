@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         builder.AddKafkaConfiguration();
 
         builder.Services
-          .AddSingleton<ICurrentTimeService, CurrentTimeService>();
+          .AddSingleton<ICurrentTimeService, CurrentTimeService>()
+          .AddScoped<IUserContext, UserContext>();
     }
 }

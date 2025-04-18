@@ -15,7 +15,6 @@
     <ItemGroup>
       <Folder Include="UseCases\V1\Queries\Doctor\" />
       <Folder Include="UseCases\V1\Queries\Hospital\" />
-      <Folder Include="UseCases\V1\Queries\Patient\" />
     </ItemGroup>
 
 </Project>

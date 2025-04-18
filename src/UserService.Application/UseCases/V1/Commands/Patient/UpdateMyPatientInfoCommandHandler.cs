@@ -8,7 +8,8 @@ public sealed class UpdateMyPatientInfoCommandHandler
     private readonly IRepositoryBase<Domain.Models.Patient, Guid> _patientRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateMyPatientInfoCommandHandler(IRepositoryBase<Domain.Models.Patient, Guid> patientRepository,
+    public UpdateMyPatientInfoCommandHandler(
+        IRepositoryBase<Domain.Models.Patient, Guid> patientRepository,
         IUnitOfWork unitOfWork)
     {
         _patientRepository = patientRepository;
@@ -18,17 +19,20 @@ public sealed class UpdateMyPatientInfoCommandHandler
     public async Task<Result> Handle(UpdateMyPatientInfoCommand command, CancellationToken cancellationToken)
     {
         await FindOrCreateOrUpdatePatientAsync(command);
-
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(new Success(PatientMessages.UpdatedPatientSuccessfully.GetMessage().Code,
+        return Result.Success(new Success(
+            PatientMessages.UpdatedPatientSuccessfully.GetMessage().Code,
             PatientMessages.UpdatedPatientSuccessfully.GetMessage().Message));
     }
 
+    /// <summary>
+    /// Tìm hoặc tạo mới hoặc cập nhật thông tin bệnh nhân.
+    /// </summary>
     private async Task FindOrCreateOrUpdatePatientAsync(UpdateMyPatientInfoCommand command)
     {
         var patient = await _patientRepository.FindSingleAsync(
-            x => x.UserId == command.UserId,
+            predicate: x => x.UserId == command.UserId,
             includeProperties: x => x.MedicalRecords);
 
         if (patient == null)
@@ -43,17 +47,25 @@ public sealed class UpdateMyPatientInfoCommandHandler
         }
     }
 
+    /// <summary>
+    /// Tạo mới bệnh nhân dựa trên thông tin từ command.
+    /// </summary>
     private Domain.Models.Patient CreateNewPatient(UpdateMyPatientInfoCommand command)
     {
-        var gender = MapGender(command.GenderType);
+        var gender = PatientValueObjectMapper.MapGender(command.GenderType);
+        var bloodType = PatientValueObjectMapper.MapBloodType(command.BloodType);
+        var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
         var patient = Domain.Models.Patient.Create(
-            userId: command.UserId,
-            dateOfBirth: command.DateOfBirth,
-            gender: gender
+            userId: command.UserId.Value,
+            dateOfBirth: dateOfBirth,
+            gender: gender,
+            bloodType: bloodType,
+            weight: command.Weight,
+            height: command.Height
         );
 
-        // Nếu medical record có dữ liệu thì sẽ tạo và thêm vào
+        // Nếu có thông tin hồ sơ bệnh án thì tạo mới và gán vào
         if (command.MedicalRecord != null)
         {
             var medicalRecord = CreateMedicalRecord(command.MedicalRecord, patient.Id);
@@ -63,15 +75,21 @@ public sealed class UpdateMyPatientInfoCommandHandler
         return patient;
     }
 
+    /// <summary>
+    /// Cập nhật thông tin bệnh nhân đã có.
+    /// </summary>
     private void UpdatePatient(Domain.Models.Patient patient, UpdateMyPatientInfoCommand command)
     {
-        var gender = MapGender(command.GenderType);
-        patient.UpdatePatientInformation(command.DateOfBirth, gender);
+        var gender = PatientValueObjectMapper.MapGender(command.GenderType);
+        var bloodType = PatientValueObjectMapper.MapBloodType(command.BloodType);
+        var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
-        // Nếu medical record không có dữ liệu sẽ không làm gì
+        patient.UpdatePatientInformation(dateOfBirth, gender, bloodType, command.Weight, command.Height);
+
+        // Nếu không có medical record thì không xử lý gì thêm
         if (command.MedicalRecord == null) return;
 
-        // Nếu medical record không có id thì sẽ tạo mới
+        // Nếu chưa có Id hồ sơ thì tạo mới
         if (command.MedicalRecord.Id == null)
         {
             var newRecord = CreateMedicalRecord(command.MedicalRecord, patient.Id);
@@ -79,10 +97,11 @@ public sealed class UpdateMyPatientInfoCommandHandler
         }
         else
         {
+            // Tìm hồ sơ cũ và cập nhật
             var existing = patient.MedicalRecords.FirstOrDefault(r => r.Id == command.MedicalRecord.Id);
             if (existing != null)
             {
-                var diabetesType = MapDiabetesType(command.MedicalRecord.DiabetesType);
+                var diabetesType = PatientValueObjectMapper.MapDiabetesType(command.MedicalRecord.DiabetesType);
                 existing.Update(
                     diabetesType,
                     command.MedicalRecord.Treatment,
@@ -93,9 +112,12 @@ public sealed class UpdateMyPatientInfoCommandHandler
         }
     }
 
+    /// <summary>
+    /// Tạo mới hồ sơ bệnh án từ DTO.
+    /// </summary>
     private static Domain.Models.MedicalRecord CreateMedicalRecord(MedicalRecordDto dto, Guid patientId)
     {
-        var diabetesType = MapDiabetesType(dto.DiabetesType);
+        var diabetesType = PatientValueObjectMapper.MapDiabetesType(dto.DiabetesType);
 
         return Domain.Models.MedicalRecord.Create(
             patientId: patientId,
@@ -104,17 +126,5 @@ public sealed class UpdateMyPatientInfoCommandHandler
             medicalHistory: dto.MedicalHistory,
             condition: dto.Condition
         );
-    }
-
-    private static Domain.ValueObjects.DiabetesType MapDiabetesType(DiabetesTypeDto dto)
-    {
-        var enumValue = DiabetesTypeMapper.ToDomain(dto);
-        return Domain.ValueObjects.DiabetesType.Of(enumValue);
-    }
-
-    private static Domain.ValueObjects.Gender MapGender(GenderDto dto)
-    {
-        var enumValue = GenderTypeMapper.ToDomain(dto);
-        return Domain.ValueObjects.Gender.Of(enumValue);
     }
 }

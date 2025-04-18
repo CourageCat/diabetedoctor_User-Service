@@ -11,6 +11,7 @@ public record Gender
     {
         Value = value;
     }
+    public override string ToString() => Value.ToString();
 
     public static Gender Of(GenderEnum gender)
     {

@@ -29,7 +29,7 @@ public sealed class CreateUserCommandHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Trả kết quả
-        var userDto = user.Adapt<UserDto>();
+        var userDto = new UserDto(user.Id, user.FullName, new ImageDto(user.Avatar.PublicUrl), null);
         var response = new GetUserInfoResponse(userDto);
 
         return Result.Success(new Success<GetUserInfoResponse>(UserMessages.CreateUserSuccessfully.GetMessage().Code,

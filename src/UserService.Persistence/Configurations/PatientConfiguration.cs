@@ -15,5 +15,12 @@ public class PatientConfiguration
                identityBuilder.Property(i => i.Value)
                    .IsRequired();
            });
+
+        builder.OwnsOne(
+           pt => pt.BloodType, identityBuilder =>
+           {
+               identityBuilder.Property(i => i.Value)
+                   .IsRequired();
+           });
     }
 }

@@ -2,21 +2,21 @@
 
 public record DiabetesType
 {
-    public DiabetesTypeEnum Type { get; }
+    public DiabetesTypeEnum Value { get; }
 
-    private DiabetesType(DiabetesTypeEnum type)
+    private DiabetesType(DiabetesTypeEnum value)
     {
         // Kiểm tra tính hợp lệ nếu cần, chỉ chấp nhận các giá trị từ enum
-        if (!Enum.IsDefined(typeof(DiabetesTypeEnum), type))
+        if (!Enum.IsDefined(typeof(DiabetesTypeEnum), value))
             throw new ArgumentException("Invalid diabetes type.");
 
-        Type = type;
+        Value = value;
     }
 
-    public override string ToString() => Type.ToString();
+    public override string ToString() => Value.ToString();
 
-    public static DiabetesType Of(DiabetesTypeEnum type)
+    public static DiabetesType Of(DiabetesTypeEnum value)
     {
-        return new DiabetesType(type);
+        return new DiabetesType(value);
     }
 }

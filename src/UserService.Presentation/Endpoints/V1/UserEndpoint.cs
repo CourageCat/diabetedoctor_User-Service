@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.User.Commands;
+﻿using UserService.Contract.Infrastructure.Services;
 using UserService.Contract.Services.User.Queries;
 
 namespace UserService.Presentation.Endpoints.V1;
@@ -12,24 +12,16 @@ public static class UserEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapGet("/me", HandleGetMyInfoAsync);
-        group.MapPost(string.Empty, HandleCreateMyInfoAsync);
+        group.MapGet("/me", HandleGetMyInfoAsync).RequireAuthorization();
         return builder;
     }
 
-    private static async Task<IResult> HandleCreateMyInfoAsync(ISender sender, [FromBody] CreateUserCommand request)
+    private static async Task<IResult> HandleGetMyInfoAsync(ISender sender, IUserContext userContext)
     {
-        var result = await sender.Send(request);
-        if (result.IsFailure)
-            return HandlerFailure(result);
+        var userId = userContext.UserId;
+        _ = Guid.TryParse(userId, out var userIdParsed);
 
-        return Results.Ok(result);
-    }
-
-    private static async Task<IResult> HandleGetMyInfoAsync(ISender sender)
-    {
-        var userId = "48304e20-0d22-410a-ae60-76903fa41252";
-        var result = await sender.Send(new GetMyInfoQuery(Guid.Parse(userId)));
+        var result = await sender.Send(new GetMyInfoQuery(userIdParsed));
         if (result.IsFailure)
             return HandlerFailure(result);
 

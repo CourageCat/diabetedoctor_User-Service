@@ -12,7 +12,7 @@ public class MediaRecordConfiguration
         builder.OwnsOne(
            mr => mr.DiabetesType, identityBuilder =>
            {
-               identityBuilder.Property(i => i.Type)
+               identityBuilder.Property(i => i.Value)
                    .IsRequired();
            });
     }

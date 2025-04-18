@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patient.Commands;
+﻿using UserService.Contract.Infrastructure.Services;
+using UserService.Contract.Services.Patient.Commands;
 using UserService.Contract.Services.Patient.Queries;
 
 namespace UserService.Presentation.Endpoints.V1;
@@ -12,14 +13,15 @@ public static class PatientEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPut("{userId}", HandleUpdateMyPatientInfoAsync);
-        group.MapGet("/me", HandleGetMyPatientInfoAsync);
+        group.MapPut(string.Empty, HandleUpdateMyPatientInfoAsync).DisableAntiforgery().RequireAuthorization();
+        group.MapGet("/me", HandleGetMyPatientInfoAsync).RequireAuthorization();
 
         return builder;
     }
 
-    private static async Task<IResult> HandleUpdateMyPatientInfoAsync(ISender sender, string userId, [FromForm] UpdateMyPatientInfoCommand request)
+    private static async Task<IResult> HandleUpdateMyPatientInfoAsync(ISender sender, IUserContext userContext, [FromBody] UpdateMyPatientInfoCommand request)
     {
+        var userId = userContext.UserId;
         _ = Guid.TryParse(userId, out var userIdParsed);
         var updateMyPatientInfoCommand = request with { UserId = userIdParsed };
 
@@ -32,10 +34,12 @@ public static class PatientEndpoint
     }
 
 
-    private static async Task<IResult> HandleGetMyPatientInfoAsync(ISender sender)
+    private static async Task<IResult> HandleGetMyPatientInfoAsync(ISender sender, IUserContext userContext)
     {
-        var userId = "12322133333333";
-        var result = await sender.Send(new GetMyPatientInfoQuery(Guid.Parse(userId)));
+        var userId = userContext.UserId;
+        _ = Guid.TryParse(userId, out var userIdParsed);
+
+        var result = await sender.Send(new GetMyPatientInfoQuery(userIdParsed));
         if (result.IsFailure)
             return HandlerFailure(result);
 
