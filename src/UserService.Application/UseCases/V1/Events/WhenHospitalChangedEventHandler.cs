@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Events;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -12,19 +12,19 @@ public sealed class WhenHospitalChangedEventHandler
         _publisher = publisher;
     }
 
-    public async Task Handle(HospitalCreatedEvent hospitalCreatedEvent, CancellationToken cancellationToken)
+    public async Task Handle(HospitalCreatedEvent request, CancellationToken cancellationToken)
     {
         // Gửi event đi sang auth service để tạo tài khoản
         var hospitalRegisteredIntegrationEvent = new HospitalRegisteredIntegrationEvent
         {
             Id = Guid.NewGuid(),
-            HospitalName = hospitalCreatedEvent.HospitalName,
-            Avatar = hospitalCreatedEvent.Avatar,
-            Password = hospitalCreatedEvent.Password,
-            Email = hospitalCreatedEvent.Email,
-            UserId = hospitalCreatedEvent.UserId
+            HospitalName = request.HospitalName,
+            Avatar = request.Avatar,
+            Password = request.Password,
+            Email = request.Email,
+            UserId = request.UserId
         };
 
-        await _publisher.PublishAsync("hospital-topic", hospitalRegisteredIntegrationEvent);
+        await _publisher.PublishAsync(KafkaConstants.UserChangedTopic, hospitalRegisteredIntegrationEvent, KafkaConstants.Source);
     }
 }

@@ -1,9 +1,10 @@
-﻿using UserService.Contract.Services.User;
+﻿using UserService.Contract.Services.User.Commands;
+using UserService.Contract.Services.User.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.User;
 
 public sealed class CreateUserCommandHandler
-    : ICommandHandler<CreateUserCommand, Success<GetInfoUserResponse>>
+    : ICommandHandler<CreateUserCommand, Success<GetUserInfoResponse>>
 {
     private readonly IOptions<UserSettings> _userSetting;
     private readonly IRepositoryBase<Domain.Models.User, Guid> _userRepository;
@@ -19,21 +20,20 @@ public sealed class CreateUserCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success<GetInfoUserResponse>>> Handle
+    public async Task<Result<Success<GetUserInfoResponse>>> Handle
         (CreateUserCommand command, CancellationToken cancellationToken)
     {
         var user = MapToUser(command);
 
-        // Lưu xuống Database
         _userRepository.Add(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Trả kết quả
-        var userDto = user.Adapt<UserDto>();
-        var response = new GetInfoUserResponse(userDto);
+        var userDto = new UserDto(user.Id, user.FullName, new ImageDto(user.Avatar.PublicUrl), null);
+        var response = new GetUserInfoResponse(userDto);
 
-        return Result.Success(new Success<GetInfoUserResponse>(UserMessage.CreateUserSuccessfully.GetMessage().Code,
-            UserMessage.CreateUserSuccessfully.GetMessage().Message, response));
+        return Result.Success(new Success<GetUserInfoResponse>(UserMessages.CreateUserSuccessfully.GetMessage().Code,
+            UserMessages.CreateUserSuccessfully.GetMessage().Message, response));
     }
 
     private Domain.Models.User MapToUser(CreateUserCommand command)
@@ -43,7 +43,7 @@ public sealed class CreateUserCommandHandler
 
         var id = command.UserId;
         var avatar = Image.Of(url);
-        var user = Domain.Models.User.Create(id, command.Email, command.FullName, Domain.Enums.GenderType.Male, avatar, DateTime.UtcNow);
+        var user = Domain.Models.User.Create(command.FullName, avatar, id);
         return user;
     }
 }

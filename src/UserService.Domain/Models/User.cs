@@ -1,17 +1,11 @@
-﻿using UserService.Domain.Abstractions.Entities;
-using UserService.Domain.Enums;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public class User : DomainEntity<Guid>
 {
-    public string Email { get; private set; } = default!; // Địa chỉ Email
     public string FullName { get; private set; } = default!; // Họ và tên
-    public GenderType Gender { get; private set; } = default!; // Giới tính
     public Image Avatar { get; private set; } = default!; // Avatar
-    public DateTime DateOfBirth { get;private set; } // Ngày tháng năm sinh
 
-    // Mối quan hệ 1-1 với Doctor
+    // Mối quan hệ 1-1 với Hospital
     public Hospital Hospital { get; private set; } = default!;
 
     // Mối quan hệ 1-1 với Doctor
@@ -20,17 +14,14 @@ public class User : DomainEntity<Guid>
     // Mối quan hệ 1-1 với Patient
     public Patient Patient { get; private set; } = default!;
 
-    public static User Create(Guid Id, string email, string fullName, GenderType gender, Image avatar, DateTime dateOfBirh)
+    public static User Create(string fullName, Image avatar, Guid? id = null)
     {
         return new User
         {
-            Id = Id,
-            Email = email,
-            FullName = fullName,
-            Gender = gender,
+            Id = id ?? Guid.NewGuid(),
+            FullName = fullName ?? "",
             Avatar = avatar,
-            DateOfBirth = dateOfBirh,
-            IsDeleted = false
+            IsDeleted = false,
         };
     }
 }

@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Commands;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -11,7 +11,7 @@ public static class HospitalEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("create-hospital", HandleCreateHospitalAsync).DisableAntiforgery();
+        group.MapPost(string.Empty, HandleCreateHospitalAsync).DisableAntiforgery();
 
         return builder;
     }

@@ -16,4 +16,5 @@ global using UserService.Infrastructure.EventBus;
 global using UserService.Infrastructure.EventBus.Kafka;
 global using UserService.Infrastructure.Services;
 global using UserService.Contract.EventBus.Events;
+global using UserService.Contract.Common.Constant;
 

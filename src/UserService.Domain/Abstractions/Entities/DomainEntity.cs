@@ -1,6 +1,6 @@
 namespace UserService.Domain.Abstractions.Entities;
 
-public class DomainEntity<TKey> : IDomainEntity<TKey>
+public class DomainEntity<TKey> : IDomainEntity
 {
     public TKey Id { get; set; } = default!;
     public DateTime? CreatedDate { get; set; }

@@ -1,6 +1,4 @@
-﻿using UserService.Domain.Abstractions.Entities;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public class Hospital : DomainEntity<Guid>
 {

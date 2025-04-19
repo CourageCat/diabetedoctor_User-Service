@@ -1,7 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using UserService.Domain.Models;
-
-namespace UserService.Persistence.Configurations;
+﻿namespace UserService.Persistence.Configurations;
 
 public class HospitalConfiguration
     : IEntityTypeConfiguration<Domain.Models.Hospital>
