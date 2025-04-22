@@ -6,5 +6,8 @@ public enum DoctorMessages
     CreateDoctorSuccessfully,
 
     [Message("Không tìm thấy thông tin bác sĩ", "DOCTOR_002")]
-    DoctorNotFoundException
+    DoctorNotFoundException,
+
+    [Message("Lấy thông tin bác sĩ thành công", "DOCTOR_003")]
+    GetDoctorSuccessfully
 }

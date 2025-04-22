@@ -21,8 +21,8 @@ public sealed class GetDoctorInfoQueryHandler
         var response = new GetDoctorInfoResponse(doctorDto);
 
         return Result.Success(new Success<GetDoctorInfoResponse>(
-            PatientMessages.GetPatientSuccessfully.GetMessage().Code,
-            PatientMessages.GetPatientSuccessfully.GetMessage().Message,
+            DoctorMessages.GetDoctorSuccessfully.GetMessage().Code,
+            DoctorMessages.GetDoctorSuccessfully.GetMessage().Message,
             response));
     }
 
@@ -56,7 +56,10 @@ public sealed class GetDoctorInfoQueryHandler
             Id: doctor.Id,
             Gender: genderDto,
             UserId: doctor.UserId,
-            User: new UserDto(doctor.UserId, doctor.FullName)
+            HospitalId: doctor.HospitalId,
+            Specialty: doctor.Specialty,
+            YearOfExperience: doctor.YearOfExperience,
+            User: new UserDto(doctor.UserId, doctor.FullName, new ImageDto(doctor.Avatar.PublicUrl))
         );
     }
 }

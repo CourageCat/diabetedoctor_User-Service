@@ -32,7 +32,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
     {
         await EnsureEmailUniqueAsync(command.Email);
 
-        var hospital = await GetHospitalOrThrowAsync(command.HospitalId);
+        var hospital = await GetHospitalOrThrowAsync((Guid)command.HospitalId);
 
         var user = CreateHospitalStaffUser(command, hospital);
 
@@ -45,8 +45,8 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
            (Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Email, _doctorSettings.DefaultPassword, user.Id.ToString());
         await _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken);
 
-        return Result.Success(new Success(DoctorMessages.CreateDoctorSuccessfully.GetMessage().Code,
-           DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
+        return Result.Success(new Success(HospitalMessages.HospitalStaffCreateSuccessfully.GetMessage().Code,
+           HospitalMessages.HospitalStaffCreateSuccessfully.GetMessage().Message));
     }
 
     private async Task EnsureEmailUniqueAsync(string email)
