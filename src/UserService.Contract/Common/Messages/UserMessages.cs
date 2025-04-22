@@ -10,4 +10,7 @@ public enum UserMessages
 
     [Message("Thông tin người dùng không tồn tại", "USER_003")]
     UserNotFoundException,
+
+    [Message("Email này đã tồn tại", "USER_004")]
+    EmailExistException,
 }

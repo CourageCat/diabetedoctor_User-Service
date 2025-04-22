@@ -2,4 +2,4 @@
 
 namespace UserService.Contract.Services.Patient.Queries;
 
-public record GetMyPatientInfoQuery(Guid UserId) : IQuery<Success<GetPatientInfoResponse>>;
+public record GetPatientInfoQuery(Guid UserId) : IQuery<Success<GetPatientInfoResponse>>;

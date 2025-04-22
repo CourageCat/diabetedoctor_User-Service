@@ -6,3 +6,4 @@ global using Microsoft.AspNetCore.Mvc;
 global using UserService.Contract.Abstractions.Shared;
 global using Microsoft.Extensions.Logging;
 global using UserService.Contract.Exceptions;
+global using UserService.Contract.Infrastructure.Services;

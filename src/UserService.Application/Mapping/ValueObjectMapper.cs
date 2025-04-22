@@ -1,6 +1,6 @@
 ﻿namespace UserService.Application.Mapping;
 
-public static class PatientValueObjectMapper
+public static class ValueObjectMapper
 {
     /// <summary>
     /// Map DTO sang ValueObject DiabetesType.
@@ -27,5 +27,14 @@ public static class PatientValueObjectMapper
     {
         var enumValue = BloodTypeMapper.ToDomain(dto);
         return Domain.ValueObjects.BloodType.Of(enumValue);
+    }
+
+    /// <summary>
+    /// Map DTO sang ValueObject BloodType.
+    /// </summary>
+    public static Domain.ValueObjects.HospitalRole MapHospitalRoleType(HospitalRoleDto dto)
+    {
+        var enumValue = HospitalRoleMapper.ToDomain(dto);
+        return Domain.ValueObjects.HospitalRole.Of(enumValue);
     }
 }

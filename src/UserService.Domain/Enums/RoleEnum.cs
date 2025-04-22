@@ -2,8 +2,9 @@
 
 public enum RoleEnum
 {
-    Patient = 0,
-    Doctor = 1,
-    HospitalStaff = 2,
-    SystemAdmin = 3,
+    None = 0,
+    Patient = 1,
+    Doctor = 2,
+    HospitalStaff = 3,
+    SystemAdmin = 4,
 }

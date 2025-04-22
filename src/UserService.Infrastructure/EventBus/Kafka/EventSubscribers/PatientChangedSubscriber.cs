@@ -1,23 +1,17 @@
 ﻿namespace UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
-public class UserCreatedSubscriber(
+public class PatientChangedSubscriber(
     ILogger<KafkaSubscriberBase> logger,
     IOptions<KafkaSettings> kafkaSetting,
     IntegrationEventFactory integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase(logger, kafkaSetting, KafkaConstants.UserChangedTopic, KafkaConstants.UserServiceUserConsumerGroup)
+    : KafkaSubscriberBase(logger, kafkaSetting, KafkaConstants.PatientChangedTopic, KafkaConstants.UserServicePatientConsumerGroup)
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
         try
         {
-            if (messageValue.Source == KafkaConstants.Source)
-            {
-                logger.LogInformation("Skipping event from self: {Source}", messageValue.Source);
-                return;
-            }
-
             var @event = integrationEventFactory.CreateEvent(messageValue.EventTypeName, messageValue.Message);
             if (@event is not null)
             {

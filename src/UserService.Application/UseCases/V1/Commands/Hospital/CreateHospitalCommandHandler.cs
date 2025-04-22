@@ -1,99 +1,94 @@
 ﻿using UserService.Contract.Services.Hospital.Commands;
 using UserService.Contract.Services.Hospital.Events;
-using UserService.Contract.Services.User.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
-public sealed class CreateHospitalCommandHandler
-    : ICommandHandler<CreateHospitalCommand>
+
+public sealed class CreateHospitalCommandHandler : ICommandHandler<CreateHospitalCommand>
 {
-    private readonly ISender _sender;
-    private readonly IRepositoryBase<Domain.Models.Hospital, Guid> _hospitalRepository;
+    private readonly IPublisher _publisher;
     private readonly IUnitOfWork _unitOfWork;
     private readonly HospitalSettings _hospitalSetting;
-    private readonly IPublisher _publisher;
+    private readonly IRepositoryBase<Domain.Models.Hospital, Guid> _hospitalRepo;
+    private readonly IRepositoryBase<Domain.Models.User, Guid> _userRepo;
 
-    public CreateHospitalCommandHandler
-        (IUnitOfWork unitOfWork,
-         IRepositoryBase<Domain.Models.Hospital, Guid> hospitalRepository,
-         ISender sender,
-         IPublisher publisher,
-         IOptions<HospitalSettings> hospitalSetting)
+    public CreateHospitalCommandHandler(
+        IUnitOfWork unitOfWork,
+        IRepositoryBase<Domain.Models.Hospital, Guid> hospitalRepo,
+        IPublisher publisher,
+        IOptions<HospitalSettings> hospitalSetting,
+        IRepositoryBase<Domain.Models.User, Guid> userRepo)
     {
         _unitOfWork = unitOfWork;
-        _hospitalRepository = hospitalRepository;
-        _sender = sender;
+        _hospitalRepo = hospitalRepo;
         _publisher = publisher;
         _hospitalSetting = hospitalSetting.Value;
+        _userRepo = userRepo;
     }
 
-    public async Task<Result> Handle
-        (CreateHospitalCommand command, CancellationToken cancellationToken)
+    public async Task<Result> Handle(CreateHospitalCommand command, CancellationToken cancellationToken)
     {
-        // Kiểm tra trước khi tạo tài khoản bệnh viện
-        await ValidateBeforeCreateHospitalAsync(command);
+        await EnsureHospitalNameOrEmailUniqueAsync(command.Name, command.Email);
 
-        // Gửi qua command user để tạo thông tin về user
-        var userId = Guid.NewGuid();
-        var user = await _sender.Send(new CreateUserCommand(userId, command.Name), cancellationToken);
+        var hospital = CreateHospitalEntity(command);
+        var user = CreateUserEntity(command, hospital);
+        
+        _hospitalRepo.Add(hospital);
+        _userRepo.Add(user);
 
-        // Tạo thông tin bệnh viện
-        var hospitalEntity = MapToHospital(command, (Guid)user.Value.Data.User.Id);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Lưu xuống database và gửi sự kiện khi thông tin bệnh viện được tạo thành công
-        await SaveAndSendEventToDatabaseAsync(hospitalEntity);
+        // Gửi event hospitalStaffCreatedEvent
+        var hospitalStaffCreatedEvent = new HospitalStaffCreatedEvent
+            (Guid.NewGuid(), hospital.Name, user.Avatar.PublicUrl, user.Email, _hospitalSetting.DefaultPassword, user.Id.ToString());
+        await _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken);
 
-        return Result.Success(new Success(HospitalMessages.CreateHospitalSuccessfully.GetMessage().Code,
+        return Result.Success(new Success(
+            HospitalMessages.CreateHospitalSuccessfully.GetMessage().Code,
             HospitalMessages.CreateHospitalSuccessfully.GetMessage().Message));
     }
 
-    private async Task ValidateBeforeCreateHospitalAsync(CreateHospitalCommand command)
+    private async Task EnsureHospitalNameOrEmailUniqueAsync(string name, string email)
     {
-        // Kiểm tra xem tên bệnh viện có bị trùng không
-        var isValidate = await _hospitalRepository
-            .AnyAsync(hp => hp.Name == command.Name);
+        // Kiểm tra xem đã tồn tại bệnh viện nào có tên hoặc email trùng chưa
+        var existing = await _hospitalRepo
+        .FindSingleAsync(h => h.Name == name || h.Email == email);
 
-        // Nếu tên bệnh viên trùng sẽ trả về lỗi
-        if (isValidate == true)
+        if (existing == null) return;
+
+        if (existing.Name == name)
             throw new HospitalExceptions.HospitalNameExistException();
+
+        throw new UserExceptions.EmailExistException();
     }
 
-    private Domain.Models.Hospital MapToHospital(CreateHospitalCommand command, Guid userId)
+    private Domain.Models.Hospital CreateHospitalEntity(CreateHospitalCommand command)
     {
-        var id = Guid.NewGuid();
-        var hospitalEntity = Domain.Models.Hospital
-            .Create(id: id,
+        var hospitalId = Guid.NewGuid();
+
+        // Tạo thông tin bệnh viện
+        var hospital = Domain.Models.Hospital.Create(
+            id: hospitalId,
             name: command.Name,
             email: command.Email,
             address: command.Address,
             description: command.Description,
             contactNumber: command.ContactNumber,
             establishedDate: command.EstablishedDate.ToUniversalTime());
-
-        // Gán hospital vào user
-        hospitalEntity.AssignUser(userId);
-
-        return hospitalEntity;
+        
+        return hospital;
     }
 
-    private async Task<bool> SaveAndSendEventToDatabaseAsync(Domain.Models.Hospital hospitalEntity)
+    private Domain.Models.User CreateUserEntity(CreateHospitalCommand command, Domain.Models.Hospital hospital)
     {
-        // Lưu xuống database
-        _hospitalRepository.Add(hospitalEntity);
-        await _unitOfWork.SaveChangesAsync();
+        // Tạo tài khoản admin nhân viên y tế
+        var avatar = Image.Of(_hospitalSetting.DefaultAvatar);
+        var user = Domain.Models.User.Create(command.Name, avatar, email: command.Email);
+        var hospitalStaffAdmin = Domain.Models.HospitalStaff.Create(DateTime.UtcNow, Gender.Male, HospitalRole.Admin);
 
-        // Gửi sự kiện đi
-        var hospitalCreatedEvent = new HospitalCreatedEvent
-            (Id: Guid.NewGuid(),
-            HospitalName: hospitalEntity.Name,
-            Avatar: "",
-            Email: hospitalEntity.Email,
-            Password: _hospitalSetting.DefaultPassword,
-            UserId: hospitalEntity.UserId.ToString()
-        );
-        
-        await _publisher.Publish(hospitalCreatedEvent);
+        hospital.AddStaff(hospitalStaffAdmin);
+        user.AssignToHospitalStaff(hospitalStaffAdmin);
 
-        return true;
+        return user;
     }
 }

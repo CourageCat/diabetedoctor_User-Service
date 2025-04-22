@@ -9,7 +9,7 @@ public static class ServiceCollectionExtensions
             .Configure<KafkaSettings>(configuration.GetSection(KafkaSettings.SectionName))
             .Configure<UserSettings>(configuration.GetSection(UserSettings.SectionName))
             .Configure<HospitalSettings>(configuration.GetSection(HospitalSettings.SectionName))
-            .Configure<DoctorSettings>(configuration.GetSection(DoctorSettings.SectionName));
+            .Configure<HospitalStaffSettings>(configuration.GetSection(HospitalStaffSettings.SectionName));
 
         return services;
     }

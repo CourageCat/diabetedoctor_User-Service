@@ -1,10 +1,9 @@
 ﻿using UserService.Contract.Services.User.Commands;
-using UserService.Contract.Services.User.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.User;
 
 public sealed class CreateUserCommandHandler
-    : ICommandHandler<CreateUserCommand, Success<GetUserInfoResponse>>
+    : ICommandHandler<CreateUserCommand>
 {
     private readonly IOptions<UserSettings> _userSetting;
     private readonly IRepositoryBase<Domain.Models.User, Guid> _userRepository;
@@ -20,20 +19,17 @@ public sealed class CreateUserCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success<GetUserInfoResponse>>> Handle
+    public async Task<Result> Handle
         (CreateUserCommand command, CancellationToken cancellationToken)
     {
         var user = MapToUser(command);
 
+        // Lưu xuống Database
         _userRepository.Add(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Trả kết quả
-        var userDto = new UserDto(user.Id, user.FullName, new ImageDto(user.Avatar.PublicUrl), null);
-        var response = new GetUserInfoResponse(userDto);
-
-        return Result.Success(new Success<GetUserInfoResponse>(UserMessages.CreateUserSuccessfully.GetMessage().Code,
-            UserMessages.CreateUserSuccessfully.GetMessage().Message, response));
+        return Result.Success(new Success(UserMessages.CreateUserSuccessfully.GetMessage().Code,
+            UserMessages.CreateUserSuccessfully.GetMessage().Message));
     }
 
     private Domain.Models.User MapToUser(CreateUserCommand command)
@@ -41,9 +37,12 @@ public sealed class CreateUserCommandHandler
         ArgumentNullException.ThrowIfNull(command);
         var url = _userSetting.Value.AvatarDefaultUrl;
 
-        var id = command.UserId;
+        var userId = command.UserId;
         var avatar = Image.Of(url);
-        var user = Domain.Models.User.Create(command.FullName, avatar, id);
+
+        var user = Domain.Models.User.Create
+            (command.FullName, avatar, email: command.Email, id: userId);
+
         return user;
     }
 }

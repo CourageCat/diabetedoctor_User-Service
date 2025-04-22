@@ -26,9 +26,6 @@ public sealed class UpdateMyPatientInfoCommandHandler
             PatientMessages.UpdatedPatientSuccessfully.GetMessage().Message));
     }
 
-    /// <summary>
-    /// Tìm hoặc tạo mới hoặc cập nhật thông tin bệnh nhân.
-    /// </summary>
     private async Task FindOrCreateOrUpdatePatientAsync(UpdateMyPatientInfoCommand command)
     {
         var patient = await _patientRepository.FindSingleAsync(
@@ -39,21 +36,17 @@ public sealed class UpdateMyPatientInfoCommandHandler
         {
             patient = CreateNewPatient(command);
             _patientRepository.Add(patient);
+            return;
         }
-        else
-        {
-            UpdatePatient(patient, command);
-            _patientRepository.Update(patient);
-        }
+
+        UpdatePatient(patient, command);
+        _patientRepository.Update(patient);
     }
 
-    /// <summary>
-    /// Tạo mới bệnh nhân dựa trên thông tin từ command.
-    /// </summary>
     private Domain.Models.Patient CreateNewPatient(UpdateMyPatientInfoCommand command)
     {
-        var gender = PatientValueObjectMapper.MapGender(command.GenderType);
-        var bloodType = PatientValueObjectMapper.MapBloodType(command.BloodType);
+        var gender = ValueObjectMapper.MapGender(command.GenderType);
+        var bloodType = ValueObjectMapper.MapBloodType(command.BloodType);
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
         var patient = Domain.Models.Patient.Create(
@@ -75,13 +68,10 @@ public sealed class UpdateMyPatientInfoCommandHandler
         return patient;
     }
 
-    /// <summary>
-    /// Cập nhật thông tin bệnh nhân đã có.
-    /// </summary>
     private void UpdatePatient(Domain.Models.Patient patient, UpdateMyPatientInfoCommand command)
     {
-        var gender = PatientValueObjectMapper.MapGender(command.GenderType);
-        var bloodType = PatientValueObjectMapper.MapBloodType(command.BloodType);
+        var gender = ValueObjectMapper.MapGender(command.GenderType);
+        var bloodType = ValueObjectMapper.MapBloodType(command.BloodType);
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
         patient.UpdatePatientInformation(dateOfBirth, gender, bloodType, command.Weight, command.Height);
@@ -94,30 +84,25 @@ public sealed class UpdateMyPatientInfoCommandHandler
         {
             var newRecord = CreateMedicalRecord(command.MedicalRecord, patient.Id);
             patient.AddMedicalRecord(newRecord);
+            return;
         }
-        else
+        // Tìm hồ sơ cũ và cập nhật
+        var existing = patient.MedicalRecords.FirstOrDefault(r => r.Id == command.MedicalRecord.Id);
+        if (existing != null)
         {
-            // Tìm hồ sơ cũ và cập nhật
-            var existing = patient.MedicalRecords.FirstOrDefault(r => r.Id == command.MedicalRecord.Id);
-            if (existing != null)
-            {
-                var diabetesType = PatientValueObjectMapper.MapDiabetesType(command.MedicalRecord.DiabetesType);
-                existing.Update(
-                    diabetesType,
-                    command.MedicalRecord.Treatment,
-                    command.MedicalRecord.MedicalHistory,
-                    command.MedicalRecord.Condition
-                );
-            }
+            var diabetesType = ValueObjectMapper.MapDiabetesType(command.MedicalRecord.DiabetesType);
+            existing.Update(
+                diabetesType,
+                command.MedicalRecord.Treatment,
+                command.MedicalRecord.MedicalHistory,
+                command.MedicalRecord.Condition
+            );
         }
     }
 
-    /// <summary>
-    /// Tạo mới hồ sơ bệnh án từ DTO.
-    /// </summary>
     private static Domain.Models.MedicalRecord CreateMedicalRecord(MedicalRecordDto dto, Guid patientId)
     {
-        var diabetesType = PatientValueObjectMapper.MapDiabetesType(dto.DiabetesType);
+        var diabetesType = ValueObjectMapper.MapDiabetesType(dto.DiabetesType);
 
         return Domain.Models.MedicalRecord.Create(
             patientId: patientId,

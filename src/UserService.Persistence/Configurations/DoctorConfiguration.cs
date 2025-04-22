@@ -7,6 +7,14 @@ public class DoctorConfiguration
     {
         // Chỉ định Id là khóa chính
         builder.HasKey(o => o.Id);
+
+        // OwnsOne
+        builder.OwnsOne(
+           u => u.Gender, identityBuilder =>
+           {
+               identityBuilder.Property(i => i.Value)
+                   .IsRequired();
+           });
     }
 }
 

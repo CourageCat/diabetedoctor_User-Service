@@ -2,7 +2,9 @@
 
 public static class KafkaConstants
 {
-    public const string Source = "user-service";
-    public const string UserChangedTopic = "user-changed";
-    public const string UserServiceUserConsumerGroup = "user-user-group";
+    public const string PatientChangedTopic = "patient-changed";
+    public const string UserServicePatientConsumerGroup = "user_service-patient_group";
+
+    public const string HospitalChangedTopic = "hospital-changed";
+    public const string UserServiceHospitalConsumerGroup = "user_service-hospital_group";
 }
