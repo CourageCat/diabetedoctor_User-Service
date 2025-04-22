@@ -11,4 +11,12 @@ public static class UserExceptions
                     UserMessages.UserNotFoundException.GetMessage().Code)
         { }
     }
+
+    public sealed class EmailExistException : NotFoundException
+    {
+        public EmailExistException()
+                : base(UserMessages.EmailExistException.GetMessage().Message,
+                    UserMessages.EmailExistException.GetMessage().Code)
+        { }
+    }
 }

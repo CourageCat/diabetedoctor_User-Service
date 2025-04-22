@@ -2,9 +2,9 @@
 
 public static class GenderTypeMapper
 {
-    public static GenderDto ToDto(GenderEnum GenderEnum)
+    public static GenderDto ToDto(GenderEnum genderEnum)
     {
-        return GenderEnum switch
+        return genderEnum switch
         {
             GenderEnum.Male => GenderDto.Male,
             GenderEnum.Female => GenderDto.Female,
@@ -12,9 +12,9 @@ public static class GenderTypeMapper
         };
     }
 
-    public static GenderEnum ToDomain(GenderDto GenderDto)
+    public static GenderEnum ToDomain(GenderDto genderDto)
     {
-        return GenderDto switch
+        return genderDto switch
         {
             GenderDto.Male => GenderEnum.Male,
             GenderDto.Female => GenderEnum.Female,

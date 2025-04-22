@@ -20,9 +20,6 @@ public static class MiddlewareExtensions
 
         app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-        app.NewVersionedApi(UserEndpoint.ApiName)
-            .MapUserApiV1();
-
         app.NewVersionedApi(HospitalEndpoint.ApiName)
             .MapHospitalApiV1();
 

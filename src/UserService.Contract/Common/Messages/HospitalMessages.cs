@@ -10,4 +10,7 @@ public enum HospitalMessages
 
     [Message("Bệnh viện không tồn tại", "HOSPITAL_003")]
     HospitalNotFoundException,
+
+    [Message("Tạo nahn6 viên thành công", "HOSPITAL_004")]
+    HospitalStaffCreateSuccessfully,
 }

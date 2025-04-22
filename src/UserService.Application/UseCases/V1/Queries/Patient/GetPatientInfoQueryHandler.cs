@@ -3,17 +3,17 @@ using UserService.Contract.Services.Patient.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Patient;
 
-public sealed class GetMyPatientInfoQueryHandler
-    : IQueryHandler<GetMyPatientInfoQuery, Success<GetPatientInfoResponse>>
+public sealed class GetPatientInfoQueryHandler
+    : IQueryHandler<GetPatientInfoQuery, Success<GetPatientInfoResponse>>
 {
     private readonly ApplicationDbContext _context;
 
-    public GetMyPatientInfoQueryHandler(ApplicationDbContext context)
+    public GetPatientInfoQueryHandler(ApplicationDbContext context)
     {
         _context = context;
     }
 
-    public async Task<Result<Success<GetPatientInfoResponse>>> Handle(GetMyPatientInfoQuery query, CancellationToken cancellationToken)
+    public async Task<Result<Success<GetPatientInfoResponse>>> Handle(GetPatientInfoQuery query, CancellationToken cancellationToken)
     {
         var patientDto = await ValidatePatientExistAsync(query);
 
@@ -23,7 +23,7 @@ public sealed class GetMyPatientInfoQueryHandler
             PatientMessages.GetPatientSuccessfully.GetMessage().Message, response));
     }
 
-    private async Task<PatientDto> ValidatePatientExistAsync(GetMyPatientInfoQuery query)
+    private async Task<PatientDto> ValidatePatientExistAsync(GetPatientInfoQuery query)
     {
         var patient = await _context.Patients
         .AsNoTracking()

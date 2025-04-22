@@ -1,5 +1,4 @@
-﻿using UserService.Contract.Infrastructure.Services;
-using UserService.Contract.Services.Patient.Commands;
+﻿using UserService.Contract.Services.Patient.Commands;
 using UserService.Contract.Services.Patient.Queries;
 
 namespace UserService.Presentation.Endpoints.V1;
@@ -39,7 +38,7 @@ public static class PatientEndpoint
         var userId = userContext.UserId;
         _ = Guid.TryParse(userId, out var userIdParsed);
 
-        var result = await sender.Send(new GetMyPatientInfoQuery(userIdParsed));
+        var result = await sender.Send(new GetPatientInfoQuery(userIdParsed));
         if (result.IsFailure)
             return HandlerFailure(result);
 

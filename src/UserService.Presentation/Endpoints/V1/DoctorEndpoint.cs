@@ -1,4 +1,5 @@
 ﻿using UserService.Contract.Services.Doctor.Commands;
+using UserService.Contract.Services.Doctor.Queries;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -12,6 +13,7 @@ public static class DoctorEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
         group.MapPost(string.Empty, HandleCreateDoctorAsync).DisableAntiforgery();
+        group.MapGet("/me", HandleGetMyDoctorInfoAsync).RequireAuthorization();
 
         return builder;
     }
@@ -20,6 +22,20 @@ public static class DoctorEndpoint
         [FromForm] CreateDoctorCommand request)
     {
         var result = await sender.Send(request);
+
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+    private static async Task<IResult> HandleGetMyDoctorInfoAsync(ISender sender,
+        IUserContext userContext)
+    {
+        var userId = userContext.UserId;
+        _ = Guid.TryParse(userId, out var userIdParsed);
+
+        var result = await sender.Send(new GetDoctorInfoQuery(userIdParsed));
+
         if (result.IsFailure)
             return HandlerFailure(result);
 

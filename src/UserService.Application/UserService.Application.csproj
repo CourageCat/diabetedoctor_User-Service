@@ -12,9 +12,4 @@
       <ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="UseCases\V1\Queries\Doctor\" />
-      <Folder Include="UseCases\V1\Queries\Hospital\" />
-    </ItemGroup>
-
 </Project>

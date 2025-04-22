@@ -2,6 +2,7 @@
 
 public record Role
 {
+    public static Role None => new(RoleEnum.None);
     public static Role Patient => new(RoleEnum.Patient);
     public static Role Doctor => new(RoleEnum.Doctor);
     public static Role HospitalStaff => new(RoleEnum.HospitalStaff);
