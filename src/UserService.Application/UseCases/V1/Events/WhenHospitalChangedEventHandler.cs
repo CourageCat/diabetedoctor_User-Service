@@ -25,6 +25,6 @@ public sealed class WhenHospitalChangedEventHandler
             AvatarUrl = request.Avatar,
         };
 
-        await _publisher.PublishAsync(KafkaConstants.HospitalChangedTopic, hospitalRegisteredIntegrationEvent);
+        await _publisher.PublishAsync(KafkaConstants.HospitalTopic, hospitalRegisteredIntegrationEvent);
     }
 }
