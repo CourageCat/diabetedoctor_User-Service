@@ -7,4 +7,6 @@ public static class KafkaConstants
 
     public const string HospitalTopic = "hospital_topic";
     public const string UserServiceHospitalConsumerGroup = "user_service-hospital_group";
+
+    public const string UserTopic = "user_topic";
 }

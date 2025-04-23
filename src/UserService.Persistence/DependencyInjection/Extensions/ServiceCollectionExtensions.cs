@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Logging;
-using UserService.Domain.Abstractions;
-
 namespace UserService.Persistence.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
@@ -8,11 +5,9 @@ public static class ServiceCollectionExtensions
     public static void AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<ISaveChangesInterceptor, AuditableEntityInterceptor>();
-
+        var connectionString = configuration.GetConnectionString("DatabaseConnectionString");
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
-            var connectionString = configuration.GetConnectionString("DatabaseConnectionString");
-
             options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
             options.UseNpgsql(connectionString);
         });
