@@ -13,3 +13,6 @@ global using UserService.Presentation.Endpoints.V1;
 global using Asp.Versioning.ApiExplorer;
 global using Microsoft.OpenApi.Any;
 global using UserService.Contract.Settings;
+global using System.Text;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.IdentityModel.Tokens;

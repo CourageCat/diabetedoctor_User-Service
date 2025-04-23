@@ -53,7 +53,7 @@ public static class KafkaEventBusExtensions
 
     public static void AddKafkaConsumer(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddHostedService<UserCreatedSubscriber>();
+        builder.Services.AddHostedService<PatientChangedSubscriber>();
     }
 
     private class EventEnvelopeSerializer : ISerializer<EventEnvelope>

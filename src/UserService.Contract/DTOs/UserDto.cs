@@ -1,10 +1,7 @@
 ﻿namespace UserService.Contract.DTOs;
 
 public record UserDto
-    (Guid? Id,
-    string Email = "",
-    string FullName = "",
-    string Gender = "",
-    string IsActive = "",
-    ImageDto? Avatar = null);
-
+    (Guid? Id = null,
+    string? FullName = null,
+    ImageDto? Avatar = null,
+    PatientDto? Patient = null);

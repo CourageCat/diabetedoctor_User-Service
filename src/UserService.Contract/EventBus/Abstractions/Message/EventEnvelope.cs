@@ -5,9 +5,10 @@ public class EventEnvelope
     public string EventTypeName { get; set; } = default!;
     public string Message { get; set; } = default!;
 
-    public EventEnvelope() {}
-    
-    public EventEnvelope(Type type, string eventMessage): this(type.Name!, eventMessage) {}
+    public EventEnvelope() { }
+
+    public EventEnvelope(Type type, string eventMessage)
+        : this(type.Name!, eventMessage) { }
 
     private EventEnvelope(string eventTypeName, string eventMessage)
     {

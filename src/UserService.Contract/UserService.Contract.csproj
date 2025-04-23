@@ -22,8 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Services\Doctor\Events\" />
       <Folder Include="Services\Hospital\Validators\" />
-      <Folder Include="Services\User\Validators\" />
     </ItemGroup>
     
 </Project>

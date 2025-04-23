@@ -1,0 +1,10 @@
+﻿namespace UserService.Contract.Services.Patient.Commands;
+
+public record UpdateMyPatientInfoCommand
+    (DateTime DateOfBirth,
+    GenderDto GenderType,
+    BloodTypeDto BloodType,
+    double Weight,
+    double Height,
+    Guid? UserId = null,
+    MedicalRecordDto? MedicalRecord = null) : ICommand;

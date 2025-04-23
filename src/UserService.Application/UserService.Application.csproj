@@ -9,10 +9,7 @@
     <ItemGroup>
       <ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
       <ProjectReference Include="..\UserService.Domain\UserService.Domain.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="UseCases\V1\Queries\" />
+      <ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
     </ItemGroup>
 
 </Project>

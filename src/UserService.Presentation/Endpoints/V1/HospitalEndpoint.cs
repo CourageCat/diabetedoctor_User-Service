@@ -1,4 +1,4 @@
-﻿using UserService.Contract.Services.Hospital;
+﻿using UserService.Contract.Services.Hospital.Commands;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -6,12 +6,13 @@ public static class HospitalEndpoint
 {
     public const string ApiName = "hospitals";
     private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
-    
+
     public static IVersionedEndpointRouteBuilder MapHospitalApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
         group.MapPost(string.Empty, HandleCreateHospitalAsync).DisableAntiforgery();
+        group.MapPost("{id}/staff", HandleCreateHospitalStaffAsync);
 
         return builder;
     }
@@ -20,6 +21,19 @@ public static class HospitalEndpoint
         [FromForm] CreateHospitalCommand request)
     {
         var result = await sender.Send(request);
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> HandleCreateHospitalStaffAsync(ISender sender, string id,
+     [FromBody] CreateHospitalStaffCommand request)
+    {
+        _ = Guid.TryParse(id, out var hospitalIdParsed);
+        var createHospitalStaffCommand = request with { HospitalId = hospitalIdParsed };
+
+        var result = await sender.Send(createHospitalStaffCommand);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -56,5 +70,4 @@ public static class HospitalEndpoint
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };
-
 }

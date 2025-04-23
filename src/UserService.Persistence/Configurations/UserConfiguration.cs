@@ -1,7 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using UserService.Domain.Models;
-
-namespace UserService.Persistence.Configurations;
+﻿namespace UserService.Persistence.Configurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<Domain.Models.User>
 {
@@ -12,17 +9,24 @@ public class UserConfiguration : IEntityTypeConfiguration<Domain.Models.User>
 
         // OwnsOne
         builder.OwnsOne(
+            u => u.Role, identityBuilder =>
+            {
+                identityBuilder.Property(i => i.Value)
+                    .IsRequired();
+            });
+
+        builder.OwnsOne(
            u => u.Avatar, identityBuilder =>
            {
                identityBuilder.Property(i => i.PublicUrl)
                    .IsRequired();
            });
 
-        // Thiết lập mối quan hệ 1 - 1 với Hospital
+        // Thiết lập mối quan hệ 1 - 1 với Hospital Staff
         builder
-            .HasOne(u => u.Hospital)
+            .HasOne(u => u.HospitalStaff)
             .WithOne(d => d.User)
-            .HasForeignKey<Hospital>(d => d.UserId);
+            .HasForeignKey<HospitalStaff>(d => d.UserId);
 
         // Thiết lập mối quan hệ 1-1 với Doctor
         builder

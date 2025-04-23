@@ -2,7 +2,7 @@ namespace UserService.Domain.ValueObjects;
 
 public record Image
 {
-    public Image(string publicUrl)
+    private Image(string publicUrl)
     {
         PublicUrl = publicUrl;
     }

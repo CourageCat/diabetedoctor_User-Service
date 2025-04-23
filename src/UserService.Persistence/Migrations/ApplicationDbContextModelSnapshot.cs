@@ -22,49 +22,6 @@ namespace UserService.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("UserService.Domain.Models.BloodSugarLog", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<double>("BloodSugarLevel")
-                        .HasColumnType("double precision");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool?>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("MealInfo")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("MeasurementType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("Timestamp")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PatientId");
-
-                    b.ToTable("BloodSugarLog");
-                });
-
             modelBuilder.Entity("UserService.Domain.Models.Doctor", b =>
                 {
                     b.Property<Guid>("Id")
@@ -100,7 +57,7 @@ namespace UserService.Persistence.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Doctor");
+                    b.ToTable("Doctors");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Hospital", b =>
@@ -141,18 +98,46 @@ namespace UserService.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.HasKey("Id");
+
+                    b.ToTable("Hospitals");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.HospitalStaff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateOfBirth")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("HospitalId");
+
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Hospital");
+                    b.ToTable("HospitalStaffs");
                 });
 
-            modelBuilder.Entity("UserService.Domain.Models.Patient", b =>
+            modelBuilder.Entity("UserService.Domain.Models.MedicalRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -165,13 +150,6 @@ namespace UserService.Persistence.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CurrentTreatment")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("DiabetesType")
-                        .HasColumnType("integer");
-
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -182,22 +160,21 @@ namespace UserService.Persistence.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Treatment")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasIndex("PatientId");
 
-                    b.ToTable("Patient");
+                    b.ToTable("MedicalRecords");
                 });
 
-            modelBuilder.Entity("UserService.Domain.Models.User", b =>
+            modelBuilder.Entity("UserService.Domain.Models.Patient", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -209,6 +186,38 @@ namespace UserService.Persistence.Migrations
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<double>("Height")
+                        .HasColumnType("double precision");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Weight")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Patients");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
@@ -216,9 +225,6 @@ namespace UserService.Persistence.Migrations
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Gender")
-                        .HasColumnType("integer");
 
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("boolean");
@@ -229,17 +235,6 @@ namespace UserService.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("UserService.Domain.Models.BloodSugarLog", b =>
-                {
-                    b.HasOne("UserService.Domain.Models.Patient", "Patient")
-                        .WithMany("BloodSugarLogs")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Doctor", b =>
@@ -256,6 +251,25 @@ namespace UserService.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("UserService.Domain.ValueObjects.Gender", "Gender", b1 =>
+                        {
+                            b1.Property<Guid>("DoctorId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("DoctorId");
+
+                            b1.ToTable("Doctors");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DoctorId");
+                        });
+
+                    b.Navigation("Gender")
+                        .IsRequired();
+
                     b.Navigation("Hospital");
 
                     b.Navigation("User");
@@ -263,12 +277,6 @@ namespace UserService.Persistence.Migrations
 
             modelBuilder.Entity("UserService.Domain.Models.Hospital", b =>
                 {
-                    b.HasOne("UserService.Domain.Models.User", "User")
-                        .WithOne("Hospital")
-                        .HasForeignKey("UserService.Domain.Models.Hospital", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.OwnsOne("UserService.Domain.ValueObjects.Image", "Logo", b1 =>
                         {
                             b1.Property<Guid>("HospitalId")
@@ -280,7 +288,7 @@ namespace UserService.Persistence.Migrations
 
                             b1.HasKey("HospitalId");
 
-                            b1.ToTable("Hospital");
+                            b1.ToTable("Hospitals");
 
                             b1.WithOwner()
                                 .HasForeignKey("HospitalId");
@@ -288,8 +296,93 @@ namespace UserService.Persistence.Migrations
 
                     b.Navigation("Logo")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.HospitalStaff", b =>
+                {
+                    b.HasOne("UserService.Domain.Models.Hospital", "Hospital")
+                        .WithMany("Staffs")
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserService.Domain.Models.User", "User")
+                        .WithOne("HospitalStaff")
+                        .HasForeignKey("UserService.Domain.Models.HospitalStaff", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("UserService.Domain.ValueObjects.Gender", "Gender", b1 =>
+                        {
+                            b1.Property<Guid>("HospitalStaffId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("HospitalStaffId");
+
+                            b1.ToTable("HospitalStaffs");
+
+                            b1.WithOwner()
+                                .HasForeignKey("HospitalStaffId");
+                        });
+
+                    b.OwnsOne("UserService.Domain.ValueObjects.HospitalRole", "HospitalRole", b1 =>
+                        {
+                            b1.Property<Guid>("HospitalStaffId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("HospitalStaffId");
+
+                            b1.ToTable("HospitalStaffs");
+
+                            b1.WithOwner()
+                                .HasForeignKey("HospitalStaffId");
+                        });
+
+                    b.Navigation("Gender")
+                        .IsRequired();
+
+                    b.Navigation("Hospital");
+
+                    b.Navigation("HospitalRole")
+                        .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.MedicalRecord", b =>
+                {
+                    b.HasOne("UserService.Domain.Models.Patient", "Patient")
+                        .WithMany("MedicalRecords")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("UserService.Domain.ValueObjects.DiabetesType", "DiabetesType", b1 =>
+                        {
+                            b1.Property<Guid>("MedicalRecordId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("MedicalRecordId");
+
+                            b1.ToTable("MedicalRecords");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MedicalRecordId");
+                        });
+
+                    b.Navigation("DiabetesType")
+                        .IsRequired();
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Patient", b =>
@@ -298,6 +391,44 @@ namespace UserService.Persistence.Migrations
                         .WithOne("Patient")
                         .HasForeignKey("UserService.Domain.Models.Patient", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("UserService.Domain.ValueObjects.Gender", "Gender", b1 =>
+                        {
+                            b1.Property<Guid>("PatientId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("PatientId");
+
+                            b1.ToTable("Patients");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PatientId");
+                        });
+
+                    b.OwnsOne("UserService.Domain.ValueObjects.BloodType", "BloodType", b1 =>
+                        {
+                            b1.Property<Guid>("PatientId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("PatientId");
+
+                            b1.ToTable("Patients");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PatientId");
+                        });
+
+                    b.Navigation("BloodType")
+                        .IsRequired();
+
+                    b.Navigation("Gender")
                         .IsRequired();
 
                     b.Navigation("User");
@@ -322,18 +453,39 @@ namespace UserService.Persistence.Migrations
                                 .HasForeignKey("UserId");
                         });
 
+                    b.OwnsOne("UserService.Domain.ValueObjects.Role", "Role", b1 =>
+                        {
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
                     b.Navigation("Avatar")
+                        .IsRequired();
+
+                    b.Navigation("Role")
                         .IsRequired();
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Hospital", b =>
                 {
                     b.Navigation("Doctors");
+
+                    b.Navigation("Staffs");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.Patient", b =>
                 {
-                    b.Navigation("BloodSugarLogs");
+                    b.Navigation("MedicalRecords");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.User", b =>
@@ -341,7 +493,7 @@ namespace UserService.Persistence.Migrations
                     b.Navigation("Doctor")
                         .IsRequired();
 
-                    b.Navigation("Hospital")
+                    b.Navigation("HospitalStaff")
                         .IsRequired();
 
                     b.Navigation("Patient")

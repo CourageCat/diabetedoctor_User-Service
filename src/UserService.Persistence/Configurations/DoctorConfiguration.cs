@@ -1,7 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using UserService.Domain.Models;
-
-namespace UserService.Persistence.Configurations;
+﻿namespace UserService.Persistence.Configurations;
 
 public class DoctorConfiguration
     : IEntityTypeConfiguration<Domain.Models.Doctor>
@@ -10,6 +7,14 @@ public class DoctorConfiguration
     {
         // Chỉ định Id là khóa chính
         builder.HasKey(o => o.Id);
+
+        // OwnsOne
+        builder.OwnsOne(
+           u => u.Gender, identityBuilder =>
+           {
+               identityBuilder.Property(i => i.Value)
+                   .IsRequired();
+           });
     }
 }
 

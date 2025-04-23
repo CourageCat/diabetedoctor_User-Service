@@ -1,6 +1,4 @@
-﻿using UserService.Domain.Abstractions.Entities;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public class Hospital : DomainEntity<Guid>
 {
@@ -12,12 +10,11 @@ public class Hospital : DomainEntity<Guid>
     public string Email { get; private set; } = default!; // Địa chỉ Email của bệnh viện
     public Image Logo { get; private set; } = default!; // Logo của bệnh viện
 
-    // Khóa ngoại và mối quan hệ 1-1 User
-    public Guid UserId { get; private set; }
-    public User User { get; private set; } = default!;
-
     // Mối quan hệ 1-n với Doctor, 1 bệnh viện sẽ quản lí nhiều bác sĩ
     public ICollection<Doctor> Doctors { get; private set; } = [];
+
+    // Mối quan hệ 1-n với Nhân viên bệnh viên(trừ bác sĩ), 1 bệnh viện sẽ quản lí nhiều nhân viên
+    public ICollection<HospitalStaff> Staffs { get; private set; } = [];
 
     // Tạo Object Hospital
     public static Hospital Create(Guid id, string name, string email,  string address, string description, string contactNumber, DateTime establishedDate)
@@ -38,8 +35,13 @@ public class Hospital : DomainEntity<Guid>
         return hospital;
     }
 
-    public void AssignUser(Guid userId)
+    public void AddStaff(HospitalStaff staff)
     {
-        UserId = userId;
+        Staffs.Add(staff);  
+    }
+
+    public void AddDoctor(Doctor doctor)
+    {
+        Doctors.Add(doctor);
     }
 }
