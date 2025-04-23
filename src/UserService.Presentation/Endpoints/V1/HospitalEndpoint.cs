@@ -70,5 +70,4 @@ public static class HospitalEndpoint
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };
-
 }
