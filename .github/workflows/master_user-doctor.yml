@@ -52,4 +52,4 @@ jobs:
           app-name: 'user-doctor'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_68409879FC2B400DA5B1AFE3FA616C69 }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_F2FFDB01A8094547A0228E9AC306C5B4 }}
