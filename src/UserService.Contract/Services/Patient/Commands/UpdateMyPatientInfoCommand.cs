@@ -6,5 +6,6 @@ public record UpdateMyPatientInfoCommand
     BloodTypeDto BloodType,
     double Weight,
     double Height,
+    DiabetesTypeDto DiabetesType,
     Guid? UserId = null,
     MedicalRecordDto? MedicalRecord = null) : ICommand;

@@ -2,6 +2,7 @@
 
 public sealed class UserCreatedIntegrationEvent : IntegrationEvent
 {
-    public string UserId { get; set; } = default!;
+    public string Id { get; set; } = default!;
     public string FullName { get; set; } = default!;
+    public string Avatar { get; set; } = default!;
 }

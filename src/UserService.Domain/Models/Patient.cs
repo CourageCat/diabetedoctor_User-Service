@@ -6,6 +6,7 @@ public class Patient : DomainEntity<Guid>
     public DateTime DateOfBirth { get; private set; } // Ngày tháng năm sinh
     public Gender Gender { get; private set; } = default!; // Giới tính
     public BloodType BloodType { get; private set; } = default!; // Nhóm máu
+    public DiabetesType DiabetesType { get; private set; } = default!; // Loại tiểu đường
     public double Weight { get; private set; } = default!;
     public double Height { get; private set; } = default!;
 
@@ -16,7 +17,7 @@ public class Patient : DomainEntity<Guid>
     // Danh sách MedicalRecord để lưu trữ các bản ghi y tế
     public List<MedicalRecord> MedicalRecords { get; private set; } = [];
 
-    public static Patient Create(Guid userId, DateTime dateOfBirth, Gender gender, BloodType bloodType, double weight, double height, Guid? id = null)
+    public static Patient Create(Guid userId, DateTime dateOfBirth, Gender gender, BloodType bloodType, double weight, double height, DiabetesType diabetestType, Guid? id = null)
     {
         return new Patient
         {
@@ -27,6 +28,7 @@ public class Patient : DomainEntity<Guid>
             BloodType = bloodType,
             Weight = weight,
             Height = height,
+            DiabetesType = diabetestType,
             IsDeleted = false
         };
     }

@@ -48,12 +48,14 @@ public sealed class UpdateMyPatientInfoCommandHandler
         var gender = ValueObjectMapper.MapGender(command.GenderType);
         var bloodType = ValueObjectMapper.MapBloodType(command.BloodType);
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
+        var diabetesType = ValueObjectMapper.MapDiabetesType(command.DiabetesType);
 
         var patient = Domain.Models.Patient.Create(
             userId: command.UserId.Value,
             dateOfBirth: dateOfBirth,
             gender: gender,
             bloodType: bloodType,
+            diabetestType: diabetesType,
             weight: command.Weight,
             height: command.Height
         );
