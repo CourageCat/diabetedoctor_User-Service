@@ -22,5 +22,12 @@ public class PatientConfiguration
                identityBuilder.Property(i => i.Value)
                    .IsRequired();
            });
+
+        builder.OwnsOne(
+            pt => pt.DiabetesType, identityBuilder =>
+            {
+                identityBuilder.Property(i => i.Value)
+                    .IsRequired();
+            });
     }
 }

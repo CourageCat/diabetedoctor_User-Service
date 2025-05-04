@@ -393,6 +393,22 @@ namespace UserService.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("UserService.Domain.ValueObjects.DiabetesType", "DiabetesType", b1 =>
+                        {
+                            b1.Property<Guid>("PatientId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("PatientId");
+
+                            b1.ToTable("Patients");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PatientId");
+                        });
+
                     b.OwnsOne("UserService.Domain.ValueObjects.Gender", "Gender", b1 =>
                         {
                             b1.Property<Guid>("PatientId")
@@ -426,6 +442,9 @@ namespace UserService.Persistence.Migrations
                         });
 
                     b.Navigation("BloodType")
+                        .IsRequired();
+
+                    b.Navigation("DiabetesType")
                         .IsRequired();
 
                     b.Navigation("Gender")
