@@ -1,5 +1,6 @@
 ﻿using UserService.Contract.Services.Hospital.Commands;
 using UserService.Contract.Services.Hospital.Events;
+using UserService.Contract.Services.User.Events;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
@@ -39,11 +40,16 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         _userRepository.Add(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-
         // Gửi sự kiện đi
         var hospitalStaffCreatedEvent = new HospitalStaffCreatedEvent
            (Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Email, _doctorSettings.DefaultPassword, user.Id.ToString());
-        await _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken);
+
+        var userCreatedEvent = new UserCreatedEvent(Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Id);
+
+        await Task.WhenAll(
+            _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken),
+            _publisher.Publish(userCreatedEvent, cancellationToken)
+        );
 
         return Result.Success(new Success(HospitalMessages.HospitalStaffCreateSuccessfully.GetMessage().Code,
            HospitalMessages.HospitalStaffCreateSuccessfully.GetMessage().Message));
@@ -71,7 +77,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         var hospitalRole = ValueObjectMapper.MapHospitalRoleType(command.HospitalRole);
         var avatar = Image.Of(_userSettings.AvatarDefaultUrl);
 
-        var user = Domain.Models.User.Create(command.FullName, avatar, email: command.Email);
+        var user = Domain.Models.User.Create(command.FullName, avatar, email: command.Email, id: new UuidV7().Value);
         var hospitalStaff = Domain.Models.HospitalStaff.Create(command.DateOfBirth, gender, hospitalRole);
 
         hospital.AddStaff(hospitalStaff);

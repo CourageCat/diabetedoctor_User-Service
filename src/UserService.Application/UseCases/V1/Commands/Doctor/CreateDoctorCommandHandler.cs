@@ -1,5 +1,6 @@
 ﻿using UserService.Contract.Services.Doctor.Commands;
 using UserService.Contract.Services.Hospital.Events;
+using UserService.Contract.Services.User.Events;
 
 namespace UserService.Application.UseCases.V1.Commands.Doctor;
 
@@ -42,7 +43,13 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
         // Gửi sự kiện đi
         var hospitalStaffCreatedEvent = new HospitalStaffCreatedEvent
            (Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Email, _doctorSettings.DefaultPassword, user.Id.ToString());
-        await _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken);
+
+        var userCreatedEvent = new UserCreatedEvent(Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Id);
+
+        await Task.WhenAll(
+            _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken),
+            _publisher.Publish(userCreatedEvent, cancellationToken)
+        );
 
         return Result.Success(new Success(DoctorMessages.CreateDoctorSuccessfully.GetMessage().Code,
            DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
@@ -69,7 +76,7 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
         var gender = ValueObjectMapper.MapGender(command.Gender);
         var avatar = Image.Of(_userSettings.AvatarDefaultUrl);
         
-        var user = Domain.Models.User.Create(command.FullName, avatar, email: command.Email);
+        var user = Domain.Models.User.Create(command.FullName, avatar, email: command.Email, id: new UuidV7().Value);
         var doctor = Domain.Models.Doctor.Create(command.Specialty, command.YearOfExperience, gender);
         
         hospital.AddDoctor(doctor);

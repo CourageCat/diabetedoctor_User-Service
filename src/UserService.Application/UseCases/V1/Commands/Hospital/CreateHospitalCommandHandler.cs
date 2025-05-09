@@ -1,5 +1,6 @@
 ﻿using UserService.Contract.Services.Hospital.Commands;
 using UserService.Contract.Services.Hospital.Events;
+using UserService.Contract.Services.User.Events;
 
 namespace UserService.Application.UseCases.V1.Commands.Hospital;
 
@@ -41,7 +42,13 @@ public sealed class CreateHospitalCommandHandler : ICommandHandler<CreateHospita
         // Gửi event hospitalStaffCreatedEvent
         var hospitalStaffCreatedEvent = new HospitalStaffCreatedEvent
             (Guid.NewGuid(), hospital.Name, user.Avatar.PublicUrl, user.Email, _hospitalSetting.DefaultPassword, user.Id.ToString());
-        await _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken);
+
+        var userCreatedEvent = new UserCreatedEvent(Guid.NewGuid(), user.FullName, user.Avatar.PublicUrl, user.Id);
+
+        await Task.WhenAll(
+            _publisher.Publish(hospitalStaffCreatedEvent, cancellationToken),
+            _publisher.Publish(userCreatedEvent, cancellationToken)
+        );
 
         return Result.Success(new Success(
             HospitalMessages.CreateHospitalSuccessfully.GetMessage().Code,
