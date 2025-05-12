@@ -1,4 +1,6 @@
-﻿namespace UserService.Contract.Services.Patient.Commands;
+﻿using UserService.Contract.Services.Patient.Responses;
+
+namespace UserService.Contract.Services.Patient.Commands;
 
 public record UpdateMyPatientInfoCommand
     (DateTime DateOfBirth,
@@ -8,4 +10,4 @@ public record UpdateMyPatientInfoCommand
     double Height,
     DiabetesTypeDto DiabetesType,
     Guid? UserId = null,
-    MedicalRecordDto? MedicalRecord = null) : ICommand;
+    MedicalRecordDto? MedicalRecord = null) : ICommand<Success<GetPatientInfoResponse>>;

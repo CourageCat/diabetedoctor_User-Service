@@ -34,7 +34,9 @@ public sealed class GetPatientInfoQueryHandler
             x.Id,
             UserId = x.User.Id,
             x.User.FullName,
-            x.User.Avatar.PublicUrl,
+            AvatarUrl = x.User.Avatar.PublicUrl,
+            x.DiabetesType,
+            x.DateOfBirth,
             x.Gender,
             x.Weight,
             x.Height,
@@ -46,15 +48,19 @@ public sealed class GetPatientInfoQueryHandler
 
         var genderDto = GenderTypeMapper.ToDto(patient.Gender.Value);
         var bloodTypeDto = BloodTypeMapper.ToDto(patient.BloodType.Value);
+        var diabetesTypeDto = DiabetesTypeMapper.ToDto(patient.DiabetesType.Value);
+        var avatarUrl = patient.AvatarUrl;
         var patientDto = new PatientDto
         (
             Id: patient.Id,
             Gender: genderDto,
             BloodType: bloodTypeDto,
+            DiabetesType: diabetesTypeDto,
             Weight: patient.Weight,
             Height: patient.Height,
             UserId: patient.UserId,
-            User: new UserDto(Id: patient.Id, FullName: patient.FullName, Avatar: new ImageDto(patient.PublicUrl))
+            DateOfBirth: patient.DateOfBirth,
+            User: new UserDto(Id: patient.Id, FullName: patient.FullName, Avatar: new ImageDto(avatarUrl))
         );
 
         return patientDto;

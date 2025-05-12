@@ -1,9 +1,10 @@
 ﻿using UserService.Contract.Services.Patient.Commands;
+using UserService.Contract.Services.Patient.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patient;
 
 public sealed class UpdateMyPatientInfoCommandHandler
-    : ICommandHandler<UpdateMyPatientInfoCommand>
+    : ICommandHandler<UpdateMyPatientInfoCommand, Success<GetPatientInfoResponse>>
 {
     private readonly IRepositoryBase<Domain.Models.Patient, Guid> _patientRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -16,14 +17,17 @@ public sealed class UpdateMyPatientInfoCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> Handle(UpdateMyPatientInfoCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success<GetPatientInfoResponse>>> Handle(UpdateMyPatientInfoCommand command, CancellationToken cancellationToken)
     {
         await FindOrCreateOrUpdatePatientAsync(command);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(new Success(
+        var patientDto = await GetPatientChangeAsync((Guid)command.UserId);
+        var response = new GetPatientInfoResponse(patientDto);
+
+        return Result.Success(new Success<GetPatientInfoResponse>(
             PatientMessages.UpdatedPatientSuccessfully.GetMessage().Code,
-            PatientMessages.UpdatedPatientSuccessfully.GetMessage().Message));
+            PatientMessages.UpdatedPatientSuccessfully.GetMessage().Message, response));
     }
 
     private async Task FindOrCreateOrUpdatePatientAsync(UpdateMyPatientInfoCommand command)
@@ -113,5 +117,34 @@ public sealed class UpdateMyPatientInfoCommandHandler
             medicalHistory: dto.MedicalHistory,
             condition: dto.Condition
         );
+    }
+
+    // Hàm sẽ phải sửa
+    private async Task<PatientDto> GetPatientChangeAsync(Guid userId)
+    {
+        var patient = await _patientRepository.FindSingleAsync(
+            predicate: x => x.UserId == userId,
+            includeProperties: x => x.User);
+
+        if (patient == null) throw new PatientExceptions.PatientNotFoundException();
+
+        var genderDto = GenderTypeMapper.ToDto(patient.Gender.Value);
+        var bloodTypeDto = BloodTypeMapper.ToDto(patient.BloodType.Value);
+        var diabetesTypeDto = DiabetesTypeMapper.ToDto(patient.DiabetesType.Value);
+        var avatarUrl = patient.User.Avatar.PublicUrl;
+        var patientDto = new PatientDto
+        (
+            Id: patient.Id,
+            Gender: genderDto,
+            BloodType: bloodTypeDto,
+            DiabetesType: diabetesTypeDto,
+            Weight: patient.Weight,
+            Height: patient.Height,
+            UserId: patient.UserId,
+            DateOfBirth: patient.DateOfBirth,
+            User: new UserDto(Id: patient.Id, FullName: patient.User.FullName, Avatar: new ImageDto(avatarUrl))
+        );
+
+        return patientDto;
     }
 }
