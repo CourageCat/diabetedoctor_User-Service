@@ -9,5 +9,6 @@ public record PatientDto(
     double? Height = null,
     Guid? UserId = null,
     DateTime? DateOfBirth = null,
+    bool? IsFirstUpdate = null,
     UserDto? User = null
 );

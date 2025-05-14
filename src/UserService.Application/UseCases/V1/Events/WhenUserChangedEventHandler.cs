@@ -2,12 +2,12 @@
 
 namespace UserService.Application.UseCases.V1.Events;
 
-public sealed class WhenUserChangeEventHandler
+public sealed class WhenUserChangedEventHandler
     : IDomainEventHandler<UserCreatedEvent>
 {
     private readonly IEventPublisher _publisher;
 
-    public WhenUserChangeEventHandler(IEventPublisher publisher)
+    public WhenUserChangedEventHandler(IEventPublisher publisher)
     {
         _publisher = publisher;
     }

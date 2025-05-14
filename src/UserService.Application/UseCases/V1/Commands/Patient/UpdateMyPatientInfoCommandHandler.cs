@@ -1,4 +1,5 @@
 ﻿using UserService.Contract.Services.Patient.Commands;
+using UserService.Contract.Services.Patient.Events;
 using UserService.Contract.Services.Patient.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patient;
@@ -8,29 +9,39 @@ public sealed class UpdateMyPatientInfoCommandHandler
 {
     private readonly IRepositoryBase<Domain.Models.Patient, Guid> _patientRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPublisher _publisher;
 
     public UpdateMyPatientInfoCommandHandler(
         IRepositoryBase<Domain.Models.Patient, Guid> patientRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPublisher publisher)
     {
         _patientRepository = patientRepository;
         _unitOfWork = unitOfWork;
+        _publisher = publisher;
     }
 
     public async Task<Result<Success<GetPatientInfoResponse>>> Handle(UpdateMyPatientInfoCommand command, CancellationToken cancellationToken)
     {
-        await FindOrCreateOrUpdatePatientAsync(command);
+        var isCreate = await FindOrCreateOrUpdatePatientAsync(command);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var patientDto = await GetPatientChangeAsync((Guid)command.UserId);
+        var patientDto = await GetPatientChangeAsync((Guid)command.UserId, false);
         var response = new GetPatientInfoResponse(patientDto);
+        
+        var patientUpdatedEvent = new PatientUpdatedEvent(
+            Guid.NewGuid(),
+            patientDto
+        );
+
+        await _publisher.Publish(patientUpdatedEvent, cancellationToken);
 
         return Result.Success(new Success<GetPatientInfoResponse>(
             PatientMessages.UpdatedPatientSuccessfully.GetMessage().Code,
             PatientMessages.UpdatedPatientSuccessfully.GetMessage().Message, response));
     }
 
-    private async Task FindOrCreateOrUpdatePatientAsync(UpdateMyPatientInfoCommand command)
+    private async Task<bool> FindOrCreateOrUpdatePatientAsync(UpdateMyPatientInfoCommand command)
     {
         var patient = await _patientRepository.FindSingleAsync(
             predicate: x => x.UserId == command.UserId,
@@ -40,11 +51,13 @@ public sealed class UpdateMyPatientInfoCommandHandler
         {
             patient = CreateNewPatient(command);
             _patientRepository.Add(patient);
-            return;
+            return true;
         }
 
         UpdatePatient(patient, command);
         _patientRepository.Update(patient);
+
+        return false;
     }
 
     private Domain.Models.Patient CreateNewPatient(UpdateMyPatientInfoCommand command)
@@ -120,7 +133,7 @@ public sealed class UpdateMyPatientInfoCommandHandler
     }
 
     // Hàm sẽ phải sửa
-    private async Task<PatientDto> GetPatientChangeAsync(Guid userId)
+    private async Task<PatientDto> GetPatientChangeAsync(Guid userId, bool isFirstUpdate = true)
     {
         var patient = await _patientRepository.FindSingleAsync(
             predicate: x => x.UserId == userId,
@@ -142,6 +155,7 @@ public sealed class UpdateMyPatientInfoCommandHandler
             Height: patient.Height,
             UserId: patient.UserId,
             DateOfBirth: patient.DateOfBirth,
+            IsFirstUpdate: isFirstUpdate,
             User: new UserDto(Id: patient.Id, FullName: patient.User.FullName, Avatar: new ImageDto(avatarUrl))
         );
 
