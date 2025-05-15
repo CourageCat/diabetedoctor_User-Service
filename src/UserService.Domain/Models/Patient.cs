@@ -34,13 +34,18 @@ public class Patient : DomainEntity<Guid>
     }
 
     // Phương thức cập nhật thông tin bệnh nhân
-    public void UpdatePatientInformation(DateTime dateOfBirth, Gender gender, BloodType bloodType, double weight, double height)
+    public void UpdatePatientInformation(DateTime dateOfBirth, Gender gender, BloodType bloodType, double weight, double height, DiabetesType? diabetesType = null)
     {
         DateOfBirth = dateOfBirth;
         Gender = gender;
         BloodType = bloodType;
         Weight = weight;
         Height = height;
+
+        if(diabetesType != null)
+        {
+            DiabetesType = diabetesType;
+        }
     }
 
     // Phương thức thêm bản ghi y tế

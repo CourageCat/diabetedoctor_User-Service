@@ -92,8 +92,9 @@ public sealed class UpdateMyPatientInfoCommandHandler
         var gender = ValueObjectMapper.MapGender(command.GenderType);
         var bloodType = ValueObjectMapper.MapBloodType(command.BloodType);
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
+        var diabetesTypeUpdate = ValueObjectMapper.MapDiabetesType(command.DiabetesType);
 
-        patient.UpdatePatientInformation(dateOfBirth, gender, bloodType, command.Weight, command.Height);
+        patient.UpdatePatientInformation(dateOfBirth, gender, bloodType, command.Weight, command.Height, diabetesType: diabetesTypeUpdate);
 
         // Nếu không có medical record thì không xử lý gì thêm
         if (command.MedicalRecord == null) return;
