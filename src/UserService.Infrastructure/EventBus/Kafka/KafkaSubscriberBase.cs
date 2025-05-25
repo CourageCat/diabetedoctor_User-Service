@@ -6,21 +6,21 @@ public abstract class KafkaSubscriberBase : BackgroundService
     private readonly ILogger<KafkaSubscriberBase> _logger;
     private readonly string _topicName;
 
-    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase> logger, IOptions<KafkaSettings> kafkaSetting, string topicName, string groupId)
+    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase> logger, IOptions<KafkaSettings> kafkaSettings, string topicName, string groupId)
     {
         _logger = logger;
         _topicName = topicName;
 
         var consumerConfig = new ConsumerConfig
         {
-            BootstrapServers = kafkaSetting.Value.BootstrapServer,
+            BootstrapServers = kafkaSettings.Value.BootstrapServer,
             GroupId = groupId,
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = true,
-            //SaslUsername = configuration["Kafka:SaslUsername"],
-            //SaslPassword = configuration["Kafka:SaslPassword"],
-            // SecurityProtocol = SecurityProtocol.SaslSsl,
-            //SaslMechanism = SaslMechanism.Plain,
+            SaslUsername = kafkaSettings.Value.SaslUsername,
+            SaslPassword = kafkaSettings.Value.SaslPassword,
+            SecurityProtocol = SecurityProtocol.SaslPlaintext,
+            SaslMechanism = SaslMechanism.Plain,
         };
         _consumer = new ConsumerBuilder<string, EventEnvelope>(consumerConfig)
             .SetValueDeserializer(new EventEnvelopeDeserializer()).Build();

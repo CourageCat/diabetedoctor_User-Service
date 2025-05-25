@@ -2,11 +2,11 @@
 
 public class PatientChangedSubscriber(
     ILogger<KafkaSubscriberBase> logger,
-    IOptions<KafkaSettings> kafkaSetting,
+    IOptions<KafkaSettings> kafkaSettings,
     IntegrationEventFactory integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase(logger, kafkaSetting, KafkaConstants.PatientTopic, KafkaConstants.UserServicePatientConsumerGroup)
+    : KafkaSubscriberBase(logger, kafkaSettings, KafkaConstants.PatientTopic, KafkaConstants.UserServicePatientConsumerGroup)
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
