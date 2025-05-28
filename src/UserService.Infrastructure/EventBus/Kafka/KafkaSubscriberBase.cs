@@ -20,7 +20,7 @@ public abstract class KafkaSubscriberBase : BackgroundService
             SaslUsername = kafkaSettings.Value.SaslUsername,
             SaslPassword = kafkaSettings.Value.SaslPassword,
             SecurityProtocol = SecurityProtocol.SaslPlaintext,
-            SaslMechanism = SaslMechanism.Plain,
+            SaslMechanism = SaslMechanism.Plain
         };
         _consumer = new ConsumerBuilder<string, EventEnvelope>(consumerConfig)
             .SetValueDeserializer(new EventEnvelopeDeserializer()).Build();
