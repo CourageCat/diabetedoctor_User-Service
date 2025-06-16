@@ -1,16 +1,30 @@
-namespace UserService.Domain.ValueObjects;
+﻿namespace UserService.Domain.ValueObjects;
 
-public record Image
+public class Image : ValueObject
 {
-    private Image(string publicUrl)
+    public string PublicId { get; }
+    public string Url { get; }
+
+    private Image() { }
+
+    public Image(string publicId, string url)
     {
-        PublicUrl = publicUrl;
+        if (string.IsNullOrWhiteSpace(publicId))
+            throw new ArgumentException("PublicId is required.");
+
+        if (!Uri.IsWellFormedUriString(url, UriKind.Absolute))
+            throw new ArgumentException("Invalid avatar URL.");
+
+        PublicId = publicId;
+        Url = url;
     }
 
-    public string PublicUrl { get; }
-
-    public static Image Of(string publicUrl)
+    protected override IEnumerable<object> GetEqualityComponents()
     {
-        return new Image(publicUrl);
+        yield return PublicId;
+        yield return Url;
     }
+
+    public override string ToString() => Url;
 }
+

@@ -1,8 +1,6 @@
-﻿using System.Linq.Expressions;
+﻿namespace UserService.Domain.Abstractions.Repositories;
 
-namespace UserService.Domain.Abstractions.Repositories;
-
-public interface IRepositoryBase<TEntity, in TKey> where TEntity : class
+public interface IRepositoryBase<TEntity, in TKey> where TEntity : DomainEntity<TKey>
 {
     IQueryable<TEntity> FindAll(Expression<Func<TEntity, bool>>? predicate = null, params Expression<Func<TEntity, object>>[] includeProperties);
     Task<TEntity> FindSingleAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties);

@@ -1,8 +1,6 @@
-﻿using UserService.Domain.Abstractions.Repositories;
+﻿namespace UserService.Domain.Abstractions;
 
-namespace UserService.Domain.Abstractions;
-
-public interface IUnitOfWork : IAsyncDisposable, IDisposable
+public interface IUnitOfWork : IDisposable
 {
    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
