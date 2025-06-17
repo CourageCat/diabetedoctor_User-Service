@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-
-namespace UserService.Contract.Enums;
+﻿namespace UserService.Contract.Enums;
 
 public enum RecordEnum
 {

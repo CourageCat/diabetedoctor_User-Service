@@ -1,15 +1,16 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Các phương pháp điều trị tiểu đường tuýp 2
+/// </summary>
 public enum TreatmentMethodType
 {
-    [Description("Tiêm Insulin")]
+    // Điều trị bằng tiêm Insulin
     InsulinInjection,
 
-    [Description("Thuốc uống")]
+    // Điều trị bằng thuốc uống
     OralMedication,
 
-    [Description("Chế độ ăn uống và tập luyện")]
+    // Điều chỉnh chế độ ăn uống và tập luyện
     DietAndExercise
 }

@@ -1,12 +1,13 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Giới tính
+/// </summary>
 public enum GenderType
 {
-    [Description("Nam")]
+    // Nam
     Male,
 
-    [Description("Nữ")]
+    // Nữ
     Female
 }

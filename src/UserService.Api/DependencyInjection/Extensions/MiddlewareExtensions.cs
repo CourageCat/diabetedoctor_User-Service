@@ -1,0 +1,18 @@
+﻿namespace UserService.Api.DependencyInjection.Extensions;
+
+public static class MiddlewareExtensions
+{
+    public static void ConfigureMiddleware(this WebApplication app)
+    {
+        app.ConfigureSwagger();
+
+        app.UseHttpsRedirection();
+
+        app.MapCarter();
+
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+        app.NewVersionedApi(PatientEndpoint.ApiName)
+           .MapPatientApiV1();
+    }
+}

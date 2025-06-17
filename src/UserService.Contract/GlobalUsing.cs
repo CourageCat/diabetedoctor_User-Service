@@ -1,5 +1,7 @@
 ﻿global using MediatR;
+global using System.ComponentModel;
 
 // Call
 global using UserService.Contract.Abstractions.Shared;
 global using UserService.Contract.Abstractions.Message;
+global using UserService.Contract.Enums;

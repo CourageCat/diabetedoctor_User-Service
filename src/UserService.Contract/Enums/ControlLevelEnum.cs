@@ -1,18 +1,19 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Mức độ kiểm soát chỉ số HbA1c
+/// </summary>
 public enum ControlLevelEnum
 {
-    [Description("Kiểm soát tốt (HbA1c < 7%)")]
+    [Description("Tốt (<7%)")]
     GoodControl,
 
-    [Description("Kiểm soát trung bình (HbA1c 7-8%)")]
+    [Description("Trung bình (7–8%)")]
     ModerateControl,
 
-    [Description("Kiểm soát kém (HbA1c > 8%)")]
+    [Description("Kém (>8%)")]
     PoorControl,
 
-    [Description("Không có thông tin")]
+    [Description("Không rõ")]
     NoInformation
 }

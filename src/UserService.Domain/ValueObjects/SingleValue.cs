@@ -1,16 +1,35 @@
 ﻿namespace UserService.Domain.ValueObjects;
 
-public class SingleValue : HealthRecordValue
+/// <summary>
+/// Giá trị sức khỏe đơn lẻ (single value), ví dụ như đường huyết, huyết áp tâm thu.
+/// </summary>
+public sealed class SingleValue : HealthRecordValue
 {
-    public decimal Value { get; private set; }
-    public SingleValue(decimal value, string unit) : base(unit)
+    public double Value { get; } // Giá trị
+    public string Unit { get; } // Đơn vị
+
+    private SingleValue() { }
+
+    private SingleValue(double value, string unit)
     {
-        if (value < 0) throw new ArgumentException("Value must be non-negative");
         Value = value;
+        Unit = unit;
+    }
+
+    public static SingleValue Of(double value, string unit)
+    {
+        if (value < 0)
+            throw new ArgumentException("Giá trị không được âm.");
+
+        if (string.IsNullOrWhiteSpace(unit))
+            throw new ArgumentException("Đơn vị bắt buộc.");
+        
+        return new SingleValue(value, unit.Trim());
     }
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
         yield return Value;
+        yield return Unit;
     }
 }

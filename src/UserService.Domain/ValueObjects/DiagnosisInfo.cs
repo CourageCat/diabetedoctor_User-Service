@@ -1,13 +1,17 @@
 ﻿namespace UserService.Domain.ValueObjects;
 
-public class DiagnosisInfo : ValueObject
+/// <summary>
+/// Giá trị đại diện cho thông tin thời điểm chẩn đoán bệnh.
+/// Bao gồm năm được chẩn đoán (nếu có) và mức độ gần đây.
+/// </summary>
+public sealed class DiagnosisInfo : ValueObject
 {
-    public int? Year { get; private set; }
-    public DiagnosisRecencyType DiagnosisRecency { get; private set; }
-    
+    public int? Year { get; } // Năm
+    public DiagnosisRecencyType DiagnosisRecency { get; } // Loại thời gian chẩn đoán (dưới 3 tháng, dưới 6 tháng, từ 1 năm trở lên)
+
     private DiagnosisInfo() { }
 
-    public DiagnosisInfo(DiagnosisRecencyType diagnosisRecency, int? year)
+    private DiagnosisInfo(DiagnosisRecencyType diagnosisRecency, int? year)
     {
         DiagnosisRecency = diagnosisRecency;
         Year = year;

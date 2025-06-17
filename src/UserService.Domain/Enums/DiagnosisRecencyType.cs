@@ -1,15 +1,16 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Mức độ gần đây của chẩn đoán bệnh tiểu đường
+/// </summary>
 public enum DiagnosisRecencyType
 {
-    [Description("Trong 3 tháng gần đây")]
+    // Chẩn đoán trong 3 tháng gần đây
     WITHIN_3_MONTHS,
 
-    [Description("Trong 6 tháng gần đây")]
+    // Chẩn đoán trong 6 tháng gần đây
     WITHIN_6_MONTHS,
 
-    [Description("Từ 1 năm trở lên")]
+    // Chẩn đoán cách đây hơn 1 năm
     OVER_1_YEAR
 }

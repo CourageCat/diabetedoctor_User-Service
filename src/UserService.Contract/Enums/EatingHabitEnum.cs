@@ -1,15 +1,16 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Thói quen ăn uống
+/// </summary>
 public enum EatingHabitEnum
 {
-    [Description("Ăn kiêng nghiêm ngặt")]
+    [Description("Kiêng nghiêm ngặt")]
     StrictDiet,
 
-    [Description("Ăn uống bình thường")]
+    [Description("Bình thường")]
     Normal,
 
-    [Description("Thường xuyên ăn đồ ngọt, tinh bột")]
+    [Description("Nhiều ngọt/tinh bột")]
     SweetCarbHeavy
 }

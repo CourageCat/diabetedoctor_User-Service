@@ -16,4 +16,22 @@ public static class EnumMapper
 
         throw new ArgumentException($"Không thể map enum {typeof(TSource).Name}.{sourceName} sang {typeof(TTarget).Name}");
     }
+
+    /// <summary>
+    /// Map tự động giữa 2 enum nullable cùng tên value.
+    /// Trả về null nếu source là null.
+    /// </summary>
+    public static TTarget? ToEnumNullable<TSource, TTarget>(this TSource? source)
+        where TSource : struct, Enum
+        where TTarget : struct, Enum
+    {
+        if (source == null) return null;
+
+        var sourceName = source.Value.ToString();
+
+        if (Enum.TryParse<TTarget>(sourceName, out var result))
+            return result;
+
+        throw new ArgumentException($"Không thể map enum {typeof(TSource).Name}.{sourceName} sang {typeof(TTarget).Name}");
+    }
 }

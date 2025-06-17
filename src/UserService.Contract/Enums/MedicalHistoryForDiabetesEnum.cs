@@ -1,7 +1,8 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Các loại bệnh nền thường gặp ở bệnh nhân tiểu đường
+/// </summary>
 public enum MedicalHistoryForDiabetesEnum
 {
     [Description("Tăng huyết áp")]
@@ -10,51 +11,48 @@ public enum MedicalHistoryForDiabetesEnum
     [Description("Rối loạn mỡ máu")]
     DYSPLIPIDEMIA,
 
-    [Description("Bệnh tim mạch (mạch vành, suy tim, nhồi máu cơ tim)")]
+    [Description("Bệnh tim mạch")]
     CARDIOVASCULAR_DISEASE,
 
     [Description("Tai biến mạch máu não")]
     STROKE,
 
-    [Description("Bệnh thận mạn")]
+    [Description("Thận mạn")]
     CHRONIC_KIDNEY_DISEASE,
 
-    [Description("Bệnh gan mạn tính")]
+    [Description("Gan mạn tính")]
     CHRONIC_LIVER_DISEASE,
 
-    [Description("Hen suyễn hoặc COPD")]
+    [Description("Hen suyễn / COPD")]
     ASTHMA_COPD,
 
     [Description("Béo phì")]
     OBESITY,
 
-    [Description("Rối loạn tuyến giáp")]
+    [Description("Tuyến giáp")]
     THYROID_DISORDER,
 
-    [Description("Bệnh gút")]
+    [Description("Gút")]
     GOUT,
 
-    [Description("Bệnh về mắt (bệnh võng mạc, đục thủy tinh thể...)")]
+    [Description("Bệnh mắt")]
     EYE_DISEASE,
 
-    [Description("Tổn thương thần kinh (đau, tê, mất cảm giác)")]
+    [Description("Thần kinh")]
     NEUROPATHY,
 
-    [Description("Trầm cảm / Rối loạn lo âu")]
+    [Description("Trầm cảm / Lo âu")]
     DEPRESSION,
-
-    [Description("Bệnh tự miễn khác")]
-    AUTOIMMUNE_DISEASE,
 
     [Description("Ung thư")]
     CANCER,
 
-    [Description("Tiền sử hút thuốc")]
+    [Description("Hút thuốc")]
     SMOKING,
 
-    [Description("Lạm dụng rượu bia")]
+    [Description("Rượu bia")]
     ALCOHOL,
-    
+
     [Description("Khác")]
     OTHER
 }

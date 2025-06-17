@@ -1,15 +1,19 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Tần suất tập thể dục của bệnh nhân
+/// </summary>
 public enum ExerciseFrequencyType
 {
-    [Description("Không tập")]
+    // Không tập thể dục
     None,
-    [Description("1–2 lần/tuần")]
+
+    // Tập 1–2 lần mỗi tuần
     OneToTwo,
-    [Description("3–5 lần/tuần")]
+
+    // Tập 3–5 lần mỗi tuần
     ThreeToFive,
-    [Description("Hơn 5 lần/tuần")]
+
+    // Tập thể dục hơn 5 lần mỗi tuần
     MoreThanFive
 }

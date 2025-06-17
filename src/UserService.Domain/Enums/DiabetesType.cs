@@ -1,12 +1,13 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Loại bệnh đái tháo đường (tuýp 1 hoặc tuýp 2)
+/// </summary>
 public enum DiabetesType
 {
-    [Description("Đái tháo đường tuýp 1")]
-    TYPE_1,
+    // Đái tháo đường tuýp 1 (phụ thuộc insulin)
+    Type1,
 
-    [Description("Đái tháo đường tuýp 2")]
-    TYPE_2
+    // Đái tháo đường tuýp 2 (kháng insulin)
+    Type2
 }

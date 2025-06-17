@@ -1,18 +1,19 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Mức độ kiểm soát chỉ số HbA1c của bệnh nhân tiểu đường
+/// </summary>
 public enum ControlLevelType
 {
-    [Description("Kiểm soát tốt (HbA1c < 7%)")]
+    // Kiểm soát tốt (HbA1c < 7%)
     GoodControl,
 
-    [Description("Kiểm soát trung bình (HbA1c 7-8%)")]
+    // Kiểm soát trung bình (HbA1c từ 7–8%)
     ModerateControl,
 
-    [Description("Kiểm soát kém (HbA1c > 8%)")]
+    // Kiểm soát kém (HbA1c > 8%)
     PoorControl,
 
-    [Description("Không có thông tin")]
+    // Không có thông tin
     NoInformation
 }

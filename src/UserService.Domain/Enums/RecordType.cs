@@ -1,18 +1,25 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Các loại chỉ số sức khỏe được ghi nhận trong hệ thống
+/// </summary>
 public enum RecordType
 {
-    [Description("Đường huyết")]
+    // Đường huyết (Glucose)
     BloodGlucose,
-    
-    [Description("Huyết áp")]
+
+    // Huyết áp
     BloodPressure,
 
-    [Description("Chỉ số BMI")]
+    // Cân nặng
+    Weight,
+
+    // Chỉ số BMI
     BMI,
 
-    [Description("Chỉ số HbA1c (đường huyết trung bình 2-3 tháng)")]
-    HbA1c
+    // Chỉ số HbA1c (đường huyết trung bình trong 2–3 tháng)
+    HbA1c,
+
+    // Ghi chú mô tả tự do
+    Note
 }

@@ -1,22 +1,27 @@
 ﻿namespace UserService.Domain.ValueObjects;
 
-public class Image : ValueObject
+public sealed class Image : ValueObject
 {
     public string PublicId { get; }
     public string Url { get; }
 
     private Image() { }
 
-    public Image(string publicId, string url)
+    private Image(string publicId, string url)
     {
-        if (string.IsNullOrWhiteSpace(publicId))
-            throw new ArgumentException("PublicId is required.");
-
-        if (!Uri.IsWellFormedUriString(url, UriKind.Absolute))
-            throw new ArgumentException("Invalid avatar URL.");
-
         PublicId = publicId;
         Url = url;
+    }
+
+    public static Image Of(string publicId, string url)
+    {
+        if (string.IsNullOrWhiteSpace(publicId))
+            throw new ArgumentException("PublicId bắt buộc");
+        
+        if (!Uri.IsWellFormedUriString(url, UriKind.Absolute))
+            throw new ArgumentException("Url không phù hợp");
+
+        return new Image(publicId.Trim(), url.Trim());
     }
 
     protected override IEnumerable<object> GetEqualityComponents()

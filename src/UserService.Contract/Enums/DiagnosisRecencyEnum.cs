@@ -1,15 +1,16 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Mốc thời gian chẩn đoán bệnh
+/// </summary>
 public enum DiagnosisRecencyEnum
 {
-    [Description("Trong 3 tháng gần đây")]
+    [Description("≤ 3 tháng")]
     WITHIN_3_MONTHS,
 
-    [Description("Trong 6 tháng gần đây")]
+    [Description("≤ 6 tháng")]
     WITHIN_6_MONTHS,
 
-    [Description("Từ 1 năm trở lên")]
+    [Description("≥ 1 năm")]
     OVER_1_YEAR
 }

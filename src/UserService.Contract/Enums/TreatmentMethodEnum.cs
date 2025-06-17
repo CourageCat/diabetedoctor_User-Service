@@ -1,7 +1,8 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Phương pháp điều trị dành cho bệnh nhân tiểu đường
+/// </summary>
 public enum TreatmentMethodEnum
 {
     [Description("Tiêm Insulin")]
@@ -10,6 +11,6 @@ public enum TreatmentMethodEnum
     [Description("Thuốc uống")]
     OralMedication,
 
-    [Description("Chế độ ăn uống và tập luyện")]
+    [Description("Ăn uống & tập luyện")]
     DietAndExercise
 }

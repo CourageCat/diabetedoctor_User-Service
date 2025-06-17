@@ -1,15 +1,16 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Domain.Enums;
 
-namespace UserService.Domain.Enums;
-
+/// <summary>
+/// Thói quen ăn uống của bệnh nhân
+/// </summary>
 public enum EatingHabitType
 {
-    [Description("Ăn kiêng nghiêm ngặt")]
+    // Ăn kiêng nghiêm ngặt
     StrictDiet,
 
-    [Description("Ăn uống bình thường")]
+    // Ăn uống bình thường
     Normal,
 
-    [Description("Thường xuyên ăn đồ ngọt, tinh bột")]
+    // Thường xuyên ăn đồ ngọt, tinh bột cao
     SweetCarbHeavy
 }

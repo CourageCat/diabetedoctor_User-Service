@@ -1,7 +1,8 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Giới tính
+/// </summary>
 public enum GenderEnum
 {
     [Description("Nam")]

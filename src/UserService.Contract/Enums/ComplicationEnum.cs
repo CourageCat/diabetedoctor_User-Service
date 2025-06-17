@@ -1,22 +1,23 @@
-﻿using System.ComponentModel;
+﻿namespace UserService.Contract.Enums;
 
-namespace UserService.Contract.Enums;
-
+/// <summary>
+/// Các loại biến chứng xảy ra ở bệnh nhân tiểu đường
+/// </summary>
 public enum ComplicationEnum
 {
-    [Description("Biến chứng mắt (bệnh võng mạc)")]
+    [Description("Mắt")]
     Eye,
 
-    [Description("Biến chứng thận")]
+    [Description("Thận")]
     Kidney,
 
-    [Description("Biến chứng thần kinh")]
+    [Description("Thần kinh")]
     Nerve,
 
-    [Description("Biến chứng tim mạch")]
+    [Description("Tim mạch")]
     Cardiovascular,
 
-    [Description("Biến chứng bàn chân (loét, hoại tử)")]
+    [Description("Bàn chân")]
     Foot,
 
     [Description("Khác")]

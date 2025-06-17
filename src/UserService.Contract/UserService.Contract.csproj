@@ -17,4 +17,8 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.12" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.12" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="DTOs\" />
+	</ItemGroup>
 </Project>
