@@ -64,6 +64,8 @@ namespace UserService.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PatientId");
+
                     b.HasIndex("PatientProfileId");
 
                     b.ToTable("HealthRecords");
@@ -118,6 +120,12 @@ namespace UserService.Persistence.Migrations
 
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
                 {
+                    b.HasOne("UserService.Domain.Models.PatientProfile", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("UserService.Domain.Models.PatientProfile", null)
                         .WithMany("HealthRecords")
                         .HasForeignKey("PatientProfileId");

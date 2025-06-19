@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Constants;
+﻿namespace UserService.Contract.Commons.Constants;
 
 public static class MeasurementUnits
 {
@@ -20,5 +20,10 @@ public static class MeasurementUnits
     public static class Glucose
     {
         public const string Unit = "mg/dL";
+    }
+
+    public static class HbA1c
+    {
+        public const string Unit = "%";
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Services.Patients;
+﻿namespace UserService.Contract.Services.Patients.Commands;
 
 /// <summary>
 /// Command tạo mới hồ sơ bệnh nhân tiểu đường, bao gồm thông tin cá nhân, chẩn đoán, điều kiện điều trị và tiền sử.

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UserService.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class IntialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -66,11 +66,22 @@ namespace UserService.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_HealthRecords", x => x.Id);
                     table.ForeignKey(
+                        name: "FK_HealthRecords_PatientProfiles_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "PatientProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
                         name: "FK_HealthRecords_PatientProfiles_PatientProfileId",
                         column: x => x.PatientProfileId,
                         principalTable: "PatientProfiles",
                         principalColumn: "Id");
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HealthRecords_PatientId",
+                table: "HealthRecords",
+                column: "PatientId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_HealthRecords_PatientProfileId",

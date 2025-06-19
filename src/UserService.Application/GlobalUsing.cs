@@ -21,4 +21,5 @@ global using UserService.Contract.Domain;
 global using UserService.Contract.Services.Patients;
 global using UserService.Contract.Enums;
 global using UserService.Contract.Helpers;
-global using UserService.Contract.Constants;
+global using UserService.Contract.Commons.Constants;
+global using UserService.Contract.DTOs;

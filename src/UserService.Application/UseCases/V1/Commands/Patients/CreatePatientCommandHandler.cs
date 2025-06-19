@@ -1,4 +1,7 @@
-﻿namespace UserService.Application.UseCases.V1.Commands.Patients;
+﻿using UserService.Contract.Commons.Constants;
+using UserService.Contract.Services.Patients.Commands;
+
+namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 /// <summary>
 /// Xử lý việc tạo hồ sơ bệnh nhân từ lệnh đầu vào, bao gồm tạo thông tin bệnh nhân, tình trạng tiểu đường,

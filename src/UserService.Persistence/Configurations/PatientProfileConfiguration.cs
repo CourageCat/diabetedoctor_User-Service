@@ -21,6 +21,11 @@ public class PatientProfileConfiguration
                    .IsRequired();
            });
 
+        builder.HasMany<HealthRecord>()
+           .WithOne()
+           .HasForeignKey(h => h.PatientId)
+           .OnDelete(DeleteBehavior.Cascade);
+
         builder.OwnsOne(
             p => p.DiabetesCondition, condition =>
             {

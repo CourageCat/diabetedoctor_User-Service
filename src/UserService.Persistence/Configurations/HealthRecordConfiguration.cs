@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using UserService.Domain.ValueObjects;
+using UserService.Persistence.DependencyInjection.Extensions;
 
 namespace UserService.Persistence.Configurations;
 
@@ -11,10 +12,10 @@ public class HealthRecordConfiguration
         builder.HasKey(h => h.Id);
 
         builder.Property(h => h.RecordValue)
-               .HasColumnType("jsonb")
-               .HasConversion(
-                v => JsonSerializer.Serialize(v, v.GetType(), new JsonSerializerOptions { WriteIndented = false }),
-                v => JsonSerializer.Deserialize<HealthRecordValue>(v, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!
+             .HasColumnType("jsonb")
+              .HasConversion(
+                v => JsonSerializer.Serialize(v, v.GetType(), JsonSettings.Polymorphic),
+                v => JsonSerializer.Deserialize<HealthRecordValue>(v, JsonSettings.Polymorphic)!
             );
     }
 }

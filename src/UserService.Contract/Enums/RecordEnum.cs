@@ -12,5 +12,8 @@ public enum RecordEnum
     BMI,
 
     [Description("Chỉ số HbA1c (đường huyết trung bình 2-3 tháng)")]
-    HbA1c
+    HbA1c,
+
+    [Description("Ghi chú")]
+    Note
 }

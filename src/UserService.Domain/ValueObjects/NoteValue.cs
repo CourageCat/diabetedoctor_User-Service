@@ -1,17 +1,21 @@
-﻿namespace UserService.Domain.ValueObjects;
+﻿using System.Text.Json.Serialization;
+
+namespace UserService.Domain.ValueObjects;
 
 /// <summary>
 /// Giá trị sức khỏe dạng ghi chú (note), dùng để mô tả bằng chữ.
 /// </summary>
 public sealed class NoteValue : HealthRecordValue
 {
+    public string Type => "note";
     public string Description { get; } // Mô tả
+    public string? Note { get; }
 
-    private NoteValue() { }
-
-    private NoteValue(string description)
+    [JsonConstructor]
+    public NoteValue(string description, string? note = null)
     {
         Description = description;
+        Note = note;
     }
 
     public static NoteValue Of(string description)

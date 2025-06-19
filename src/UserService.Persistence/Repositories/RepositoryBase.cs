@@ -1,6 +1,4 @@
-﻿using UserService.Persistence;
-
-namespace UserService.Persistence.Repositories;
+﻿namespace UserService.Persistence.Repositories;
 
 public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
      where TEntity : DomainEntity<TKey>
@@ -24,8 +22,15 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
         return items;
     }
 
-    public async Task<TEntity> FindSingleAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties)
-        => await FindAll(null, includeProperties).AsTracking().SingleOrDefaultAsync(predicate, cancellationToken);
+    public async Task<TEntity> FindSingleAsync(
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default,
+    params Expression<Func<TEntity, object>>[] includeProperties)
+    {
+        return await FindAll(predicate, includeProperties)
+            .AsTracking()
+            .SingleOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties)
     {

@@ -1,24 +1,28 @@
-﻿namespace UserService.Domain.ValueObjects;
+﻿using System.Text.Json.Serialization;
+
+namespace UserService.Domain.ValueObjects;
 
 /// <summary>
 /// Giá trị huyết áp (blood pressure), gồm huyết áp tâm thu và tâm trương, đơn vị thường là mmHg.
 /// </summary>
 public sealed class BloodPressureValue : HealthRecordValue
 {
-    public int Systolic { get; } // Huyết áp tâm thu
-    public int Diastolic { get; } // Huyết áp tâm trương
+    public string Type => "blood_pressure";
+    public double Systolic { get; } // Huyết áp tâm thu
+    public double Diastolic { get; } // Huyết áp tâm trương
     public string Unit { get; } // Đơn vị
-    
-    private BloodPressureValue() { }
+    public string? Note { get; }
 
-    private BloodPressureValue(int systolic, int diastolic, string unit)
+    [JsonConstructor]
+    public BloodPressureValue(double systolic, double diastolic, string unit, string? note = null)
     {
         Systolic = systolic;
         Diastolic = diastolic;
         Unit = unit;
+        Note = note;
     }
 
-    public static BloodPressureValue Of(int systolic, int diastolic, string unit)
+    public static BloodPressureValue Of(double systolic, double diastolic, string unit)
     {
         if (systolic <= 0 || diastolic <= 0)
             throw new ArgumentException("Chỉ số đường huyết không được âm.");

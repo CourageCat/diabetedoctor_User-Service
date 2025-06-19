@@ -125,6 +125,9 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public void AddHealthRecord(HealthRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
+        if (_healthRecords.Any(r => r.Id == record.Id))
+            throw new InvalidOperationException("Duplicate HealthRecord ID");
+        
         _healthRecords.Add(record);
     }
 

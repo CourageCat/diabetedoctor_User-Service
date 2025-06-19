@@ -1,19 +1,23 @@
-﻿namespace UserService.Domain.ValueObjects;
+﻿using System.Text.Json.Serialization;
+
+namespace UserService.Domain.ValueObjects;
 
 /// <summary>
 /// Giá trị sức khỏe đơn lẻ (single value), ví dụ như đường huyết, huyết áp tâm thu.
 /// </summary>
 public sealed class SingleValue : HealthRecordValue
 {
+    public string Type => "single";
     public double Value { get; } // Giá trị
     public string Unit { get; } // Đơn vị
+    public string? Note { get; }
 
-    private SingleValue() { }
-
-    private SingleValue(double value, string unit)
+    [JsonConstructor]
+    public SingleValue(double value, string unit, string? note = null)
     {
         Value = value;
         Unit = unit;
+        Note = note;
     }
 
     public static SingleValue Of(double value, string unit)

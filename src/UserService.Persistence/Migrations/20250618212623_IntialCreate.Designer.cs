@@ -12,8 +12,8 @@ using UserService.Persistence;
 namespace UserService.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250617194221_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20250618212623_IntialCreate")]
+    partial class IntialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -66,6 +66,8 @@ namespace UserService.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
 
                     b.HasIndex("PatientProfileId");
 
@@ -121,6 +123,12 @@ namespace UserService.Persistence.Migrations
 
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
                 {
+                    b.HasOne("UserService.Domain.Models.PatientProfile", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("UserService.Domain.Models.PatientProfile", null)
                         .WithMany("HealthRecords")
                         .HasForeignKey("PatientProfileId");

@@ -5,3 +5,4 @@ global using System.ComponentModel;
 global using UserService.Contract.Abstractions.Shared;
 global using UserService.Contract.Abstractions.Message;
 global using UserService.Contract.Enums;
+global using UserService.Contract.DTOs;
