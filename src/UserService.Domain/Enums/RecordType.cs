@@ -5,21 +5,18 @@
 /// </summary>
 public enum RecordType
 {
-    // Đường huyết (Glucose)
+    // Chiều cao
+    Weight, 
+    
+    // Cân nặng
+    Height, 
+    
+    // Đường huyết
     BloodGlucose,
 
     // Huyết áp
     BloodPressure,
 
-    // Cân nặng
-    Weight,
-
-    // Chỉ số BMI
-    BMI,
-
     // Chỉ số HbA1c (đường huyết trung bình trong 2–3 tháng)
-    HbA1c,
-
-    // Ghi chú mô tả tự do
-    Note
+    HbA1c
 }

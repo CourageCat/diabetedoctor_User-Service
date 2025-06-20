@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UserService.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class IntialCreate : Migration
+    public partial class IntailCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,7 +20,6 @@ namespace UserService.Persistence.Migrations
                     FullName = table.Column<string>(type: "text", nullable: false),
                     DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Gender = table.Column<int>(type: "integer", nullable: false),
-                    HeightCm = table.Column<double>(type: "double precision", nullable: false),
                     DiabetesType = table.Column<int>(type: "integer", nullable: false),
                     DiagnosisInfo_Year = table.Column<int>(type: "integer", nullable: false),
                     DiagnosisInfo_DiagnosisRecency = table.Column<int>(type: "integer", nullable: false),
@@ -54,7 +53,8 @@ namespace UserService.Persistence.Migrations
                     RecordType = table.Column<int>(type: "integer", nullable: false),
                     RecordValue = table.Column<string>(type: "jsonb", nullable: false),
                     MeasuredAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Note = table.Column<string>(type: "text", nullable: true),
+                    PersonNote = table.Column<string>(type: "text", nullable: true),
+                    AssistantNote = table.Column<string>(type: "text", nullable: true),
                     PatientProfileId = table.Column<Guid>(type: "uuid", nullable: true),
                     CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedBy = table.Column<string>(type: "text", nullable: true),

@@ -23,14 +23,11 @@ public sealed class CreateBloodPressureValueCommandHandler
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync(p => p.UserId == command.UserId);
         if (patientProfile == null)
-            return FailureFromMessage();
+            return FailureFromMessage(PatientMessages.ProfileNotExist);
 
-        var healthRecords = CreateHealthRecord(patientProfile.Id, command);
-        if (healthRecords == null)
-            throw new Exception("Da co loi he thong!");
+        var healthRecord = CreateHealthRecord(patientProfile.Id, command);
 
-        //patientProfile.AddHealthRecord(healthRecords);
-        _healthRecordRepository.Add(healthRecords);
+        _healthRecordRepository.Add(healthRecord);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -38,21 +35,20 @@ public sealed class CreateBloodPressureValueCommandHandler
     /// <summary>
     /// Tạo HealthRecord
     /// </summary>
-    private static HealthRecord? CreateHealthRecord(Guid patientId, CreateBloodPressureValueCommand command)
+    private static HealthRecord CreateHealthRecord(Guid patientId, CreateBloodPressureValueCommand command)
     {
         var value = BloodPressureValue.Of(command.Systolic, command.Diastolic, MeasurementUnits.BloodPressure.Unit);
-        var record = HealthRecord.Create(patientId, RecordType.BloodPressure, value, measuredAt: command.MeasurementAt ?? DateTime.UtcNow);
+        var record = HealthRecord.Create(patientId, RecordType.BloodPressure, value, measuredAt: command.MeasurementAt ?? DateTime.UtcNow, personNote: command.PersonNote);
 
         return record;
     }
 
     /// <summary>
-    /// Creates a failure Result from an AuthMessages enum.
+    /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage()
+    private static Result FailureFromMessage(PatientMessages message)
     {
-        //var msg = message.GetMessage();
-        //return Result.Failure(new Error(msg.Code, msg.Message));
-        return Result.Failure(new Error("Lỗi", "Lỗi không trùng"));
+        var msg = message.GetMessage();
+        return Result.Failure(new Error(msg.Code, msg.Message));
     }
 }

@@ -23,3 +23,5 @@ global using UserService.Contract.Enums;
 global using UserService.Contract.Helpers;
 global using UserService.Contract.Commons.Constants;
 global using UserService.Contract.DTOs;
+global using UserService.Contract.Attributes;
+global using UserService.Contract.Commons.Messages;

@@ -1,5 +1,4 @@
-﻿using UserService.Contract.Commons.Constants;
-using UserService.Contract.Services.Patients.Commands;
+﻿using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -21,25 +20,28 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     
     public async Task<Result> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
+        // Bước 1: Kiểm tra patient profile đã có chưa
         var existingPatientProfile = await _patientProfileRepository.AnyAsync(p => p.UserId == command.UserId);
         if (existingPatientProfile == true)
-            return FailureFromMessage();
+            return FailureFromMessage(PatientMessages.ProfileExist);
 
-        // Bước 1: Tạo PatientProfile
+        // Bước 2: Tạo PatientProfile
         var patientProfile = CreatePatientProfileFromCommand(command);
 
-        // Bước 2: Tạo HealthRecord (weight, note nếu có)
+        // Bước 3: Tạo HealthRecord (weight, note nếu có)
         var healthRecords = CreateHealthRecords(patientProfile.Id, command);
 
-        // Bước 3: Thêm HealthRecord vào PatientProfile
+        // Bước 4: Thêm HealthRecord vào PatientProfile
         patientProfile.AddRangHealthRecords(healthRecords);
 
-        // Bước 4: Lưu xuống Database
+        // Bước 5: Lưu xuống Database
         _patientProfileRepository.Add(patientProfile);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Bước 5: Trả về kết quả thành công
-        return Result.Success(new Success("", ""));
+        // Bước 6: Trả về kết quả thành công
+        return Result.Success(new Success(
+            PatientMessages.CreateProfileSuccessfully.GetMessage().Code,
+            PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
     }
 
     /// <summary>
@@ -87,7 +89,6 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             command.FullName,
             dateOfBirth,
             gender,
-            command.HeightCm,
             diabetesType,
             diagnosisInfo,
             diabetesCondition
@@ -109,31 +110,25 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     /// <summary>
     /// Tạo HealthRecord
     /// </summary>
-    private List<HealthRecord> CreateHealthRecords(Guid patientId, CreatePatientProfileCommand command)
+    private static List<HealthRecord> CreateHealthRecords(Guid patientId, CreatePatientProfileCommand command)
     {
-        // Tạo bản ghi cân nặng
-        var weightValue = SingleValue.Of(command.WeightKg, MeasurementUnits.Weight.Unit);
+        // Tạo cân nặng
+        var weightValue = WeightValue.Of(command.WeightKg);
         var weightRecord = HealthRecord.Create(patientId, RecordType.Weight, weightValue, DateTime.UtcNow);
 
-        // Nếu có ghi chú thì tạo bản ghi ghi chú, nếu không thì trả về chỉ cân nặng
-        if (string.IsNullOrWhiteSpace(command.Note))
-        {
-            return [weightRecord];
-        }
+        // Tạo chiều cao
+        var heightValue = HeightValue.Of(command.HeightCm);
+        var heightRecord = HealthRecord.Create(patientId, RecordType.Height, heightValue, DateTime.UtcNow);
 
-        var noteValue = NoteValue.Of(command.Note);
-        var noteRecord = HealthRecord.Create(patientId, RecordType.Note, noteValue, DateTime.UtcNow);
-
-        return [weightRecord, noteRecord];
+        return [weightRecord, heightRecord];
     }
 
     /// <summary>
-    /// Creates a failure Result from an AuthMessages enum.
+    /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage()
+    private static Result FailureFromMessage(PatientMessages message)
     {
-        //var msg = message.GetMessage();
-        //return Result.Failure(new Error(msg.Code, msg.Message));
-        return Result.Failure(new Error("Lỗi", "Lỗi không trùng"));
+        var msg = message.GetMessage();
+        return Result.Failure(new Error(msg.Code, msg.Message));
     }
 }

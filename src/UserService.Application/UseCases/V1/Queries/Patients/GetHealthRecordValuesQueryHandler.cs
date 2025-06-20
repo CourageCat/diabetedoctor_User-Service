@@ -22,7 +22,7 @@ public sealed class GetHealthRecordValuesQueryHandler
             .FirstOrDefaultAsync(cancellationToken);
 
         if (patientId == Guid.Empty)
-            return Result.Failure<Success<List<HealthRecordDto>>>(new Error("NOT_FOUND", "Patient not found"));
+            return FailureFromMessage(PatientMessages.ProfileNotExist);
 
         List<RecordType>? recordTypes = null;
         if (query.RecordTypes is { Count: > 0 })
@@ -54,7 +54,8 @@ public sealed class GetHealthRecordValuesQueryHandler
             hr.RecordType.ToEnum<RecordType, RecordEnum>(),
             MapHealthRecordValueToDto(hr.RecordType, hr.RecordValue),
             hr.MeasuredAt,
-            hr.Note
+            hr.PersonNote,
+            hr.AssistantNote
         )).ToList();
 
         return Result.Success(new Success<List<HealthRecordDto>>("", "", dtos));
@@ -62,18 +63,33 @@ public sealed class GetHealthRecordValuesQueryHandler
 
     private static HealthRecordValueDto? MapHealthRecordValueToDto(RecordType recordType, HealthRecordValue value)
     {
-        if ((recordType == RecordType.Weight ||
-         recordType == RecordType.BMI ||
-         recordType == RecordType.BloodGlucose ||
-         recordType == RecordType.HbA1c) && value is SingleValue single)
-            return new SingleValueDto("single", single.Value, single.Unit, single.Note);
+        return recordType switch
+        {
+            RecordType.Weight when value is WeightValue weight =>
+                new WeightValueDto("weight", weight.Value, weight.Unit),
 
-        if (recordType == RecordType.Note && value is NoteValue note)
-            return new NoteValueDto("note", note.Description, note.Note);
+            RecordType.Height when value is HeightValue height =>
+                new HeightValueDto("height", height.Value, height.Unit),
 
-        if (recordType == RecordType.BloodPressure && value is BloodPressureValue bp)
-            return new BloodPressureValueDto("blood_pressure", bp.Systolic, bp.Diastolic, bp.Note);
-        
-        return null;
+            RecordType.BloodGlucose when value is BloodGlucoseValue glucose =>
+                new BloodGlucoseValueDto("blood_glucose", glucose.Value, glucose.Unit, glucose.Level.ToEnum<BloodGlucoseLevelType, BloodGlucoseLevelEnum>(), glucose.MeasureTimeType.ToEnum<BloodGlucoseMeasureTimeType, BloodGlucoseMeasureTimeEnum>()),
+
+            RecordType.BloodPressure when value is BloodPressureValue bp =>
+                new BloodPressureValueDto("blood_pressure", bp.Systolic, bp.Diastolic, bp.Unit),
+
+            RecordType.HbA1c when value is HbA1cValue hba1c =>
+                new HbA1cValueDto("hba1c", hba1c.Value, hba1c.Unit),
+            
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// Creates a failure Result from an PatientMessages enum.
+    /// </summary>
+    private static Result<Success<List<HealthRecordDto>>> FailureFromMessage(PatientMessages message)
+    {
+        var msg = message.GetMessage();
+        return Result.Failure<Success<List<HealthRecordDto>>>(new Error(msg.Code, msg.Message));
     }
 }

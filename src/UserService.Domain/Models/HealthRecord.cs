@@ -17,8 +17,9 @@ public sealed class HealthRecord : DomainEntity<Guid>
     // Thời điểm đo (có thể cùng ngày, khác giờ)
     public DateTime MeasuredAt { get; private set; }
 
-    // Ghi chú nhận xét của hệ thống
-    public string? Note { get; private set; }
+    // Ghi chú của người dùng
+    public string? PersonNote { get; private set; }
+    public string? AssistantNote { get; private set; }
 
     private HealthRecord() { }
 
@@ -27,6 +28,7 @@ public sealed class HealthRecord : DomainEntity<Guid>
         HealthRecordValue recordValue,
         DateTime measuredAt,
         string? note = null,
+        string? assistantNote = null,
         Guid? id = null)
     {
         Id = id ?? Guid.NewGuid();
@@ -34,16 +36,17 @@ public sealed class HealthRecord : DomainEntity<Guid>
         RecordType = recordType;
         RecordValue = recordValue ?? throw new ArgumentNullException(nameof(recordValue));
         MeasuredAt = measuredAt;
-        Note = note?.Trim();
+        PersonNote = note?.Trim();
+        AssistantNote = assistantNote?.Trim();
     }
 
-    public static HealthRecord Create(Guid patientId, RecordType recordType, HealthRecordValue recordValue, DateTime measuredAt, string? note = null, Guid? id = null)
-        => new(patientId, recordType, recordValue, measuredAt, note, id);
+    public static HealthRecord Create(Guid patientId, RecordType recordType, HealthRecordValue recordValue, DateTime measuredAt, string? personNote = null, string? assistantNote = null, Guid? id = null)
+        => new(patientId, recordType, recordValue, measuredAt, personNote, assistantNote, id);
 
     public void UpdateRecord(HealthRecordValue newValue, DateTime measuredAt, string? note = null)
     {
         RecordValue = newValue ?? throw new ArgumentNullException(nameof(newValue));
         MeasuredAt = measuredAt;
-        Note = note?.Trim();
+        PersonNote = note?.Trim();
     }
 }

@@ -2,4 +2,12 @@
 
 public enum PatientMessages
 {
+    [Message("Hồ sơ đã tồn tại.", "PATIENT_01")]
+    ProfileExist,
+
+    [Message("Tạo hồ sơ thành công", "PATIENT_02")]
+    CreateProfileSuccessfully,
+
+    [Message("Hồ sơ không tồn tại.", "PATIENT_03")]
+    ProfileNotExist,
 }

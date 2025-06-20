@@ -5,5 +5,6 @@ public record HealthRecordDto(
     RecordEnum? RecordType,
     object? HealthRecord = null,
     DateTime? MesurementAt = null,
-    string? Note = null
+    string? PersonNote = null,
+    string? AssistantNote = null
 );

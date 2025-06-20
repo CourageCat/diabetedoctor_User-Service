@@ -28,8 +28,5 @@ public record CreatePatientProfileCommand(
     bool? UsesAlcoholOrTobacco = null,
 
     // Tiền sử bệnh nền liên quan
-    List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null,
-
-    // Ghi chú
-    string? Note = null
+    List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null
 ) : ICommand;

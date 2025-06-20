@@ -28,6 +28,9 @@ namespace UserService.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AssistantNote")
+                        .HasColumnType("text");
+
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
@@ -43,14 +46,14 @@ namespace UserService.Persistence.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Note")
-                        .HasColumnType("text");
-
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("PatientProfileId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("PersonNote")
+                        .HasColumnType("text");
 
                     b.Property<int>("RecordType")
                         .HasColumnType("integer");
@@ -95,9 +98,6 @@ namespace UserService.Persistence.Migrations
 
                     b.Property<int>("Gender")
                         .HasColumnType("integer");
-
-                    b.Property<double>("HeightCm")
-                        .HasColumnType("double precision");
 
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("boolean");

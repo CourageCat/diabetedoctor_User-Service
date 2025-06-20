@@ -4,5 +4,5 @@ public record GetHealthRecordValuesQuery
     (Guid UserId,
     List<RecordEnum> RecordTypes,
     bool Newest = true,
-    DateTime? FromDate = null,
-    DateTime? ToDate = null) : IQuery<Success<List<HealthRecordDto>>>;
+    DateTimeOffset? FromDate = null,
+    DateTimeOffset? ToDate = null) : IQuery<Success<List<HealthRecordDto>>>;

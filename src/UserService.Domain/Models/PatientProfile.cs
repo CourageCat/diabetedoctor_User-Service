@@ -11,7 +11,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public string FullName { get; private set; }
     public DateTime DateOfBirth { get; private set; }
     public GenderType Gender { get; private set; }
-    public double HeightCm { get; private set; }
 
     // Chẩn đoán & phân loại
     public DiabetesType DiabetesType { get; private set; }
@@ -22,7 +21,7 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     private readonly List<MedicalHistoryForDiabetesType> _medicalHistories = [];
     public IReadOnlyCollection<MedicalHistoryForDiabetesType> MedicalHistoryForDiabetes => _medicalHistories.AsReadOnly();
 
-    // Bản ghi sức khỏe hằng ngày
+    // Bản ghi sức khỏe
     private readonly List<HealthRecord> _healthRecords = [];
     public IReadOnlyCollection<HealthRecord> HealthRecords => _healthRecords.AsReadOnly();
 
@@ -33,7 +32,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
         string fullName,
         DateTime dateOfBirth,
         GenderType gender,
-        double heightCm,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
         DiabetesCondition diabetesCondition,
@@ -44,7 +42,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
         FullName = fullName;
         DateOfBirth = dateOfBirth;
         Gender = gender;
-        HeightCm = heightCm;
         DiabetesType = diabetesType;
         DiagnosisInfo = diagnosisInfo ?? throw new ArgumentNullException(nameof(diagnosisInfo));
         DiabetesCondition = diabetesCondition ?? throw new ArgumentNullException(nameof(diabetesCondition));
@@ -56,28 +53,23 @@ public sealed class PatientProfile : AggregateRoot<Guid>
         string fullName,
         DateTime dateOfBirth,
         GenderType gender,
-        double heightCm,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
         DiabetesCondition diabetesCondition,
         Guid? id = null)
     {
-        return new(userId, fullName, dateOfBirth, gender, heightCm, diabetesType, diagnosisInfo, diabetesCondition, id);
+        return new(userId, fullName, dateOfBirth, gender, diabetesType, diagnosisInfo, diabetesCondition, id);
     }
 
     // Cập nhật thông tin cơ bản
-    public void UpdateBasicInfo(string fullName, DateTime dateOfBirth, GenderType gender, double heightCm)
+    public void UpdateBasicInfo(string fullName, DateTime dateOfBirth, GenderType gender)
     {
-        if (heightCm is < 30 or > 250)
-            throw new ArgumentOutOfRangeException(nameof(heightCm), "Chiều cao không hợp lệ");
-
         if (dateOfBirth > DateTime.UtcNow)
             throw new ArgumentException("Ngày sinh không thể ở tương lai");
 
         FullName = fullName;
         DateOfBirth = dateOfBirth;
         Gender = gender;
-        HeightCm = heightCm;
     }
 
     // Cập nhật loại bệnh
@@ -143,7 +135,7 @@ public sealed class PatientProfile : AggregateRoot<Guid>
         return _healthRecords
             .Where(r => r.RecordType == RecordType.Weight)
             .OrderByDescending(r => r.MeasuredAt)
-            .Select(r => ((SingleValue)r.RecordValue).Value)
+            .Select(r => ((BloodGlucoseValue)r.RecordValue).Value)
             .FirstOrDefault();
     }
 }

@@ -7,7 +7,9 @@
 public sealed class DiagnosisInfo : ValueObject
 {
     public int? Year { get; } // Năm
-    public DiagnosisRecencyType DiagnosisRecency { get; } // Loại thời gian chẩn đoán (dưới 3 tháng, dưới 6 tháng, từ 1 năm trở lên)
+    
+    // Loại thời gian chẩn đoán (dưới 3 tháng, dưới 6 tháng, từ 1 năm trở lên)
+    public DiagnosisRecencyType DiagnosisRecency { get; } 
 
     private DiagnosisInfo() { }
 

@@ -13,9 +13,11 @@ public class HealthRecordValueConverter : JsonConverter<HealthRecordValue>
 
         return type switch
         {
-            "single" => JsonSerializer.Deserialize<SingleValue>(doc.RootElement.GetRawText(), options),
-            "note" => JsonSerializer.Deserialize<NoteValue>(doc.RootElement.GetRawText(), options),
+            "weight" => JsonSerializer.Deserialize<WeightValue>(doc.RootElement.GetRawText(), options),
+            "height" => JsonSerializer.Deserialize<HeightValue>(doc.RootElement.GetRawText(), options),
+            "blood_glucose" => JsonSerializer.Deserialize<BloodGlucoseValue>(doc.RootElement.GetRawText(), options),
             "blood_pressure" => JsonSerializer.Deserialize<BloodPressureValue>(doc.RootElement.GetRawText(), options),
+            "hba1c" => JsonSerializer.Deserialize<HbA1cValue>(doc.RootElement.GetRawText(), options),
             _ => throw new JsonException($"Unknown type {type}")
         };
     }
@@ -24,14 +26,20 @@ public class HealthRecordValueConverter : JsonConverter<HealthRecordValue>
     {
         switch (value)
         {
-            case SingleValue s:
-                JsonSerializer.Serialize(writer, s, options);
+            case WeightValue w:
+                JsonSerializer.Serialize(writer, w, options);
                 break;
-            case NoteValue n:
-                JsonSerializer.Serialize(writer, n, options);
+            case HeightValue h:
+                JsonSerializer.Serialize(writer, h, options);
                 break;
-            case BloodPressureValue b:
-                JsonSerializer.Serialize(writer, b, options);
+            case BloodGlucoseValue bg:
+                JsonSerializer.Serialize(writer, bg, options);
+                break;
+            case BloodPressureValue bp:
+                JsonSerializer.Serialize(writer, bp, options);
+                break;
+            case HbA1cValue hba1c:
+                JsonSerializer.Serialize(writer, hba1c, options);
                 break;
             default:
                 throw new JsonException($"Unknown subtype {value.GetType()}");
