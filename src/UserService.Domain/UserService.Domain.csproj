@@ -9,8 +9,4 @@
 	<ItemGroup>
 		<ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Events\" />
-	</ItemGroup>
 </Project>

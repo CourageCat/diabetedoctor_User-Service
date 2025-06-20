@@ -52,15 +52,15 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
         // Chuyển đổi các enum từ command sang domain enum
-        var gender = EnumMapper.ToEnum<GenderEnum, GenderType>(command.Gender);
-        var diabetesType = EnumMapper.ToEnum<DiabetesEnum, DiabetesType>(command.Diabetes);
-        var diagnosisRecency = EnumMapper.ToEnum<DiagnosisRecencyEnum, DiagnosisRecencyType>(command.DiagnosisRecency);
+        var gender = EnumHelper.ToEnum<GenderEnum, GenderType>(command.Gender);
+        var diabetesType = EnumHelper.ToEnum<DiabetesEnum, DiabetesType>(command.Diabetes);
+        var diagnosisRecency = EnumHelper.ToEnum<DiagnosisRecencyEnum, DiagnosisRecencyType>(command.DiagnosisRecency);
 
-        var treatmentMethod = EnumMapper.ToEnumNullable<TreatmentMethodEnum, TreatmentMethodType>(command.Type2TreatmentMethod);
-        var controlLevel = EnumMapper.ToEnumNullable<ControlLevelEnum, ControlLevelType>(command.ControlLevel);
-        var insulinFrequency = EnumMapper.ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>(command.InsulinInjectionFrequency);
-        var exerciseFrequency = EnumMapper.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>(command.ExerciseFrequency);
-        var eatingHabit = EnumMapper.ToEnumNullable<EatingHabitEnum, EatingHabitType>(command.EatingHabit);
+        var treatmentMethod = EnumHelper.ToEnumNullable<TreatmentMethodEnum, TreatmentMethodType>(command.Type2TreatmentMethod);
+        var controlLevel = EnumHelper.ToEnumNullable<ControlLevelEnum, ControlLevelType>(command.ControlLevel);
+        var insulinFrequency = EnumHelper.ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>(command.InsulinInjectionFrequency);
+        var exerciseFrequency = EnumHelper.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>(command.ExerciseFrequency);
+        var eatingHabit = EnumHelper.ToEnumNullable<EatingHabitEnum, EatingHabitType>(command.EatingHabit);
 
         // Chuyển đổi danh sách biến chứng (nếu có)
         var complications = command.Complications?
@@ -99,7 +99,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         {
             foreach (var historyEnum in command.MedicalHistories)
             {
-                var history = EnumMapper.ToEnum<MedicalHistoryForDiabetesEnum, MedicalHistoryForDiabetesType>(historyEnum);
+                var history = EnumHelper.ToEnum<MedicalHistoryForDiabetesEnum, MedicalHistoryForDiabetesType>(historyEnum);
                 patientProfile.AddMedicalHistory(history);
             }
         }

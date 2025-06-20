@@ -1,6 +1,8 @@
-﻿namespace UserService.Contract.Helpers;
+﻿using System.Reflection;
 
-public static class EnumMapper
+namespace UserService.Contract.Helpers;
+
+public static class EnumHelper
 {
     /// <summary>
     /// Map tự động giữa 2 enum cùng tên value.
@@ -33,5 +35,14 @@ public static class EnumMapper
             return result;
 
         throw new ArgumentException($"Không thể map enum {typeof(TSource).Name}.{sourceName} sang {typeof(TTarget).Name}");
+    }
+
+    public static string GetDescription(this Enum value)
+    {
+        var member = value.GetType().GetMember(value.ToString());
+        var attr = member.FirstOrDefault()?
+            .GetCustomAttribute<DescriptionAttribute>();
+
+        return attr?.Description ?? value.ToString();
     }
 }

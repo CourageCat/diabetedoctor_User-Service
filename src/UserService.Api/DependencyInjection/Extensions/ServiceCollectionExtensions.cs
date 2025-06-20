@@ -29,6 +29,11 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddSwaggerServices();
 
+        builder.Services.AddHttpClient("AiService", client =>
+        {
+            client.BaseAddress = new Uri("http://127.0.0.1:8000");
+        });
+
         builder.Services
             .AddApiVersioning(options => options.ReportApiVersions = true)
             .AddApiExplorer(options =>

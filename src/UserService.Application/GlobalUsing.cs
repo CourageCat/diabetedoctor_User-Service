@@ -25,3 +25,4 @@ global using UserService.Contract.Commons.Constants;
 global using UserService.Contract.DTOs;
 global using UserService.Contract.Attributes;
 global using UserService.Contract.Commons.Messages;
+global using UserService.Domain.Events;
