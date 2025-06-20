@@ -27,6 +27,10 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     private readonly List<HealthRecord> _healthRecords = [];
     public IReadOnlyCollection<HealthRecord> HealthRecords => _healthRecords.AsReadOnly();
 
+    // Lịch đo đường huyết
+    public Guid CarePlanBloodGlucoseId { get; private set; }
+    public CarePlanBloodGlucose CarePlanBloodGlucose { get; private set; }
+
     private PatientProfile() { } 
 
     private PatientProfile(
@@ -133,6 +137,12 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public void AddRangHealthRecords(List<HealthRecord> records)
     {
         _healthRecords.AddRange(records);
+    }
+
+    // Thêm lịch đo đường huyết vào
+    public void AddBloodGlucoseSchedulePlan(CarePlanBloodGlucose carePlan)
+    {
+        CarePlanBloodGlucoseId = carePlan.Id;
     }
 
     // Lấy cân nặng gần nhất (nếu cần)

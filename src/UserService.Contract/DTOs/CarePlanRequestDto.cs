@@ -4,11 +4,11 @@ public record CarePlanRequestDto(
     string PatientId,
     int Age,
     string Gender,
-    double Bmi,
+    float Bmi,
     string DiabetesType,
     string InsulinSchedule,
+    string TreatmentMethod,
     List<string> Complications,
     List<string> PastDiseases,
-    List<string> Lifestyle,
-    List<string> TreatmentMethods
+    string Lifestyle
 );

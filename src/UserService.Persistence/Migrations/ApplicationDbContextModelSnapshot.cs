@@ -22,6 +22,42 @@ namespace UserService.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AiGeneratedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CarePlanBloodGlucoses");
+                });
+
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -80,6 +116,9 @@ namespace UserService.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("CarePlanBloodGlucoseId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
@@ -113,9 +152,52 @@ namespace UserService.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CarePlanBloodGlucoseId")
+                        .IsUnique();
+
                     b.HasIndex("UserId");
 
                     b.ToTable("PatientProfiles");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+                {
+                    b.OwnsOne("UserService.Domain.ValueObjects.BloodGlucoseSchedule", "Schedule", b1 =>
+                        {
+                            b1.Property<Guid>("CarePlanBloodGlucoseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<bool>("AfternoonAfter")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("AfternoonBefore")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("BeforeSleep")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("MorningAfter")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("MorningBefore")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("NoonAfter")
+                                .HasColumnType("boolean");
+
+                            b1.Property<bool>("NoonBefore")
+                                .HasColumnType("boolean");
+
+                            b1.HasKey("CarePlanBloodGlucoseId");
+
+                            b1.ToTable("CarePlanBloodGlucoses");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CarePlanBloodGlucoseId");
+                        });
+
+                    b.Navigation("Schedule")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
@@ -133,6 +215,12 @@ namespace UserService.Persistence.Migrations
 
             modelBuilder.Entity("UserService.Domain.Models.PatientProfile", b =>
                 {
+                    b.HasOne("UserService.Domain.Models.CarePlanBloodGlucose", "CarePlanBloodGlucose")
+                        .WithOne("PatientProfile")
+                        .HasForeignKey("UserService.Domain.Models.PatientProfile", "CarePlanBloodGlucoseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("UserService.Domain.ValueObjects.DiabetesCondition", "DiabetesCondition", b1 =>
                         {
                             b1.Property<Guid>("PatientProfileId")
@@ -198,10 +286,18 @@ namespace UserService.Persistence.Migrations
                                 .HasForeignKey("PatientProfileId");
                         });
 
+                    b.Navigation("CarePlanBloodGlucose");
+
                     b.Navigation("DiabetesCondition")
                         .IsRequired();
 
                     b.Navigation("DiagnosisInfo")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+                {
+                    b.Navigation("PatientProfile")
                         .IsRequired();
                 });
 

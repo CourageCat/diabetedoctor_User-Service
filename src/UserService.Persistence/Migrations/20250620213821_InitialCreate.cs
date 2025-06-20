@@ -6,11 +6,37 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UserService.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class IntailCreate : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "CarePlanBloodGlucoses",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Schedule_MorningBefore = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_MorningAfter = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_NoonBefore = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_NoonAfter = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_AfternoonBefore = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_AfternoonAfter = table.Column<bool>(type: "boolean", nullable: false),
+                    Schedule_BeforeSleep = table.Column<bool>(type: "boolean", nullable: false),
+                    Reason = table.Column<string>(type: "text", nullable: false),
+                    AiGeneratedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    PatientProfileId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedBy = table.Column<string>(type: "text", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "text", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CarePlanBloodGlucoses", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "PatientProfiles",
                 columns: table => new
@@ -33,6 +59,7 @@ namespace UserService.Persistence.Migrations
                     DiabetesCondition_ExerciseFrequency = table.Column<int>(type: "integer", nullable: true),
                     DiabetesCondition_EatingHabit = table.Column<int>(type: "integer", nullable: true),
                     DiabetesCondition_UsesAlcoholOrTobacco = table.Column<bool>(type: "boolean", nullable: true),
+                    CarePlanBloodGlucoseId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedBy = table.Column<string>(type: "text", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -42,6 +69,12 @@ namespace UserService.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PatientProfiles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PatientProfiles_CarePlanBloodGlucoses_CarePlanBloodGlucoseId",
+                        column: x => x.CarePlanBloodGlucoseId,
+                        principalTable: "CarePlanBloodGlucoses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -89,6 +122,12 @@ namespace UserService.Persistence.Migrations
                 column: "PatientProfileId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PatientProfiles_CarePlanBloodGlucoseId",
+                table: "PatientProfiles",
+                column: "CarePlanBloodGlucoseId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_PatientProfiles_UserId",
                 table: "PatientProfiles",
                 column: "UserId");
@@ -102,6 +141,9 @@ namespace UserService.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "PatientProfiles");
+
+            migrationBuilder.DropTable(
+                name: "CarePlanBloodGlucoses");
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Text;
+using System.Text.Json;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -7,9 +8,20 @@ public sealed class PatientChangedDomainEventHandler
 {
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public PatientChangedDomainEventHandler(IHttpClientFactory httpClientFactory)
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
+    private readonly IRepositoryBase<CarePlanBloodGlucose, Guid> _bloodGlucoseScheduleRepository;
+
+    public PatientChangedDomainEventHandler(
+        IHttpClientFactory httpClientFactory,
+        IUnitOfWork unitOfWork,
+        IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
+        IRepositoryBase<CarePlanBloodGlucose, Guid> bloodGlucoseScheduleRepository)
     {
         _httpClientFactory = httpClientFactory;
+        _unitOfWork = unitOfWork;
+        _patientProfileRepository = patientProfileRepository;
+        _bloodGlucoseScheduleRepository = bloodGlucoseScheduleRepository;
     }
 
     public async Task Handle(PatientProfileCreatedDomainEvent @event, CancellationToken cancellationToken)
@@ -59,23 +71,21 @@ public sealed class PatientChangedDomainEventHandler
                 .ToList();
         }
 
-        var lifestyle = new List<string>();
-        if (patientProfile.DiabetesCondition.ExerciseFrequency != null)
-        {
-            var exerciseDesc = patientProfile.DiabetesCondition.ExerciseFrequency
+        var lifestyle = patientProfile.DiabetesCondition.ExerciseFrequency
                 .ToEnumNullable<ExerciseFrequencyType, ExerciseFrequencyEnum>()
                 ?.GetDescription();
-            if (!string.IsNullOrEmpty(exerciseDesc)) lifestyle.Add(exerciseDesc);
+
+        var treatmentMethod = "Không có phương pháp điều trị";
+        if (patientProfile.DiabetesType == DiabetesType.Type1)
+        {
+            treatmentMethod = TreatmentMethodEnum.InsulinInjection.GetDescription();
         }
-
-        var treatmentMethods = new List<string>();
-        var method = patientProfile.DiabetesCondition.Type2TreatmentMethod
-            .ToEnumNullable<TreatmentMethodType, TreatmentMethodEnum>()
-            ?.GetDescription();
-        if (!string.IsNullOrEmpty(method)) treatmentMethods.Add(method);
-
-        if (treatmentMethods.Count == 0)
-            treatmentMethods = ["insulin", "ăn uống", "uống thuốc"]; // fallback
+        else
+        {
+            treatmentMethod = patientProfile.DiabetesCondition.Type2TreatmentMethod
+                .ToEnumNullable<TreatmentMethodType, TreatmentMethodEnum>()
+                ?.GetDescription();
+        }
 
         var carePlanRequest = new CarePlanRequestDto(
             PatientId: patientProfile.Id.ToString(),
@@ -83,24 +93,50 @@ public sealed class PatientChangedDomainEventHandler
             Gender: gender,
             Bmi: bmi,
             DiabetesType: diabetesType,
-            InsulinSchedule: insulinSchedule,
+            InsulinSchedule: insulinSchedule ?? "Không có tần suất tiêm Insulin",
             Complications: complications,
+            TreatmentMethod: treatmentMethod ?? "Không có phương pháp điều trị",
             PastDiseases: pastDiseases,
-            Lifestyle: lifestyle,
-            TreatmentMethods: treatmentMethods
+            Lifestyle: lifestyle ?? "Không có tập thể dục"
         );
+
+        var json = JsonSerializer.Serialize(carePlanRequest, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
 
         var httpClient = _httpClientFactory.CreateClient("AiService");
 
-        var response = await httpClient.PostAsJsonAsync(
-            "create-careplan",
-            carePlanRequest,
-            cancellationToken
-        );
+        var response = await httpClient.PostAsync("create-careplan", content, cancellationToken);
 
         response.EnsureSuccessStatusCode();
 
-        var carePlanResult = await response.Content.ReadAsStringAsync(cancellationToken);
-        Console.WriteLine("Care plan AI response: " + carePlanResult);
+        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        var carePlanResponse = JsonSerializer.Deserialize<CarePlanBloodGlucoseResponseDto>(responseContent, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true
+        });
+
+        var bloodGlucoseSchedule = BloodGlucoseSchedule.Of
+            (carePlanResponse.GlucoseSchedule.MorningBefore,
+            carePlanResponse.GlucoseSchedule.MorningAfter,
+            carePlanResponse.GlucoseSchedule.NoonBefore,
+            carePlanResponse.GlucoseSchedule.NoonAfter,
+            carePlanResponse.GlucoseSchedule.AfternoonBefore,
+            carePlanResponse.GlucoseSchedule.AfternoonAfter,
+            carePlanResponse.GlucoseSchedule.BeforeSleep);
+
+        var aiGeneratedAt = DateTime.SpecifyKind(carePlanResponse.AiGeneratedAt, DateTimeKind.Utc);
+
+        var carePlanBloodGlucose = CarePlanBloodGlucose.Create
+            (patientProfile.Id, bloodGlucoseSchedule, carePlanResponse.Reason, aiGeneratedAt);
+
+        _bloodGlucoseScheduleRepository.Add(carePlanBloodGlucose);
+        patientProfile.AddBloodGlucoseSchedulePlan(carePlanBloodGlucose);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

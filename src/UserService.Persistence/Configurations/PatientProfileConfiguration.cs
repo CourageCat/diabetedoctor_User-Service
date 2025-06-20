@@ -10,7 +10,7 @@ public class PatientProfileConfiguration
         builder.HasKey(p => p.Id);
         
         builder.HasIndex(p => p.UserId);
-        
+
         builder.OwnsOne(
            p => p.DiagnosisInfo, condition =>
            {
@@ -25,6 +25,12 @@ public class PatientProfileConfiguration
            .WithOne()
            .HasForeignKey(h => h.PatientId)
            .OnDelete(DeleteBehavior.Cascade);
+        
+        builder
+            .HasOne(p => p.CarePlanBloodGlucose)
+            .WithOne(p=> p.PatientProfile)
+            .HasForeignKey<PatientProfile>(p => p.CarePlanBloodGlucoseId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.OwnsOne(
             p => p.DiabetesCondition, condition =>
