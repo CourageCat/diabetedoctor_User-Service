@@ -14,23 +14,11 @@ public class PatientProfileConfiguration
         builder.OwnsOne(
            p => p.DiagnosisInfo, condition =>
            {
-               condition.Property(c => c.Year)
-                   .IsRequired();
+               condition.Property(c => c.Year);
 
                condition.Property(c => c.DiagnosisRecency)
                    .IsRequired();
            });
-
-        builder.HasMany<HealthRecord>()
-           .WithOne()
-           .HasForeignKey(h => h.PatientId)
-           .OnDelete(DeleteBehavior.Cascade);
-        
-        builder
-            .HasOne(p => p.CarePlanBloodGlucose)
-            .WithOne(p=> p.PatientProfile)
-            .HasForeignKey<PatientProfile>(p => p.CarePlanBloodGlucoseId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         builder.OwnsOne(
             p => p.DiabetesCondition, condition =>
@@ -68,5 +56,15 @@ public class PatientProfileConfiguration
                         )
                     );
             });
+
+        builder
+            .HasMany(p => p.CarePlanMeasurementTemplates)
+            .WithOne(c => c.PatientProfile)
+            .HasForeignKey(c => c.PatientProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .Navigation(p => p.CarePlanMeasurementTemplates)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

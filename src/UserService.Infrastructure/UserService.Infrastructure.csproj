@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
+  </ItemGroup>
+
 </Project>

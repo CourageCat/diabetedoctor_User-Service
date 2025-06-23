@@ -6,7 +6,7 @@
 public sealed class HealthRecord : DomainEntity<Guid>
 {
     // ID hồ sơ bệnh nhân
-    public Guid PatientId { get; private set; }
+    public Guid PatientProfileId { get; private set; }
 
     // Loại chỉ số sức khỏe (đường huyết, huyết áp, v.v.)
     public RecordType RecordType { get; private set; }
@@ -21,6 +21,10 @@ public sealed class HealthRecord : DomainEntity<Guid>
     public string? PersonNote { get; private set; }
     public string? AssistantNote { get; private set; }
 
+    // Lịch đo đường huyết từng ngày
+    private readonly List<CarePlanMeasurementInstance> _carePlanMeasurementInstances = [];
+    public IReadOnlyCollection<CarePlanMeasurementInstance> CarePlanMeasurementInstances => _carePlanMeasurementInstances.AsReadOnly();
+
     private HealthRecord() { }
 
     private HealthRecord(Guid patientId,
@@ -32,7 +36,7 @@ public sealed class HealthRecord : DomainEntity<Guid>
         Guid? id = null)
     {
         Id = id ?? Guid.NewGuid();
-        PatientId = patientId;
+        PatientProfileId = patientId;
         RecordType = recordType;
         RecordValue = recordValue ?? throw new ArgumentNullException(nameof(recordValue));
         MeasuredAt = measuredAt;

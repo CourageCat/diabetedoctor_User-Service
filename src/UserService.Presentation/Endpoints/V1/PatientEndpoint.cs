@@ -21,9 +21,8 @@ public static class PatientEndpoint
         group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync);
         group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync);
 
-
         group.MapGet("/patients/records", HandleGetHealthRecordsAsync);
-
+        group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync);
         return builder;
     }
 
@@ -98,7 +97,8 @@ public static class PatientEndpoint
         [FromQuery] string recordTypes,
         [FromQuery] bool newest = true,
         [FromQuery] string? fromDate = null,
-        [FromQuery] string? toDate = null
+        [FromQuery] string? toDate = null,
+        [FromQuery] bool onePerType = true
     )
     {
         var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -113,21 +113,35 @@ public static class PatientEndpoint
          .Select(rt => rt.Value)
          .ToList();
 
-        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, fromDateParse, toDateParse));
+        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
         if (result.IsFailure)
             return HandlerFailure(result);
 
         return Results.Ok(result);
     }
 
+    private static async Task<IResult> HandleGetCarePlanMeasurementSchedulesAsync
+        (ISender sender, [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null)
+    {
+        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+        var result = await sender.Send(new GetCarePlanMeasurementQuery(userId, fromDate, toDate));
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
+
     private static DateTimeOffset? ParseDateTimeOffset(string? input)
     {
         if (string.IsNullOrWhiteSpace(input))
             return null;
 
-        var fixedStr = Regex.Replace(input, @"(\s)(\d{2})(\d{2})$", m => $"+{m.Groups[2].Value}:{m.Groups[3].Value}");
-
-        if (DateTimeOffset.TryParse(fixedStr, out var dto))
+        var normalized = input.Replace('T', ' ');
+        normalized = Regex.Replace(normalized, @"([+-]\d{2})(\d{2})$", "$1:$2");
+        if (DateTimeOffset.TryParse(normalized, out var dto))
             return dto;
 
         return null;

@@ -16,5 +16,7 @@ public sealed class ApplicationDbContext :
 
     public DbSet<Domain.Models.PatientProfile> PatientProfiles { get; set; }
     public DbSet<Domain.Models.HealthRecord> HealthRecords { get; set; }
-    public DbSet<Domain.Models.CarePlanBloodGlucose> CarePlanBloodGlucoses { get; set; }
+    public DbSet<Domain.Models.CarePlanMeasurementTemplate> CarePlanMeasurements { get; set; }
+    public DbSet<Domain.Models.CarePlanMeasurementInstance> CarePlanMeasurementInstances { get; set; }
+
 }

@@ -43,7 +43,8 @@ public sealed class CreateWeightValueCommandHandler
     private static HealthRecord CreateHealthRecord(Guid patientId, CreateWeightValueCommand command)
     {
         var value = WeightValue.Of(command.Value);
-        var record = HealthRecord.Create(patientId, RecordType.Weight, value, measuredAt: command.MeasurementAt ?? DateTime.UtcNow);
+        var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
+        var record = HealthRecord.Create(patientId, RecordType.Weight, value, measuredAt: measurementAt);
         
         return record;
     }

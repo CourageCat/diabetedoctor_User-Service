@@ -1,0 +1,60 @@
+﻿namespace UserService.Domain.Models;
+
+public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
+{
+    // Ngày giờ dự kiến đo
+    public DateTime ScheduledAt { get; private set; }
+
+    // Trạng thái đo
+    public bool IsCompleted { get; private set; }
+
+    // Thời gian đã đo
+    public DateTime? MeasuredAt { get; private set; }
+
+    // PatientProfile
+    public Guid PatientProfileId { get; private set; }
+    public PatientProfile PatientProfile { get; private set; } = default!;
+
+    // HealthRecord (nếu đã hoàn tất cập nhật)
+    public Guid? HealthRecordId { get; private set; }
+    public HealthRecord? HealthRecord { get; private set; }
+
+    // Template gốc
+    public Guid CarePlanMeasurementTemplateId { get; private set; }
+    public CarePlanMeasurementTemplate CarePlanMeasurementTemplate { get; private set; } = default!;
+
+    // Snapshot lại các trường quan trọng của Template gốc
+    public RecordType RecordType { get; private set; }
+    public string Period { get; private set; } = default!;
+    public string? Subtype { get; private set; }
+    public string? Reason { get; private set; }
+
+    private CarePlanMeasurementInstance() { }
+
+    public static CarePlanMeasurementInstance Create(
+        Guid patientProfileId,
+        CarePlanMeasurementTemplate template,
+        DateTime scheduledAt,
+        Guid? id = null)
+    {
+        return new CarePlanMeasurementInstance
+        {
+            Id = id ?? Guid.NewGuid(),
+            PatientProfileId = patientProfileId,
+            CarePlanMeasurementTemplateId = template.Id,
+            RecordType = template.RecordType,
+            Period = template.Period,
+            Subtype = template.Subtype,
+            Reason = template.Reason,
+            ScheduledAt = scheduledAt,
+            IsCompleted = false
+        };
+    }
+
+    public void MarkCompleted(DateTime measuredAt, Guid healthRecordId)
+    {
+        IsCompleted = true;
+        MeasuredAt = measuredAt;
+        HealthRecordId = healthRecordId;
+    }
+}

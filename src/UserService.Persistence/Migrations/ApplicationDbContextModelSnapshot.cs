@@ -22,14 +22,74 @@ namespace UserService.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementInstance", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("AiGeneratedAt")
+                    b.Property<Guid>("CarePlanMeasurementTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("HealthRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("MeasuredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecordType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Subtype")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarePlanMeasurementTemplateId");
+
+                    b.HasIndex("HealthRecordId");
+
+                    b.HasIndex("PatientProfileId");
+
+                    b.ToTable("CarePlanMeasurementInstances");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
@@ -46,8 +106,17 @@ namespace UserService.Persistence.Migrations
                     b.Property<Guid>("PatientProfileId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Reason")
+                    b.Property<string>("Period")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecordType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Subtype")
                         .HasColumnType("text");
 
                     b.Property<string>("UpdatedBy")
@@ -55,7 +124,9 @@ namespace UserService.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CarePlanBloodGlucoses");
+                    b.HasIndex("PatientProfileId");
+
+                    b.ToTable("CarePlanMeasurements");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
@@ -82,10 +153,7 @@ namespace UserService.Persistence.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("PatientProfileId")
+                    b.Property<Guid>("PatientProfileId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("PersonNote")
@@ -103,8 +171,6 @@ namespace UserService.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PatientId");
-
                     b.HasIndex("PatientProfileId");
 
                     b.ToTable("HealthRecords");
@@ -114,9 +180,6 @@ namespace UserService.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CarePlanBloodGlucoseId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
@@ -141,6 +204,10 @@ namespace UserService.Persistence.Migrations
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<int[]>("MedicalHistories")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -152,75 +219,58 @@ namespace UserService.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CarePlanBloodGlucoseId")
-                        .IsUnique();
-
                     b.HasIndex("UserId");
 
                     b.ToTable("PatientProfiles");
                 });
 
-            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementInstance", b =>
                 {
-                    b.OwnsOne("UserService.Domain.ValueObjects.BloodGlucoseSchedule", "Schedule", b1 =>
-                        {
-                            b1.Property<Guid>("CarePlanBloodGlucoseId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<bool>("AfternoonAfter")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("AfternoonBefore")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("BeforeSleep")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("MorningAfter")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("MorningBefore")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("NoonAfter")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("NoonBefore")
-                                .HasColumnType("boolean");
-
-                            b1.HasKey("CarePlanBloodGlucoseId");
-
-                            b1.ToTable("CarePlanBloodGlucoses");
-
-                            b1.WithOwner()
-                                .HasForeignKey("CarePlanBloodGlucoseId");
-                        });
-
-                    b.Navigation("Schedule")
+                    b.HasOne("UserService.Domain.Models.CarePlanMeasurementTemplate", "CarePlanMeasurementTemplate")
+                        .WithMany("CarePlanMeasurementInstances")
+                        .HasForeignKey("CarePlanMeasurementTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("UserService.Domain.Models.HealthRecord", "HealthRecord")
+                        .WithMany("CarePlanMeasurementInstances")
+                        .HasForeignKey("HealthRecordId");
+
+                    b.HasOne("UserService.Domain.Models.PatientProfile", "PatientProfile")
+                        .WithMany("CarePlanMeasurementInstances")
+                        .HasForeignKey("PatientProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CarePlanMeasurementTemplate");
+
+                    b.Navigation("HealthRecord");
+
+                    b.Navigation("PatientProfile");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementTemplate", b =>
+                {
+                    b.HasOne("UserService.Domain.Models.PatientProfile", "PatientProfile")
+                        .WithMany("CarePlanMeasurementTemplates")
+                        .HasForeignKey("PatientProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PatientProfile");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
                 {
                     b.HasOne("UserService.Domain.Models.PatientProfile", null)
-                        .WithMany()
-                        .HasForeignKey("PatientId")
+                        .WithMany("HealthRecords")
+                        .HasForeignKey("PatientProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("UserService.Domain.Models.PatientProfile", null)
-                        .WithMany("HealthRecords")
-                        .HasForeignKey("PatientProfileId");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.PatientProfile", b =>
                 {
-                    b.HasOne("UserService.Domain.Models.CarePlanBloodGlucose", "CarePlanBloodGlucose")
-                        .WithOne("PatientProfile")
-                        .HasForeignKey("UserService.Domain.Models.PatientProfile", "CarePlanBloodGlucoseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.OwnsOne("UserService.Domain.ValueObjects.DiabetesCondition", "DiabetesCondition", b1 =>
                         {
                             b1.Property<Guid>("PatientProfileId")
@@ -275,7 +325,6 @@ namespace UserService.Persistence.Migrations
                                 .HasColumnType("integer");
 
                             b1.Property<int?>("Year")
-                                .IsRequired()
                                 .HasColumnType("integer");
 
                             b1.HasKey("PatientProfileId");
@@ -286,8 +335,6 @@ namespace UserService.Persistence.Migrations
                                 .HasForeignKey("PatientProfileId");
                         });
 
-                    b.Navigation("CarePlanBloodGlucose");
-
                     b.Navigation("DiabetesCondition")
                         .IsRequired();
 
@@ -295,14 +342,22 @@ namespace UserService.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("UserService.Domain.Models.CarePlanBloodGlucose", b =>
+            modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementTemplate", b =>
                 {
-                    b.Navigation("PatientProfile")
-                        .IsRequired();
+                    b.Navigation("CarePlanMeasurementInstances");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.HealthRecord", b =>
+                {
+                    b.Navigation("CarePlanMeasurementInstances");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.PatientProfile", b =>
                 {
+                    b.Navigation("CarePlanMeasurementInstances");
+
+                    b.Navigation("CarePlanMeasurementTemplates");
+
                     b.Navigation("HealthRecords");
                 });
 #pragma warning restore 612, 618

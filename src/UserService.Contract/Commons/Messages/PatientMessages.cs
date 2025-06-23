@@ -10,4 +10,7 @@ public enum PatientMessages
 
     [Message("Hồ sơ không tồn tại.", "PATIENT_03")]
     ProfileNotExist,
+
+    [Message("Chỉ số đã được cập nhật rồi", "PATIENT_04")]
+    HealthRecordExist,
 }

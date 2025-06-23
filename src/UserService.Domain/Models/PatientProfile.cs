@@ -20,16 +20,19 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public DiabetesCondition DiabetesCondition { get; private set; }
 
     // Tiền sử bệnh nền
-    private readonly List<MedicalHistoryForDiabetesType> _medicalHistories = [];
-    public IReadOnlyCollection<MedicalHistoryForDiabetesType> MedicalHistoryForDiabetes => _medicalHistories.AsReadOnly();
+    public List<MedicalHistoryForDiabetesType> MedicalHistories { get; private set; } = [];
 
     // Bản ghi sức khỏe
     private readonly List<HealthRecord> _healthRecords = [];
     public IReadOnlyCollection<HealthRecord> HealthRecords => _healthRecords.AsReadOnly();
 
-    // Lịch đo đường huyết
-    public Guid CarePlanBloodGlucoseId { get; private set; }
-    public CarePlanBloodGlucose CarePlanBloodGlucose { get; private set; }
+    // Mẫu lịch đo đường huyết
+    private readonly List<CarePlanMeasurementTemplate> _carePlanMeasurementTemplates = [];
+    public IReadOnlyCollection<CarePlanMeasurementTemplate> CarePlanMeasurementTemplates => _carePlanMeasurementTemplates.AsReadOnly();
+
+    // Lịch đo đường huyết từng ngày
+    private readonly List<CarePlanMeasurementInstance> _carePlanMeasurementInstances = [];
+    public IReadOnlyCollection<CarePlanMeasurementInstance> CarePlanMeasurementInstances => _carePlanMeasurementInstances.AsReadOnly();
 
     private PatientProfile() { } 
 
@@ -113,14 +116,14 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public void AddMedicalHistory(MedicalHistoryForDiabetesType history)
     {
         ArgumentNullException.ThrowIfNull(history);
-        if (!_medicalHistories.Contains(history))
-            _medicalHistories.Add(history);
+        if (!MedicalHistories.Contains(history))
+            MedicalHistories.Add(history);
     }
 
     public void RemoveMedicalHistory(MedicalHistoryForDiabetesType history)
     {
         ArgumentNullException.ThrowIfNull(history);
-        _medicalHistories.Remove(history);
+        MedicalHistories.Remove(history);
     }
 
     // Thêm một bản ghi sức khỏe
@@ -137,12 +140,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     public void AddRangHealthRecords(List<HealthRecord> records)
     {
         _healthRecords.AddRange(records);
-    }
-
-    // Thêm lịch đo đường huyết vào
-    public void AddBloodGlucoseSchedulePlan(CarePlanBloodGlucose carePlan)
-    {
-        CarePlanBloodGlucoseId = carePlan.Id;
     }
 
     // Lấy cân nặng gần nhất (nếu cần)

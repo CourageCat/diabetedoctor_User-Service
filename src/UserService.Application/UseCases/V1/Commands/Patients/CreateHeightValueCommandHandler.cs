@@ -43,7 +43,8 @@ public sealed class CreateHeightValueCommandHandler
     private static HealthRecord CreateHealthRecord(Guid patientId, CreateHeightValueCommand command)
     {
         var value = HeightValue.Of(command.Value);
-        var record = HealthRecord.Create(patientId, RecordType.Height, value, measuredAt: command.MeasurementAt ?? DateTime.UtcNow);
+        var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
+        var record = HealthRecord.Create(patientId, RecordType.Height, value, measuredAt: measurementAt);
         
         return record;
     }

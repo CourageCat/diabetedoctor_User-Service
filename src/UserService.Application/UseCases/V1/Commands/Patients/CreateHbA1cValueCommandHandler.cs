@@ -8,15 +8,19 @@ public sealed class CreateHbA1cValueCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _healthRecordRepository;
+    private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _carePlanMeasurementInstanceRepository;
+
 
     public CreateHbA1cValueCommandHandler
         (IUnitOfWork unitOfWork,
         IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
-        IRepositoryBase<HealthRecord, Guid> healthRecordRepository)
+        IRepositoryBase<HealthRecord, Guid> healthRecordRepository,
+        IRepositoryBase<HealthRecord, Guid> carePlanMeasurementInstanceRepository)
     {
         _unitOfWork = unitOfWork;
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
+        _carePlanMeasurementInstanceRepository = carePlanMeasurementInstanceRepository;
     }
 
     public async Task<Result> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
@@ -43,7 +47,8 @@ public sealed class CreateHbA1cValueCommandHandler
     private static HealthRecord CreateHealthRecord(Guid patientId, CreateHbA1cValueCommand command)
     {
         var value = HbA1cValue.Of(command.Value);
-        var record = HealthRecord.Create(patientId, RecordType.HbA1c, value, measuredAt: command.MeasurementAt ?? DateTime.UtcNow, personNote: command.PersonNote);
+        var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
+        var record = HealthRecord.Create(patientId, RecordType.HbA1c, value, measuredAt: measurementAt, personNote: command.PersonNote);
         
         return record;
     }

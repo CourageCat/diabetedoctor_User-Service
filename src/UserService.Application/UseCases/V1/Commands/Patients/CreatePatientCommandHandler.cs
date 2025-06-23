@@ -9,19 +9,19 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientProfileCommand>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
+    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
 
     public CreatePatientCommandHandler(IUnitOfWork unitOfWork,
-        IRepositoryBase<PatientProfile, Guid> patientProfileRepository)
+        IRepositoryBase<PatientProfile, Guid> patientProfileRepo)
     {
         _unitOfWork = unitOfWork;
-        _patientProfileRepository = patientProfileRepository;
+        _patientProfileRepo = patientProfileRepo;
     }
-    
+
     public async Task<Result> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra patient profile đã có chưa
-        var existingPatientProfile = await _patientProfileRepository.AnyAsync(p => p.UserId == command.UserId);
+        var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId);
         if (existingPatientProfile == true)
             return FailureFromMessage(PatientMessages.ProfileExist);
 
@@ -35,7 +35,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         patientProfile.AddRangHealthRecords(healthRecords);
 
         // Bước 5: Lưu xuống Database
-        _patientProfileRepository.Add(patientProfile);
+        _patientProfileRepo.Add(patientProfile);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Bước 6: Trả về kết quả thành công
