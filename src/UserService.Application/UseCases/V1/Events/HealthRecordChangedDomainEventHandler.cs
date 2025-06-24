@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using UserService.Contract.Infrastructure;
 
 namespace UserService.Application.UseCases.V1.Events;
@@ -37,7 +40,7 @@ public sealed class HealthRecordChangedDomainEventHandler
 
                 var patientRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<PatientProfile, Guid>>();
 
-                await HandleUpdateCarePlaneMark(healthRecord, unitOfWork, healthRecordRepo, carePlanInstanceRepo, cancellationToken);
+                await HandleUpdateCarePlaneMark(httpClientFactory, healthRecord, unitOfWork, healthRecordRepo, carePlanInstanceRepo, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -49,38 +52,112 @@ public sealed class HealthRecordChangedDomainEventHandler
     }
 
     private async Task HandleUpdateCarePlaneMark(
+        IHttpClientFactory httpClientFactory,
         HealthRecord healthRecord,
         IUnitOfWork unitOfWork,
         IRepositoryBase<HealthRecord, Guid> healthRecordRepo,
         IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanRepo,
         CancellationToken cancellationToken)
     {
-        var existingHealthRecord = await healthRecordRepo.AnyAsync
+        var existingHealthRecord = await healthRecordRepo.FindSingleAsync
             (p => p.Id == healthRecord.Id,
             cancellationToken: cancellationToken);
 
-        if (existingHealthRecord == false)
+        if (existingHealthRecord == null)
             throw new Exception("Health Record not existing");
 
-        var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
-          ? healthRecord.MeasuredAt
-          : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
+        var request = HandleGenerateAINote(healthRecord);
 
-        var from = measuredAtUtc.AddHours(-1);
-        var to = measuredAtUtc.AddHours(1);
+        var json = JsonSerializer.Serialize(request, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
-                    x.PatientProfileId == healthRecord.PatientProfileId &&
-                    x.RecordType == RecordType.BloodGlucose &&
-                    x.ScheduledAt >= from &&
-                    x.ScheduledAt <= to &&
-                    !x.IsCompleted);
+        var httpClient = httpClientFactory.CreateClient("AiService");
+        var response = await httpClient.PostAsync("analyze/analyze-measurement-note", content, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
 
-        if (carePlanInstance == null)
-            throw new Exception("CarePlanInstance not existing");
+        var measurementNoteDto = JsonSerializer.Deserialize<MeasurementNoteResponseDto>(responseContent, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+        });
 
-        carePlanInstance.MarkCompleted(healthRecord.MeasuredAt, healthRecord.Id);
-        carePlanRepo.Update(carePlanInstance);
+        existingHealthRecord.UpdateAiNote(measurementNoteDto.FeedBack);
+        healthRecordRepo.Update(existingHealthRecord);
+
+        if (healthRecord.RecordType == RecordType.BloodPressure || healthRecord.RecordType == RecordType.BloodGlucose)
+        {
+            var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
+             ? healthRecord.MeasuredAt
+             : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
+
+            var from = measuredAtUtc.AddHours(-1);
+            var to = measuredAtUtc.AddHours(1);
+
+            var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
+                        x.PatientProfileId == healthRecord.PatientProfileId &&
+                        x.RecordType == RecordType.BloodGlucose &&
+                        x.ScheduledAt >= from &&
+                        x.ScheduledAt <= to &&
+                        !x.IsCompleted);
+
+            if (carePlanInstance != null)
+            {
+                carePlanInstance.MarkCompleted(healthRecord.MeasuredAt, healthRecord.Id);
+                carePlanRepo.Update(carePlanInstance);
+            }
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private object HandleGenerateAINote(HealthRecord healthRecord)
+    {
+        var recordValue = healthRecord.RecordValue;
+        string measurementType = "";
+        string value = "";
+        string context = "";
+        string time = healthRecord.MeasuredAt.Hour.ToString();
+        string note = healthRecord.PersonNote ?? "";
+
+        if (recordValue is BloodGlucoseValue bg)
+        {
+            measurementType = "Blood Glucose";
+            value = $"{bg.Value} {bg.Unit}";
+            context = bg.MeasureTimeType.ToString(); // ví dụ: Fasting, BeforeMeal,...
+        }
+        else if (recordValue is BloodPressureValue bp)
+        {
+            measurementType = "Blood Pressure";
+            value = $"{bp.Systolic}/{bp.Diastolic} {bp.Unit}";
+        }
+        else if (recordValue is HeightValue h)
+        {
+            measurementType = "Height";
+            value = $"{h.Value} {h.Unit}";
+        }
+        else if (recordValue is WeightValue w)
+        {
+            measurementType = "Weight";
+            value = $"{w.Value} {w.Unit}";
+        }
+        else if (recordValue is HbA1cValue hba1c)
+        {
+            measurementType = "HbA1c";
+            value = $"{hba1c.Value} {hba1c.Unit}";
+        }
+
+        var request = new
+        {
+            patientId = healthRecord.Id,
+            measurementType,
+            value,
+            time,
+            context,
+            note
+        };
+
+        return request;
     }
 }

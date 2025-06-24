@@ -1,4 +1,4 @@
 ﻿namespace UserService.Contract.Services.Patients.Commands;
 
 public record CreateBloodGlucoseValueCommand
-    (Guid UserId, double Value, BloodGlucoseMeasureTimeEnum MeasureTime, string? PersonNote = null, DateTime? MeasurementAt = null) : ICommand;
+    (double Value, BloodGlucoseMeasureTimeEnum MeasureTime, string? PersonNote = null, DateTime? MeasurementAt = null, Guid? UserId = null) : ICommand;

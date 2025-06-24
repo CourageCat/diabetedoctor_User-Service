@@ -46,6 +46,23 @@ namespace UserService.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "UserInfos",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedBy = table.Column<string>(type: "text", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "text", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserInfos", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CarePlanMeasurements",
                 columns: table => new
                 {
@@ -179,6 +196,9 @@ namespace UserService.Persistence.Migrations
         {
             migrationBuilder.DropTable(
                 name: "CarePlanMeasurementInstances");
+
+            migrationBuilder.DropTable(
+                name: "UserInfos");
 
             migrationBuilder.DropTable(
                 name: "CarePlanMeasurements");

@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patients.Commands;
+﻿using UserService.Contract.Common.Messages;
+using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 

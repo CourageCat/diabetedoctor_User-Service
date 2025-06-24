@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patients.Queries;
+﻿using UserService.Contract.Common.Messages;
+using UserService.Contract.Services.Patients.Queries;
 
 public sealed class GetCarePlanMeasurementQueryHandler
     : IQueryHandler<GetCarePlanMeasurementQuery, Success<List<CarePlanMeasurementItemDto>>>

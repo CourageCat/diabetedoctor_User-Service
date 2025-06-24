@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patients.Commands;
+﻿using UserService.Contract.Common.Messages;
+using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -9,18 +10,21 @@ public sealed class CreateHbA1cValueCommandHandler
     private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _healthRecordRepository;
     private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _carePlanMeasurementInstanceRepository;
+    private readonly IPublisher _publisher;
 
 
     public CreateHbA1cValueCommandHandler
         (IUnitOfWork unitOfWork,
         IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
         IRepositoryBase<HealthRecord, Guid> healthRecordRepository,
-        IRepositoryBase<HealthRecord, Guid> carePlanMeasurementInstanceRepository)
+        IRepositoryBase<HealthRecord, Guid> carePlanMeasurementInstanceRepository,
+        IPublisher publisher)
     {
         _unitOfWork = unitOfWork;
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
         _carePlanMeasurementInstanceRepository = carePlanMeasurementInstanceRepository;
+        _publisher = publisher;
     }
 
     public async Task<Result> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
@@ -37,6 +41,8 @@ public sealed class CreateHbA1cValueCommandHandler
 
         _healthRecordRepository.Add(healthRecord);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 
         return Result.Success();
     }

@@ -25,7 +25,9 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddCarter();
 
-        builder.Services.AddScoped<ExceptionHandlingMiddleware>();
+        builder.Services
+             .AddTransient<ExceptionHandlingMiddleware>()
+             .AddTransient<RequireRoleMiddleware>();
 
         builder.Services.AddSwaggerServices();
 

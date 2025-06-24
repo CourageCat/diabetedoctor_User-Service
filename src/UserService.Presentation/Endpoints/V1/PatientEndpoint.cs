@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using UserService.Contract.Attributes;
 using UserService.Contract.Enums;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Queries;
@@ -14,23 +15,43 @@ public static class PatientEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("/patients", HandleCreatePatientProfileAsync);
-        group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync);
-        group.MapPost("/patients/records/height", HandleCreateHeightValueAsync);
-        group.MapPost("/patients/records/blood-pressure", HandleCreateBloodPressureValueAsync);
-        group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync);
-        group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync);
+        group.MapPost("/patients", HandleCreatePatientProfileAsync)
+              .WithMetadata(new RequireRolesAttribute("Patient"));
 
-        group.MapGet("/patients/records", HandleGetHealthRecordsAsync);
-        group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync);
+        group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapPost("/patients/records/height", HandleCreateHeightValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapPost("/patients/records/blood-pressure", HandleCreateBloodPressureValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapGet("/patients/records", HandleGetHealthRecordsAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
+        group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+
         return builder;
     }
 
     private static async Task<IResult> HandleCreatePatientProfileAsync(
        ISender sender,
+       HttpContext context,
        [FromBody] CreatePatientProfileCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -39,9 +60,14 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreateWeightValueAsync(
        ISender sender,
+       HttpContext context,
        [FromBody] CreateWeightValueCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -50,9 +76,14 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreateHeightValueAsync(
         ISender sender,
+        HttpContext context,
         [FromBody] CreateHeightValueCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -61,9 +92,14 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreateBloodPressureValueAsync(
        ISender sender,
+       HttpContext context,
        [FromBody] CreateBloodPressureValueCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -72,9 +108,14 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreateBloodGlucoseAsync(
        ISender sender,
+       HttpContext context,
        [FromBody] CreateBloodGlucoseValueCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -83,9 +124,14 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreateHbA1cGlucoseAsync(
        ISender sender,
+       HttpContext context,
        [FromBody] CreateHbA1cValueCommand request)
     {
-        var result = await sender.Send(request);
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -94,6 +140,7 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleGetHealthRecordsAsync(
         ISender sender,
+        HttpContext context,
         [FromQuery] string recordTypes,
         [FromQuery] bool newest = true,
         [FromQuery] string? fromDate = null,
@@ -101,7 +148,9 @@ public static class PatientEndpoint
         [FromQuery] bool onePerType = true
     )
     {
-        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+
         var fromDateParse = ParseDateTimeOffset(fromDate);
         var toDateParse = ParseDateTimeOffset(toDate);
 
@@ -121,10 +170,11 @@ public static class PatientEndpoint
     }
 
     private static async Task<IResult> HandleGetCarePlanMeasurementSchedulesAsync
-        (ISender sender, [FromQuery] DateTime? fromDate = null,
+        (ISender sender, HttpContext context, [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null)
     {
-        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        // Sửa lại
+        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
 
         var result = await sender.Send(new GetCarePlanMeasurementQuery(userId, fromDate, toDate));
         if (result.IsFailure)

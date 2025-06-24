@@ -10,7 +10,8 @@ public static class MiddlewareExtensions
 
         app.MapCarter();
 
-        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        app.UseMiddleware<ExceptionHandlingMiddleware>()
+         .UseMiddleware<RequireRoleMiddleware>();
 
         app.NewVersionedApi(PatientEndpoint.ApiName)
            .MapPatientApiV1();

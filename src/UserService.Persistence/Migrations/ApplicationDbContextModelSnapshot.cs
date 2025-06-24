@@ -224,6 +224,35 @@ namespace UserService.Persistence.Migrations
                     b.ToTable("PatientProfiles");
                 });
 
+            modelBuilder.Entity("UserService.Domain.Models.UserInfo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserInfos");
+                });
+
             modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementInstance", b =>
                 {
                     b.HasOne("UserService.Domain.Models.CarePlanMeasurementTemplate", "CarePlanMeasurementTemplate")

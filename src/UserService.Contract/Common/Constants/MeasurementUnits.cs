@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Commons.Constants;
+﻿namespace UserService.Contract.Common.Constants;
 
 public static class MeasurementUnits
 {

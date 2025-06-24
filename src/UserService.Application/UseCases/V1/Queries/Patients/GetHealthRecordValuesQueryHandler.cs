@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patients.Queries;
+﻿using UserService.Contract.Common.Messages;
+using UserService.Contract.Services.Patients.Queries;
 
 namespace UserService.Application.UseCases.V1.Queries.Patients;
 

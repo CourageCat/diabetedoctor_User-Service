@@ -5,7 +5,6 @@
 /// </summary>
 public record CreatePatientProfileCommand(
     // Thông tin cơ bản
-    Guid UserId,
     string FullName,
     DateTime DateOfBirth,
     GenderEnum Gender,
@@ -28,5 +27,7 @@ public record CreatePatientProfileCommand(
     bool? UsesAlcoholOrTobacco = null,
 
     // Tiền sử bệnh nền liên quan
-    List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null
+    List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null,
+
+    Guid? UserId = null
 ) : ICommand;

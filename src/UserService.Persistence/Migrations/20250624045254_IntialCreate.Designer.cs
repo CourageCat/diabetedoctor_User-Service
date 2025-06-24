@@ -12,7 +12,7 @@ using UserService.Persistence;
 namespace UserService.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250623040124_IntialCreate")]
+    [Migration("20250624045254_IntialCreate")]
     partial class IntialCreate
     {
         /// <inheritdoc />
@@ -225,6 +225,35 @@ namespace UserService.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("PatientProfiles");
+                });
+
+            modelBuilder.Entity("UserService.Domain.Models.UserInfo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserInfos");
                 });
 
             modelBuilder.Entity("UserService.Domain.Models.CarePlanMeasurementInstance", b =>

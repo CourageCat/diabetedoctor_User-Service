@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Commons.Messages;
+﻿namespace UserService.Contract.Common.Messages;
 
 public enum PatientMessages
 {

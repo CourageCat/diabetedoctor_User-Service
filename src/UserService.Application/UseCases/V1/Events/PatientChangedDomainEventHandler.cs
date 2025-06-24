@@ -4,8 +4,10 @@ using System.Data;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using UserService.Contract.Common.Constants;
+using UserService.Contract.EventBus.Abstractions;
+using UserService.Contract.EventBus.IntegrationEvents;
 using UserService.Contract.Infrastructure;
-using UserService.Domain.Models;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -45,8 +47,15 @@ public sealed class PatientChangedDomainEventHandler
 
                 var height = patient.HealthRecords.FirstOrDefault(h => h.RecordType == RecordType.Height)!.RecordValue as HeightValue;
                 var weight = patient.HealthRecords.FirstOrDefault(h => h.RecordType == RecordType.Weight)!.RecordValue as WeightValue;
-                
-                await GenerateCarePlanAsync(patient.Id, height.Value, weight.Value, httpClientFactory, unitOfWork, carePlantemplateRepo, carePlanInstanceRepo, patientRepo, token);
+
+                //await GenerateCarePlanAsync(patient.Id, height.Value, weight.Value, httpClientFactory, unitOfWork, carePlantemplateRepo, carePlanInstanceRepo, patientRepo, token);
+
+                var eventPublihser = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
+                var patientProfileCreatedIntegrationEvent = new PatientCreatedProfileIntegrationEvent
+                {
+                    UserId = patient.UserId
+                };
+                await eventPublihser.PublishAsync(KafkaConstants.PatientTopic, patientProfileCreatedIntegrationEvent);
             }
             catch (Exception ex)
             {

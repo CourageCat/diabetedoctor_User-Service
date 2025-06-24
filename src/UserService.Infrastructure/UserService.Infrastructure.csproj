@@ -10,4 +10,8 @@
     <ProjectReference Include="..\UserService.Contract\UserService.Contract.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\NewFolder\" />
+  </ItemGroup>
+
 </Project>

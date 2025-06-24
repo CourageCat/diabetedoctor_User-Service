@@ -13,7 +13,7 @@ public sealed class ApplicationDbContext :
     {
         base.OnConfiguring(optionsBuilder);
     }
-
+    public DbSet<Domain.Models.UserInfo> UserInfos { get; set; }
     public DbSet<Domain.Models.PatientProfile> PatientProfiles { get; set; }
     public DbSet<Domain.Models.HealthRecord> HealthRecords { get; set; }
     public DbSet<Domain.Models.CarePlanMeasurementTemplate> CarePlanMeasurements { get; set; }

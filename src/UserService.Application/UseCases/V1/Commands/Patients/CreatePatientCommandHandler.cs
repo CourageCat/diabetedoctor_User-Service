@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Services.Patients.Commands;
+﻿using UserService.Contract.Common.Messages;
+using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -10,17 +11,24 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
+    private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
 
     public CreatePatientCommandHandler(IUnitOfWork unitOfWork,
-        IRepositoryBase<PatientProfile, Guid> patientProfileRepo)
+        IRepositoryBase<PatientProfile, Guid> patientProfileRepo,
+        IRepositoryBase<UserInfo, Guid> userInfoRepo)
     {
         _unitOfWork = unitOfWork;
         _patientProfileRepo = patientProfileRepo;
+        _userInfoRepo = userInfoRepo;
     }
 
     public async Task<Result> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra patient profile đã có chưa
+        //var exsitingUserInfo = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId);
+        //if(exsitingUserInfo == false)
+        //    return FailureFromMessage()
+
         var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId);
         if (existingPatientProfile == true)
             return FailureFromMessage(PatientMessages.ProfileExist);
@@ -85,7 +93,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         // Tạo PatientProfile aggregate root
         var patientProfile = PatientProfile.Create(
-            command.UserId,
+            (Guid)command.UserId,
             command.FullName,
             dateOfBirth,
             gender,

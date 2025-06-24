@@ -53,4 +53,9 @@ public sealed class HealthRecord : DomainEntity<Guid>
         MeasuredAt = measuredAt;
         PersonNote = note?.Trim();
     }
+
+    public void UpdateAiNote(string note)
+    {
+        AssistantNote = note?.Trim();
+    }
 }
