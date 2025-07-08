@@ -1,8 +1,10 @@
 ﻿using System.Text.RegularExpressions;
 using UserService.Contract.Attributes;
 using UserService.Contract.Enums;
+using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Queries;
+using UserService.Presentation.Extensions;
 
 namespace UserService.Presentation.Endpoints.V1;
 
@@ -33,8 +35,7 @@ public static class PatientEndpoint
         group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
 
-        group.MapGet("/patients/records", HandleGetHealthRecordsAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
 
         group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
@@ -44,103 +45,85 @@ public static class PatientEndpoint
 
     private static async Task<IResult> HandleCreatePatientProfileAsync(
        ISender sender,
-       HttpContext context,
+       IUserContext context,
        [FromBody] CreatePatientProfileCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleCreateWeightValueAsync(
        ISender sender,
-       HttpContext context,
+       IUserContext context,
        [FromBody] CreateWeightValueCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleCreateHeightValueAsync(
         ISender sender,
-        HttpContext context,
+        IUserContext context,
         [FromBody] CreateHeightValueCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleCreateBloodPressureValueAsync(
        ISender sender,
-       HttpContext context,
+       IUserContext context,
        [FromBody] CreateBloodPressureValueCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleCreateBloodGlucoseAsync(
        ISender sender,
-       HttpContext context,
+       IUserContext context,
        [FromBody] CreateBloodGlucoseValueCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleCreateHbA1cGlucoseAsync(
        ISender sender,
-       HttpContext context,
+       IUserContext context,
        [FromBody] CreateHbA1cValueCommand request)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
-        var command = request with { UserId = userId };
+        var userId = context.UserId;
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
 
         var result = await sender.Send(command);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleGetHealthRecordsAsync(
         ISender sender,
-        HttpContext context,
+        IUserContext context,
         [FromQuery] string recordTypes,
         [FromQuery] bool newest = true,
         [FromQuery] string? fromDate = null,
@@ -149,7 +132,7 @@ public static class PatientEndpoint
     )
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var userId = context.UserId;
 
         var fromDateParse = ParseDateTimeOffset(fromDate);
         var toDateParse = ParseDateTimeOffset(toDate);
@@ -162,25 +145,19 @@ public static class PatientEndpoint
          .Select(rt => rt.Value)
          .ToList();
 
-        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        var result = await sender.Send(new GetHealthRecordValuesQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleGetCarePlanMeasurementSchedulesAsync
-        (ISender sender, HttpContext context, [FromQuery] DateTime? fromDate = null,
+        (ISender sender, IUserContext context, [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null)
     {
         // Sửa lại
-        var userId = Guid.Parse(context.Request.Headers["X-User-Id"]);
+        var userId = context.UserId;
 
-        var result = await sender.Send(new GetCarePlanMeasurementQuery(userId, fromDate, toDate));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        var result = await sender.Send(new GetCarePlanMeasurementQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, fromDate, toDate));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
 
@@ -196,33 +173,5 @@ public static class PatientEndpoint
 
         return null;
     }
-
-    private static IResult HandlerFailure(Result result) =>
-        result switch
-        {
-            { IsSuccess: true } => throw new InvalidOperationException(),
-            IValidationResult validationResult =>
-                Results.BadRequest(CreateProblemDetails(
-                    "Validation Error", StatusCodes.Status400BadRequest,
-                    result.Error,
-                    validationResult.Errors)),
-            _ =>
-                Results.BadRequest(CreateProblemDetails(
-                    "Bad Request", StatusCodes.Status400BadRequest,
-                    result.Error))
-        };
-
-    private static ProblemDetails CreateProblemDetails(
-        string title,
-        int status,
-        Error error,
-        Error[]? errors = null) =>
-        new()
-        {
-            Title = title,
-            Type = error.Code,
-            Detail = error.Message,
-            Status = status,
-            Extensions = { { nameof(errors), errors } }
-        };
+    
 }

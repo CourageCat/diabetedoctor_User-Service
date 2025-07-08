@@ -19,6 +19,7 @@
 		<ProjectReference Include="..\UserService.Application\UserService.Application.csproj" />
 		<ProjectReference Include="..\UserService.Infrastructure\UserService.Infrastructure.csproj" />
 		<ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
+		<ProjectReference Include="..\UserService.ServiceDefaults\UserService.ServiceDefaults.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Common.Messages;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Queries;
 
 namespace UserService.Application.UseCases.V1.Queries.Patients;
@@ -23,7 +24,7 @@ public sealed class GetHealthRecordValuesQueryHandler
             .FirstOrDefaultAsync(cancellationToken);
 
         if (patientId == Guid.Empty)
-            return FailureFromMessage(PatientMessages.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         List<RecordType>? recordTypes = null;
         if (query.RecordTypes is { Count: > 0 })
@@ -95,9 +96,8 @@ public sealed class GetHealthRecordValuesQueryHandler
         };
     }
 
-    private static Result<Success<List<HealthRecordDto>>> FailureFromMessage(PatientMessages message)
+    private static Result<Success<List<HealthRecordDto>>> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure<Success<List<HealthRecordDto>>>(new Error(msg.Code, msg.Message));
+        return Result.Failure<Success<List<HealthRecordDto>>>(error);
     }
 }

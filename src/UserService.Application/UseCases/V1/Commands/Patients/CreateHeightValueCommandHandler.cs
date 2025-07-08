@@ -1,9 +1,10 @@
-﻿using UserService.Contract.Services.Patients.Commands;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 public sealed class CreateHeightValueCommandHandler
-    : ICommandHandler<CreateHeightValueCommand>
+    : ICommandHandler<CreateHeightValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
@@ -19,7 +20,7 @@ public sealed class CreateHeightValueCommandHandler
         _healthRecordRepository = healthRecordRepository;
     }
 
-    public async Task<Result> Handle(CreateHeightValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateHeightValueCommand command, CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
             (p => p.UserId == command.UserId,
@@ -27,14 +28,14 @@ public sealed class CreateHeightValueCommandHandler
             cancellationToken: cancellationToken);
 
         if (patientProfile == null)
-            return FailureFromMessage(PatientMessages.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
 
         _healthRecordRepository.Add(healthRecord);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success();
+        return Result.Success(new Success("", ""));
     }
 
     /// <summary>
@@ -52,9 +53,8 @@ public sealed class CreateHeightValueCommandHandler
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage(PatientMessages message)
+    private static Result<Success> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure(new Error(msg.Code, msg.Message));
+        return Result.Failure<Success>(error);
     }
 }

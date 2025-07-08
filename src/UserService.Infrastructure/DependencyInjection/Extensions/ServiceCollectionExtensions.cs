@@ -1,32 +1,60 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
 using UserService.Infrastructure.EventBus.Kafka;
+using UserService.Infrastructure.Idempotence;
+using UserService.Infrastructure.Outbox;
 using UserService.Infrastructure.Services;
 
 namespace UserService.Infrastructure.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IHostApplicationBuilder AddKafkaConfiguration(this IHostApplicationBuilder builder)
-    {
-        builder.AddKafkaSettingEventBus();
-        builder.AddKafkaProducer();
-        builder.AddKafkaEventPublisher();
-        builder.AddKafkaConsumer();
-
-        builder.Services.AddSingleton(typeof(IntegrationEventFactory));
-
-        return builder;
-    }
-
     public static void ConfigureInfrastructureService(this IHostApplicationBuilder builder)
     {
-        builder.AddKafkaConfiguration();
-
+        builder.Services
+            .AddScoped<IUserContext, UserContext>()
+            .AddSingleton<IIntegrationEventFactory, IntegrationEventFactory>();
+        builder.AddKafka();
+        builder.AddOutboxService();
+        builder.Services.Scan(scan => scan
+            .FromApplicationDependencies()
+            .AddClasses(classes => classes.AssignableTo(typeof(IIntegrationEventHandler<>)))
+            .AsImplementedInterfaces()
+            .WithScopedLifetime());
+        builder.Services.Decorate(typeof(IIntegrationEventHandler<>), typeof(IdempotenceIntegrationEventHandler<>));
+        builder.AddKafkaEventPublisher();
         builder.Services.AddHostedService<QueuedHostedService>();
 
         builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+        
+    }
+    
+    private static void AddKafka(this IHostApplicationBuilder builder)
+    {
+        var kafkaSettings = builder.Configuration
+            .GetSection(KafkaSettings.SectionName)
+            .Get<KafkaSettings>() ?? throw new InvalidOperationException("Kafka config missing");
+        
+        builder.AddKafkaProducer(kafkaSettings);
+        builder.AddKafkaEventPublisher();
+        
+        // builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>    
+        // {
+        //     options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
+        //     options.Topic = kafkaSettings.UserTopic;
+        //     options.IntegrationEventFactory = IntegrationEventFactory.Instance;
+        //     options.ServiceName = nameof(MediaService);
+        //     options.AcceptEvent = e => e.IsEvent<UserCreatedIntegrationEvent>();
+        // }, kafkaSettings.UserConnectionName );
+    }
+
+    private static void AddOutboxService(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddScoped<OutboxProcessor>();
+        builder.AddOutboxBackgroundService();
+        builder.AddOutboxRetryBackgroundService(option => option.RetryCount = 1);
     }
 }

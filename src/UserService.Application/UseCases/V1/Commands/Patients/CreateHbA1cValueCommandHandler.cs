@@ -1,10 +1,11 @@
-﻿using UserService.Contract.Common.Messages;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 public sealed class CreateHbA1cValueCommandHandler
-    : ICommandHandler<CreateHbA1cValueCommand>
+    : ICommandHandler<CreateHbA1cValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
@@ -27,7 +28,7 @@ public sealed class CreateHbA1cValueCommandHandler
         _publisher = publisher;
     }
 
-    public async Task<Result> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
             (p => p.UserId == command.UserId,
@@ -35,7 +36,7 @@ public sealed class CreateHbA1cValueCommandHandler
             cancellationToken: cancellationToken);
 
         if (patientProfile == null)
-            return FailureFromMessage(PatientMessages.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
 
@@ -44,7 +45,7 @@ public sealed class CreateHbA1cValueCommandHandler
 
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 
-        return Result.Success();
+        return Result.Success(new Success("", ""));
     }
 
     /// <summary>
@@ -62,9 +63,8 @@ public sealed class CreateHbA1cValueCommandHandler
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage(PatientMessages message)
+    private static Result<Success> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure(new Error(msg.Code, msg.Message));
+        return Result.Failure<Success>(error);
     }
 }

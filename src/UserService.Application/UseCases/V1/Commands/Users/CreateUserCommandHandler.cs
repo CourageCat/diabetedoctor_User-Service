@@ -3,7 +3,7 @@
 namespace UserService.Application.UseCases.V1.Commands.Users;
 
 public sealed class CreateUserCommandHandler
-    : ICommandHandler<CreateUserCommand>
+    : ICommandHandler<CreateUserCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<Domain.Models.UserInfo, Guid> _userInfoRepo;
@@ -14,7 +14,7 @@ public sealed class CreateUserCommandHandler
         _userInfoRepo = userInfoRepo;
     }
 
-    public async Task<Result> Handle(CreateUserCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateUserCommand command, CancellationToken cancellationToken)
     {
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId);
 
@@ -26,6 +26,6 @@ public sealed class CreateUserCommandHandler
         _userInfoRepo.Add(userInfo);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         
-        return Result.Success();
+        return Result.Success(new Success("", ""));
     }
 }

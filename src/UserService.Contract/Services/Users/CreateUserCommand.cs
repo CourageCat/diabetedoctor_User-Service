@@ -1,4 +1,4 @@
 ﻿namespace UserService.Contract.Services.Users;
 
 public record CreateUserCommand
-    (Guid UserId) : ICommand;
+    (Guid UserId) : ICommand<Success>;

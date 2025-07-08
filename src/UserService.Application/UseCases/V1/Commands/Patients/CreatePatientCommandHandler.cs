@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Common.Messages;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
@@ -7,7 +8,7 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 /// Xử lý việc tạo hồ sơ bệnh nhân từ lệnh đầu vào, bao gồm tạo thông tin bệnh nhân, tình trạng tiểu đường,
 /// tiền sử bệnh nền, ghi chú sức khỏe và lưu trữ vào cơ sở dữ liệu.
 /// </summary>
-public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientProfileCommand>
+public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientProfileCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
@@ -22,7 +23,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         _userInfoRepo = userInfoRepo;
     }
 
-    public async Task<Result> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra patient profile đã có chưa
         //var exsitingUserInfo = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId);
@@ -31,7 +32,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId);
         if (existingPatientProfile == true)
-            return FailureFromMessage(PatientMessages.ProfileExist);
+            return FailureFromMessage(PatientErrors.ProfileExist);
 
         // Bước 2: Tạo PatientProfile
         var patientProfile = CreatePatientProfileFromCommand(command);
@@ -134,9 +135,8 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage(PatientMessages message)
+    private static Result<Success> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure(new Error(msg.Code, msg.Message));
+        return Result.Failure<Success>(error);
     }
 }

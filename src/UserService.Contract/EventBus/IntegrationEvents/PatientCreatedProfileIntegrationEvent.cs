@@ -1,6 +1,6 @@
 ﻿namespace UserService.Contract.EventBus.IntegrationEvents;
 
-public sealed class PatientCreatedProfileIntegrationEvent : IntegrationEvent
+public record PatientCreatedProfileIntegrationEvent : IntegrationEvent
 {
     public Guid UserId { get; set; } = default!;
 }

@@ -1,10 +1,11 @@
-﻿using UserService.Contract.Common.Messages;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 public sealed class CreateBloodGlucoseValueCommandHandler
-    : ICommandHandler<CreateBloodGlucoseValueCommand>
+    : ICommandHandler<CreateBloodGlucoseValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
@@ -22,7 +23,7 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         _publisher = publisher;
     }
 
-    public async Task<Result> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
             (p => p.UserId == command.UserId,
@@ -30,7 +31,7 @@ public sealed class CreateBloodGlucoseValueCommandHandler
             cancellationToken: cancellationToken);
 
         if (patientProfile == null)
-            return FailureFromMessage(PatientMessages.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
         Console.WriteLine(healthRecord.PatientProfileId);
@@ -39,7 +40,7 @@ public sealed class CreateBloodGlucoseValueCommandHandler
 
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 
-        return Result.Success();
+        return Result.Success(new Success("", ""));
     }
 
     /// <summary>
@@ -58,9 +59,8 @@ public sealed class CreateBloodGlucoseValueCommandHandler
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result FailureFromMessage(PatientMessages message)
+    private static Result<Success> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure(new Error(msg.Code, msg.Message));
+        return Result.Failure<Success>(error);
     }
 }

@@ -4,10 +4,13 @@ using System.Data;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
+using UserService.Application.Helper;
 using UserService.Contract.Common.Constants;
 using UserService.Contract.EventBus.Abstractions;
 using UserService.Contract.EventBus.IntegrationEvents;
 using UserService.Contract.Infrastructure;
+using UserService.Contract.Settings;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -17,15 +20,21 @@ public sealed class PatientChangedDomainEventHandler
     private readonly IBackgroundTaskQueue _taskQueue;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<PatientChangedDomainEventHandler> _logger;
+    private readonly IOutboxEventRepository _outboxEventRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly KafkaSettings  _kafkaSettings;
 
     public PatientChangedDomainEventHandler(
         IBackgroundTaskQueue taskQueue,
         IServiceScopeFactory scopeFactory,
-        ILogger<PatientChangedDomainEventHandler> logger)
+        ILogger<PatientChangedDomainEventHandler> logger, IOutboxEventRepository outboxEventRepository, IUnitOfWork unitOfWork, IOptions<KafkaSettings> kafkaConfig)
     {
         _taskQueue = taskQueue;
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _outboxEventRepository = outboxEventRepository;
+        _unitOfWork = unitOfWork;
+        _kafkaSettings = kafkaConfig.Value;
     }
 
     public Task Handle(PatientProfileCreatedDomainEvent @event, CancellationToken cancellationToken)
@@ -50,12 +59,12 @@ public sealed class PatientChangedDomainEventHandler
 
                 //await GenerateCarePlanAsync(patient.Id, height.Value, weight.Value, httpClientFactory, unitOfWork, carePlantemplateRepo, carePlanInstanceRepo, patientRepo, token);
 
-                var eventPublihser = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
-                var patientProfileCreatedIntegrationEvent = new PatientCreatedProfileIntegrationEvent
-                {
-                    UserId = patient.UserId
-                };
-                await eventPublihser.PublishAsync(KafkaConstants.PatientTopic, patientProfileCreatedIntegrationEvent);
+                // Publish Event
+                // var integrationEvent =
+                //     OutboxEventExtension.ToOutboxEvent(_kafkaSettings.PatientTopic,
+                //         MapToPatientCreatedProfileIntegrationEvent(patient));
+                // _outboxEventRepository.SaveAsync(integrationEvent); 
+                // await _unitOfWork.SaveChangesAsync(token);
             }
             catch (Exception ex)
             {
@@ -207,5 +216,11 @@ public sealed class PatientChangedDomainEventHandler
             "before_sleep" => new TimeOnly(22, 30),
             _ => new TimeOnly(8, 0), // default fallback
         };
+    }
+    
+    private PatientCreatedProfileIntegrationEvent MapToPatientCreatedProfileIntegrationEvent(PatientProfile patientProfile)
+    {
+        return new PatientCreatedProfileIntegrationEvent
+            { UserId = patientProfile.UserId };
     }
 }

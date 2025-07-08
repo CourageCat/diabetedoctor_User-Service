@@ -1,45 +1,51 @@
 ﻿using Confluent.Kafka;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using UserService.Application.Helper;
+using UserService.Contract.Exceptions;
+using UserService.Domain.Abstractions;
+using UserService.Domain.Abstractions.Repositories;
+using UserService.Infrastructure.Options;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 
-public abstract class KafkaSubscriberBase : BackgroundService
+public class KafkaSubscriberBase<T> : BackgroundService
 {
     private readonly IConsumer<string, EventEnvelope> _consumer;
-    private readonly ILogger<KafkaSubscriberBase> _logger;
-    private readonly string _topicName;
-
-    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase> logger, IOptions<KafkaSettings> kafkaSetting, string topicName, string groupId)
+    private readonly ConsumerWorkerOptions _options;
+    private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly IIntegrationEventFactory _integrationEventFactory;
+    private readonly ILogger<KafkaSubscriberBase<T>> _logger;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly KafkaSettings _kafkaSettings;
+    
+    public KafkaSubscriberBase(
+        IConsumer<string, EventEnvelope> consumer,
+        ConsumerWorkerOptions options,
+        ILogger<KafkaSubscriberBase<T>> logger, 
+        IServiceScopeFactory serviceScopeFactory, 
+        IIntegrationEventFactory integrationEventFactory, IUnitOfWork unitOfWork, KafkaSettings kafkaSettings)
     {
+        _consumer = consumer;
+        _options = options;
+        _serviceScopeFactory = serviceScopeFactory;
+        _integrationEventFactory = integrationEventFactory;
         _logger = logger;
-        _topicName = topicName;
-
-        var consumerConfig = new ConsumerConfig
-        {
-            BootstrapServers = kafkaSetting.Value.BootstrapServer,
-            GroupId = groupId,
-            AutoOffsetReset = AutoOffsetReset.Earliest,
-            EnableAutoCommit = true,
-            SaslUsername = kafkaSetting.Value.SaslUsername,
-            SaslPassword = kafkaSetting.Value.SaslPassword,
-            SecurityProtocol = SecurityProtocol.SaslPlaintext,
-            SaslMechanism = SaslMechanism.Plain,
-        };
-        _consumer = new ConsumerBuilder<string, EventEnvelope>(consumerConfig)
-            .SetValueDeserializer(new EventEnvelopeDeserializer()).Build();
+        _unitOfWork = unitOfWork;
+        _kafkaSettings = kafkaSettings;
     }
-
+    
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Subscribing to topics [{topic}]...", _topicName);
-
+        _logger.LogInformation("Subscribing to topics [{topic}]...", _options.Topic);
+        
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                _consumer.Subscribe(_topicName);
+                _consumer.Subscribe(_options.Topic);
 
                 while (!stoppingToken.IsCancellationRequested)
                 {
@@ -47,21 +53,22 @@ public abstract class KafkaSubscriberBase : BackgroundService
                     {
                         var consumeResult = _consumer.Consume(100);
 
-                        if (consumeResult != null)
+                        if (consumeResult is null)
                         {
-                            _ = Task.Run(
-                                () => ProcessMessageAsync(consumeResult.Message.Value, stoppingToken),
-                                stoppingToken);
-                        }
-                        else
-                        {
-                            _logger.LogInformation("No message found in topic [{topic}].", _topicName);
+                            _logger.LogInformation("No message found in topic [{topic}].", _options.Topic);
                             await Task.Delay(1000, stoppingToken);
+                            continue;
                         }
+                        await ProcessMessageAsync(consumeResult.Message.Value, stoppingToken);
+                        _consumer.Commit(consumeResult);
                     }
                     catch (ConsumeException ex)
                     {
                         _logger.LogError(ex, "Consumer error: {ErrorMessage}", ex.Error.Reason);
+                    }
+                    catch (TaskCanceledException)
+                    {
+                        _logger.LogInformation("Kafka Background Service Topic [{topic}] has stopped.", _options.Topic);
                     }
                     catch (Exception ex)
                     {
@@ -73,20 +80,73 @@ public abstract class KafkaSubscriberBase : BackgroundService
             {
                 _logger.LogError(ex, "Error subscribing to topics");
             }
-
+            
             await Task.Delay(3000, stoppingToken);
         }
         _consumer.Unsubscribe();
         _consumer.Close();
     }
 
-    protected abstract Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken);
-
-    private class EventEnvelopeDeserializer : IDeserializer<EventEnvelope>
+    private async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {
-        public EventEnvelope Deserialize(ReadOnlySpan<byte> data, bool isNull, SerializationContext context)
+        var retries = 0;
+        var @event = _integrationEventFactory.CreateEvent(messageValue.EventTypeName, messageValue.Message);
+        if (@event is not null)
         {
-            return JsonSerializer.Deserialize<EventEnvelope>(data) ?? throw new Exception("Error deserialize data");
+            if (_options.AcceptEvent(@event))
+            {
+                while (retries <= _options.ServiceRetries)
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    try
+                    {
+                        _logger.LogInformation("Processing message {t}: {message}", messageValue.EventTypeName, messageValue.Message);
+                        var handlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(@event.GetType());
+                        var handler = scope.ServiceProvider.GetRequiredService(handlerType);
+                        await ((dynamic)handler).Handle((dynamic)@event, stoppingToken);
+                        return;
+                    }
+                    catch (DomainException ex)
+                    {
+                        var outboxRepo = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+                        var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event);
+                        outboxRepo.SaveAsync(dlqEvent);
+                        await _unitOfWork.SaveChangesAsync(stoppingToken);
+                        _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        retries++;
+                        _logger.LogError(ex, "Error retry {retries}/{max}", retries, _options.MaxRetries);
+
+                        if (retries > _options.ServiceRetries)
+                        {
+                            var outboxRepo = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+
+                            if (messageValue.RetryCount > _options.MaxRetries)
+                            {
+                                var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event, messageValue.RetryCount);
+                                outboxRepo.SaveAsync(dlqEvent);
+                                await _unitOfWork.SaveChangesAsync(stoppingToken);
+                                _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
+                                return;
+                            }
+                            var retryEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.RetryTopic, @event, messageValue.RetryCount + 1);
+                            outboxRepo.SaveAsync(retryEvent);
+                            await _unitOfWork.SaveChangesAsync(stoppingToken);
+                            _logger.LogWarning("Moved to Retry topic");
+                            return;
+                        }
+
+                        await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, retries)), stoppingToken);
+                    }
+                }
+            }
+            else
+            {
+                _logger.LogDebug("Event skipped: {t}", messageValue.EventTypeName);
+            }
         }
     }
 }

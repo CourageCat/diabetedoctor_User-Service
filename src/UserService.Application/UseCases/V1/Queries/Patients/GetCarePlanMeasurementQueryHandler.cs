@@ -1,4 +1,5 @@
-﻿using UserService.Contract.Common.Messages;
+﻿using MediaService.Contract.Common.DomainErrors;
+using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Queries;
 
 public sealed class GetCarePlanMeasurementQueryHandler
@@ -21,7 +22,7 @@ public sealed class GetCarePlanMeasurementQueryHandler
             .FirstOrDefaultAsync(cancellationToken);
 
         if (patientId == Guid.Empty)
-            return FailureFromMessage(PatientMessages.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         var from = (query.FromDate ?? DateTimeOffset.UtcNow).UtcDateTime.Date;
         var to = (query.ToDate ?? DateTimeOffset.UtcNow).UtcDateTime.Date;
@@ -56,10 +57,8 @@ public sealed class GetCarePlanMeasurementQueryHandler
         return Result.Success(new Success<List<CarePlanMeasurementItemDto>>("", "", instances));
     }
 
-    private static Result<Success<List<CarePlanMeasurementItemDto>>> FailureFromMessage(PatientMessages message)
+    private static Result<Success<List<CarePlanMeasurementItemDto>>> FailureFromMessage(Error error)
     {
-        var msg = message.GetMessage();
-        return Result.Failure<Success<List<CarePlanMeasurementItemDto>>>(
-            new Error(msg.Code, msg.Message));
+        return Result.Failure<Success<List<CarePlanMeasurementItemDto>>>(error);
     }
 }

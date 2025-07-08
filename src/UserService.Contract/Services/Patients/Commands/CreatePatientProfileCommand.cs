@@ -30,4 +30,4 @@ public record CreatePatientProfileCommand(
     List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null,
 
     Guid? UserId = null
-) : ICommand;
+) : ICommand<Success>;
