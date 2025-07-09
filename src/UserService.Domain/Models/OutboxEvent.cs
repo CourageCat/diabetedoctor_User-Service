@@ -41,7 +41,6 @@ public class OutboxEvent : DomainEntity<Guid>
 
     public void UpdateErrorMessage(string errorMessage)
     {
-        ProcessedAt = DateTime.UtcNow;
         ErrorMessage = errorMessage;
     }
 }

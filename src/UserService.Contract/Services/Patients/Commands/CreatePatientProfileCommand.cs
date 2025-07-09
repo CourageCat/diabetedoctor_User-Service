@@ -3,31 +3,34 @@
 /// <summary>
 /// Command tạo mới hồ sơ bệnh nhân tiểu đường, bao gồm thông tin cá nhân, chẩn đoán, điều kiện điều trị và tiền sử.
 /// </summary>
-public record CreatePatientProfileCommand(
+public record CreatePatientProfileCommand : ICommand<Success>
+{
     // Thông tin cơ bản
-    string FullName,
-    DateTime DateOfBirth,
-    GenderEnum Gender,
-    double HeightCm,
-    double WeightKg,
-    DiabetesEnum Diabetes,
+    public string FirstName { get; init; } = null!;
+    public string? MiddleName { get; init; } = null!;
+    public string LastName { get; init; } = null!;
+    public DateTime DateOfBirth { get; init; } // ISO format: "yyyy-MM-dd"
+    public GenderEnum Gender { get; init; }
+    public double HeightCm { get; init; }
+    public double WeightKg { get; init; }
+    public DiabetesEnum Diabetes { get; init; }
 
     // Thông tin chẩn đoán
-    DiagnosisRecencyEnum DiagnosisRecency,
-    int? Year = null,
+    public DiagnosisRecencyEnum DiagnosisRecency { get; init; }
+    public int? Year { get; init; }
 
     // Tình trạng điều trị hiện tại
-    TreatmentMethodEnum? Type2TreatmentMethod = null,
-    ControlLevelEnum? ControlLevel = null,
-    InsulinInjectionFrequencyEnum? InsulinInjectionFrequency = null,
-    List<ComplicationEnum>? Complications = null,
-    string? OtherComplicationDescription = null,
-    ExerciseFrequencyEnum? ExerciseFrequency = null,
-    EatingHabitEnum? EatingHabit = null,
-    bool? UsesAlcoholOrTobacco = null,
+    public TreatmentMethodEnum? Type2TreatmentMethod { get; init; }
+    public ControlLevelEnum? ControlLevel { get; init; }
+    public InsulinInjectionFrequencyEnum? InsulinInjectionFrequency { get; init; }
+    public List<ComplicationEnum>? Complications { get; init; } = [];
+    public string? OtherComplicationDescription { get; init; }
+    public ExerciseFrequencyEnum? ExerciseFrequency { get; init; }
+    public EatingHabitEnum? EatingHabit { get; init; }
+    public bool? UsesAlcoholOrTobacco { get; init; }
 
     // Tiền sử bệnh nền liên quan
-    List<MedicalHistoryForDiabetesEnum>? MedicalHistories = null,
+    public List<MedicalHistoryForDiabetesEnum>? MedicalHistories { get; init; } = [];
 
-    Guid? UserId = null
-) : ICommand<Success>;
+    public Guid? UserId { get; init; }
+}

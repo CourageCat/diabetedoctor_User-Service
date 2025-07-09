@@ -9,7 +9,7 @@ public sealed class IdempotenceIntegrationEventHandler<TIntegrationEvent>(
     ILogger<IdempotenceIntegrationEventHandler<TIntegrationEvent>> logger,
     IIntegrationEventHandler<TIntegrationEvent> decorated,
     IUnitOfWork unitOfWork,
-    IOutboxEventRepository eventRepository,
+    IRepositoryBase<OutboxEvent, Guid> eventRepository,
     IOutboxEventConsumerRepository consumerRepository)
     : IIntegrationEventHandler<TIntegrationEvent>
     where TIntegrationEvent : IntegrationEvent

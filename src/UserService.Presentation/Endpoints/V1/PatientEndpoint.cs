@@ -39,6 +39,9 @@ public static class PatientEndpoint
 
         group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        group.MapGet("/patients/profile", HandleGetPatientProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
 
         return builder;
     }
@@ -146,6 +149,17 @@ public static class PatientEndpoint
          .ToList();
 
         var result = await sender.Send(new GetHealthRecordValuesQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetPatientProfileAsync(
+        ISender sender,
+        IUserContext context)
+    {
+        // Sửa lại
+        var userId = context.UserId;
+        
+        var result = await sender.Send(new GetPatientProfileQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 

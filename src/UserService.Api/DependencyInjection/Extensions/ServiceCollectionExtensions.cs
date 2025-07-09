@@ -1,10 +1,16 @@
-﻿namespace UserService.Api.DependencyInjection.Extensions;
+﻿using UserService.Contract.Settings;
+
+namespace UserService.Api.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions 
 {
     public static IServiceCollection AddConfigurationAppSetting
      (this IServiceCollection services, IConfiguration configuration)
     {
+        services
+            .Configure<DefaultAvatarSettings>(configuration.GetSection(DefaultAvatarSettings.SectionName))
+            .Configure<KafkaSettings>(configuration.GetSection(KafkaSettings.SectionName))
+            .Configure<RedisSettings>(configuration.GetSection(RedisSettings.SectionName));
         return services;
     }
 

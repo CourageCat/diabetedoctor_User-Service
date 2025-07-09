@@ -15,6 +15,8 @@ internal sealed class OutboxProcessor(
     
     public async Task Execute(CancellationToken cancellationToken = default)
     {
+        await unitOfWork.StartTransactionAsync(cancellationToken);
+        
         var outboxMessages = await context.OutboxEvents
             .Where(e => e.ProcessedAt == null && e.RetryCount == 0)
             .OrderBy(e => e.CreatedDate)
@@ -36,22 +38,23 @@ internal sealed class OutboxProcessor(
 
                 // Update ProcessedAt
                 outboxMessage.UpdateProcessedAt();
-                context.OutboxEvents.Update(outboxMessage);
             }
             catch (Exception ex)
             {
                 // Update ErrorMessage and ProcessedAt
                 outboxMessage.UpdateErrorMessage(ex.ToString());
-                context.OutboxEvents.Update(outboxMessage);
             }
+            context.OutboxEvents.Update(outboxMessage);
+            // Save all updates at once
+            await context.SaveChangesAsync(cancellationToken);
         }
-
-        // Save all updates at once
-        await context.SaveChangesAsync(cancellationToken);
+        
+        await unitOfWork.CommitTransactionAsync(cancellationToken);
     }
     
     public async Task ExecuteRetry(int retryCount, CancellationToken cancellationToken = default)
     {
+        await unitOfWork.StartTransactionAsync(cancellationToken);
         
         var outboxMessages = await context.OutboxEvents
             .Where(e => e.ProcessedAt == null && e.RetryCount == retryCount)
@@ -76,19 +79,18 @@ internal sealed class OutboxProcessor(
                 
                 // Update ProcessedAt
                 outboxMessage.UpdateProcessedAt();
-                context.OutboxEvents.Update(outboxMessage);
             }
             catch (Exception ex)
             {
                 // Update ErrorMessage and ProcessedAt
                 outboxMessage.UpdateErrorMessage(ex.ToString());
-                context.OutboxEvents.Update(outboxMessage);
             }
 
             // Optional: explicitly mark the entity as modified
             context.OutboxEvents.Update(outboxMessage);
+            await context.SaveChangesAsync(cancellationToken);
         }
-
-        await context.SaveChangesAsync(cancellationToken);
+        
+        await unitOfWork.CommitTransactionAsync(cancellationToken);
     }
 }

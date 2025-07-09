@@ -13,4 +13,7 @@ public enum PatientMessages
 
     [Message("Chỉ số đã được cập nhật rồi", "PATIENT_04")]
     HealthRecordExist,
+    
+    [Message("Chi tiết hồ sơ: ", "PATIENT_02")]
+    GetPatientProfileSuccessfully,
 }

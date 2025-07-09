@@ -1,6 +1,10 @@
 ﻿using MediaService.Contract.Common.DomainErrors;
+using Microsoft.Extensions.Options;
+using UserService.Contract.Common.Constants;
 using UserService.Contract.Common.Messages;
+using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
+using UserService.Contract.Settings;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -13,24 +17,36 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
+    private readonly IResponseCacheService  _responseCacheService;
+    private readonly DefaultAvatarSettings _defaultAvatarSettings;
 
-    public CreatePatientCommandHandler(IUnitOfWork unitOfWork,
-        IRepositoryBase<PatientProfile, Guid> patientProfileRepo,
-        IRepositoryBase<UserInfo, Guid> userInfoRepo)
+    public CreatePatientCommandHandler(IUnitOfWork unitOfWork, IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<DefaultAvatarSettings> defaultAvatarConfig)
     {
         _unitOfWork = unitOfWork;
         _patientProfileRepo = patientProfileRepo;
         _userInfoRepo = userInfoRepo;
+        _responseCacheService = responseCacheService;
+        _defaultAvatarSettings = defaultAvatarConfig.Value;
     }
 
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
-        // Bước 1: Kiểm tra patient profile đã có chưa
-        //var exsitingUserInfo = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId);
-        //if(exsitingUserInfo == false)
-        //    return FailureFromMessage()
+        var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
+        // var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
+        // if (phoneNumber is null)
+        // {
+        //     throw new Exception("Phone number not found");
+        // }
+        var phoneNumber = "0123456789";
+        var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
+        if (existingUser == true)
+            // Saga
+            throw new Exception("Tài khoản đã tồn tại");
 
-        var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId);
+        var userInfo = CreateUserInfoFromCommand(command, phoneNumber);
+        _userInfoRepo.Add(userInfo);
+
+        var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
         if (existingPatientProfile == true)
             return FailureFromMessage(PatientErrors.ProfileExist);
 
@@ -53,23 +69,31 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
     }
 
+    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber)
+    {
+        var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
+        // Chuyển đổi các enum từ command sang domain enum
+        var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
+        var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
+        var avatar = Image.Of(_defaultAvatarSettings.AvatarId, _defaultAvatarSettings.AvatarUrl);
+        return UserInfo.Create(null, phoneNumber, avatar, fullName, dateOfBirth, gender, command.UserId );
+    }
+
     /// <summary>
     /// Tạo patientProfile
     /// </summary>
     private PatientProfile CreatePatientProfileFromCommand(CreatePatientProfileCommand command)
     {
-        var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
 
         // Chuyển đổi các enum từ command sang domain enum
-        var gender = EnumHelper.ToEnum<GenderEnum, GenderType>(command.Gender);
-        var diabetesType = EnumHelper.ToEnum<DiabetesEnum, DiabetesType>(command.Diabetes);
-        var diagnosisRecency = EnumHelper.ToEnum<DiagnosisRecencyEnum, DiagnosisRecencyType>(command.DiagnosisRecency);
+        var diabetesType = command.Diabetes.ToEnum<DiabetesEnum, DiabetesType>();
+        var diagnosisRecency = command.DiagnosisRecency.ToEnum<DiagnosisRecencyEnum, DiagnosisRecencyType>();
 
-        var treatmentMethod = EnumHelper.ToEnumNullable<TreatmentMethodEnum, TreatmentMethodType>(command.Type2TreatmentMethod);
-        var controlLevel = EnumHelper.ToEnumNullable<ControlLevelEnum, ControlLevelType>(command.ControlLevel);
-        var insulinFrequency = EnumHelper.ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>(command.InsulinInjectionFrequency);
-        var exerciseFrequency = EnumHelper.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>(command.ExerciseFrequency);
-        var eatingHabit = EnumHelper.ToEnumNullable<EatingHabitEnum, EatingHabitType>(command.EatingHabit);
+        var treatmentMethod = command.Type2TreatmentMethod.ToEnumNullable<TreatmentMethodEnum, TreatmentMethodType>();
+        var controlLevel = command.ControlLevel.ToEnumNullable<ControlLevelEnum, ControlLevelType>();
+        var insulinFrequency = command.InsulinInjectionFrequency.ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>();
+        var exerciseFrequency = command.ExerciseFrequency.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>();
+        var eatingHabit = command.EatingHabit.ToEnumNullable<EatingHabitEnum, EatingHabitType>();
 
         // Chuyển đổi danh sách biến chứng (nếu có)
         var complications = command.Complications?
@@ -94,23 +118,18 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         // Tạo PatientProfile aggregate root
         var patientProfile = PatientProfile.Create(
-            (Guid)command.UserId,
-            command.FullName,
-            dateOfBirth,
-            gender,
+            (Guid)command.UserId!,
             diabetesType,
             diagnosisInfo,
             diabetesCondition
         );
 
         // Thêm tiền sử bệnh nền (nếu có)
-        if (command.MedicalHistories?.Any() == true)
+        if (command.MedicalHistories?.Any() != true) return patientProfile;
+        foreach (var historyEnum in command.MedicalHistories)
         {
-            foreach (var historyEnum in command.MedicalHistories)
-            {
-                var history = EnumHelper.ToEnum<MedicalHistoryForDiabetesEnum, MedicalHistoryForDiabetesType>(historyEnum);
-                patientProfile.AddMedicalHistory(history);
-            }
+            var history = historyEnum.ToEnum<MedicalHistoryForDiabetesEnum, MedicalHistoryForDiabetesType>();
+            patientProfile.AddMedicalHistory(history);
         }
 
         return patientProfile;

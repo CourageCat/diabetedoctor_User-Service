@@ -10,10 +10,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
 {
     // Thông tin cá nhân
     public Guid UserId { get; private set; }
-    public string FullName { get; private set; }
-    public DateTime DateOfBirth { get; private set; }
-    public GenderType Gender { get; private set; }
-
     // Chẩn đoán & phân loại
     public DiabetesType DiabetesType { get; private set; }
     public DiagnosisInfo DiagnosisInfo { get; private set; }
@@ -38,9 +34,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
 
     private PatientProfile(
         Guid userId,
-        string fullName,
-        DateTime dateOfBirth,
-        GenderType gender,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
         DiabetesCondition diabetesCondition,
@@ -48,9 +41,6 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     {
         Id = id ?? Guid.NewGuid();
         UserId = userId;
-        FullName = fullName;
-        DateOfBirth = dateOfBirth;
-        Gender = gender;
         DiabetesType = diabetesType;
         DiagnosisInfo = diagnosisInfo ?? throw new ArgumentNullException(nameof(diagnosisInfo));
         DiabetesCondition = diabetesCondition ?? throw new ArgumentNullException(nameof(diabetesCondition));
@@ -59,30 +49,16 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     // Tạo thông tin
     public static PatientProfile Create
         (Guid userId,
-        string fullName,
-        DateTime dateOfBirth,
-        GenderType gender,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
         DiabetesCondition diabetesCondition,
         Guid? id = null)
     {
-        var patientProfile =  new PatientProfile(userId, fullName, dateOfBirth, gender, diabetesType, diagnosisInfo, diabetesCondition, id);
+        var patientProfile =  new PatientProfile(userId, diabetesType, diagnosisInfo, diabetesCondition, id);
         
-        var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfile);
-        patientProfile.AddDomainEvent(domainEvent);
+        //var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfile);
+        //patientProfile.AddDomainEvent(domainEvent);
         return patientProfile;
-    }
-
-    // Cập nhật thông tin cơ bản
-    public void UpdateBasicInfo(string fullName, DateTime dateOfBirth, GenderType gender)
-    {
-        if (dateOfBirth > DateTime.UtcNow)
-            throw new ArgumentException("Ngày sinh không thể ở tương lai");
-
-        FullName = fullName;
-        DateOfBirth = dateOfBirth;
-        Gender = gender;
     }
 
     // Cập nhật loại bệnh

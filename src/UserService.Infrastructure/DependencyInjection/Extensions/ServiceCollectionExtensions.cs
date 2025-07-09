@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using StackExchange.Redis;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
 using UserService.Infrastructure.EventBus.Kafka;
@@ -19,6 +20,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IIntegrationEventFactory, IntegrationEventFactory>();
         builder.AddKafka();
         builder.AddOutboxService();
+        builder.Services.AddConfigurationRedis(builder.Configuration);
         builder.Services.Scan(scan => scan
             .FromApplicationDependencies()
             .AddClasses(classes => classes.AssignableTo(typeof(IIntegrationEventHandler<>)))
@@ -30,6 +32,21 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
         
+    }
+    
+    public static void AddConfigurationRedis
+        (this IServiceCollection services, IConfiguration configuration)
+    {
+        var redisSettings = new RedisSettings();
+        configuration.GetSection(RedisSettings.SectionName).Bind(redisSettings);
+        services.AddSingleton<RedisSettings>();
+        if (!redisSettings.Enabled) return;
+        services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisSettings.ConnectionString));
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = redisSettings.ConnectionString;
+        });
+        services.AddSingleton<IResponseCacheService, ResponseCacheService>();
     }
     
     private static void AddKafka(this IHostApplicationBuilder builder)

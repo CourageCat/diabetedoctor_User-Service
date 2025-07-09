@@ -7,6 +7,7 @@ using UserService.Application.Helper;
 using UserService.Contract.Exceptions;
 using UserService.Domain.Abstractions;
 using UserService.Domain.Abstractions.Repositories;
+using UserService.Domain.Models;
 using UserService.Infrastructure.Options;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
@@ -108,9 +109,9 @@ public class KafkaSubscriberBase<T> : BackgroundService
                     }
                     catch (DomainException ex)
                     {
-                        var outboxRepo = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+                        var outboxRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<OutboxEvent, Guid>>();
                         var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event);
-                        outboxRepo.SaveAsync(dlqEvent);
+                        outboxRepo.Add(dlqEvent);
                         await _unitOfWork.SaveChangesAsync(stoppingToken);
                         _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                         return;
@@ -122,18 +123,18 @@ public class KafkaSubscriberBase<T> : BackgroundService
 
                         if (retries > _options.ServiceRetries)
                         {
-                            var outboxRepo = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
+                            var outboxRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<OutboxEvent, Guid>>();
 
                             if (messageValue.RetryCount > _options.MaxRetries)
                             {
                                 var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event, messageValue.RetryCount);
-                                outboxRepo.SaveAsync(dlqEvent);
+                                outboxRepo.Add(dlqEvent);
                                 await _unitOfWork.SaveChangesAsync(stoppingToken);
                                 _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                                 return;
                             }
                             var retryEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.RetryTopic, @event, messageValue.RetryCount + 1);
-                            outboxRepo.SaveAsync(retryEvent);
+                            outboxRepo.Add(retryEvent);
                             await _unitOfWork.SaveChangesAsync(stoppingToken);
                             _logger.LogWarning("Moved to Retry topic");
                             return;
