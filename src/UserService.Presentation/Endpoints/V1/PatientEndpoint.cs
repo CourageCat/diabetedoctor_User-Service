@@ -17,8 +17,8 @@ public static class PatientEndpoint
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
 
-        group.MapPost("/patients", HandleCreatePatientProfileAsync);
-              // .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients", HandleCreatePatientProfileAsync)
+              .WithMetadata(new RequireRolesAttribute("Patient"));
 
         group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
