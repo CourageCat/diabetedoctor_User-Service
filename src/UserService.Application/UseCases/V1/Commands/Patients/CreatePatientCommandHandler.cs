@@ -1,7 +1,6 @@
 ﻿using MediaService.Contract.Common.DomainErrors;
 using Microsoft.Extensions.Options;
 using UserService.Contract.Common.Constants;
-using UserService.Contract.Common.Messages;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Settings;
@@ -39,7 +38,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         // }
         var phoneNumber = "0123456789";
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
-        if (existingUser == true)
+        if (existingUser)
             // Saga
             throw new Exception("Tài khoản đã tồn tại");
 
@@ -47,7 +46,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         _userInfoRepo.Add(userInfo);
 
         var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
-        if (existingPatientProfile == true)
+        if (existingPatientProfile)
             return FailureFromMessage(PatientErrors.ProfileExist);
 
         // Bước 2: Tạo PatientProfile

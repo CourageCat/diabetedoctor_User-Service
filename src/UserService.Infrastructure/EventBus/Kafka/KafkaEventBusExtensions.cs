@@ -2,9 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using UserService.Domain.Abstractions;
-using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 using UserService.Infrastructure.Options;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
@@ -14,7 +12,7 @@ public static class KafkaEventBusExtensions
     public static IHostApplicationBuilder AddKafkaProducer(this IHostApplicationBuilder builder, KafkaSettings kafkaSettings, string connectionName = "kafka")
     {
         builder.AddKafkaProducer<string, EventEnvelope>(connectionName,
-            configureSettings: (settings) =>
+            configureSettings: settings =>
             {
                 settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
                 settings.Config.Acks = Acks.All;
@@ -28,7 +26,7 @@ public static class KafkaEventBusExtensions
                 settings.Config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
                 settings.Config.SaslMechanism = SaslMechanism.Plain;
             },
-            configureBuilder: (producerBuilder) => { producerBuilder.SetValueSerializer(new EventEnvelopeSerializer()); }
+            configureBuilder: producerBuilder => { producerBuilder.SetValueSerializer(new EventEnvelopeSerializer()); }
         );
 
         return builder;
@@ -36,7 +34,7 @@ public static class KafkaEventBusExtensions
 
     public static void AddKafkaEventPublisher(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddTransient<IEventPublisher>(services => new KafkaEventPublisher(
+        builder.Services.AddSingleton<IEventPublisher>(services => new KafkaEventPublisher(
             services.GetRequiredService<IProducer<string, EventEnvelope>>(),
             services.GetRequiredService<ILogger<KafkaEventPublisher>>()
         ));
@@ -46,7 +44,7 @@ public static class KafkaEventBusExtensions
         string groupId, string connectionName = "kafka")
     {
         
-        builder.AddKafkaConsumer<string, EventEnvelope>(connectionName, configureSettings: (settings) =>
+        builder.AddKafkaConsumer<string, EventEnvelope>(connectionName, configureSettings: settings =>
             {
                 settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
                 settings.Config.GroupId = groupId;
@@ -57,7 +55,7 @@ public static class KafkaEventBusExtensions
                 settings.Config.SaslUsername = kafkaSettings.SaslUsername;
                 settings.Config.SaslPassword = kafkaSettings.SaslPassword;
             },
-            configureBuilder: (consumerBuilder) =>
+            configureBuilder: consumerBuilder =>
             {
                 consumerBuilder.SetValueDeserializer(new EventEnvelopeDeserializer());
             }

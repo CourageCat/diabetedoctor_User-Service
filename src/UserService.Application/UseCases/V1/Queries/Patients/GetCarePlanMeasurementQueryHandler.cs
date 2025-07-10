@@ -1,5 +1,4 @@
 ﻿using MediaService.Contract.Common.DomainErrors;
-using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Queries;
 
 public sealed class GetCarePlanMeasurementQueryHandler

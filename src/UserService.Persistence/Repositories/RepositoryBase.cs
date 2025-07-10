@@ -55,6 +55,11 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
         _context.Add(entity);
     }
 
+    public async Task AddAsync(TEntity entity)
+    {
+        await _context.AddAsync(entity);
+    }
+
     public void Remove(TEntity entity)
         => _context.Set<TEntity>().Remove(entity);
 

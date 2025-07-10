@@ -1,12 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using UserService.Domain.Abstractions;
-using UserService.Domain.Models;
 using UserService.Persistence;
 
 namespace UserService.Infrastructure.Outbox;
 
 internal sealed class OutboxProcessor(
-    IUnitOfWork unitOfWork, 
     ApplicationDbContext context, 
     IIntegrationEventFactory  integrationEventFactory,
     IEventPublisher publisher)
@@ -15,7 +13,7 @@ internal sealed class OutboxProcessor(
     
     public async Task Execute(CancellationToken cancellationToken = default)
     {
-        await unitOfWork.StartTransactionAsync(cancellationToken);
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         
         var outboxMessages = await context.OutboxEvents
             .Where(e => e.ProcessedAt == null && e.RetryCount == 0)
@@ -49,12 +47,12 @@ internal sealed class OutboxProcessor(
             await context.SaveChangesAsync(cancellationToken);
         }
         
-        await unitOfWork.CommitTransactionAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
     
     public async Task ExecuteRetry(int retryCount, CancellationToken cancellationToken = default)
     {
-        await unitOfWork.StartTransactionAsync(cancellationToken);
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         
         var outboxMessages = await context.OutboxEvents
             .Where(e => e.ProcessedAt == null && e.RetryCount == retryCount)
@@ -91,6 +89,6 @@ internal sealed class OutboxProcessor(
             await context.SaveChangesAsync(cancellationToken);
         }
         
-        await unitOfWork.CommitTransactionAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 }

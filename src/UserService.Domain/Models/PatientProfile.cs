@@ -1,6 +1,4 @@
-﻿using UserService.Domain.Events;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 /// <summary>
 /// Aggregate gốc đại diện cho hồ sơ bệnh nhân tiểu đường.

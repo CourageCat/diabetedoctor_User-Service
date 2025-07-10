@@ -7,8 +7,8 @@ public sealed class CreateHeightValueCommandHandler
     : ICommandHandler<CreateHeightValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
-    private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _healthRecordRepository;
+    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
+    private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
 
     public CreateHeightValueCommandHandler
         (IUnitOfWork unitOfWork,

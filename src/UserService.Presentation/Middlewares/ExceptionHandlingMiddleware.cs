@@ -1,7 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using System.Text.Json;
-
-namespace UserService.Presentation.Middlewares;
+﻿namespace UserService.Presentation.Middlewares;
 
 public class ExceptionHandlingMiddleware : IMiddleware
 {

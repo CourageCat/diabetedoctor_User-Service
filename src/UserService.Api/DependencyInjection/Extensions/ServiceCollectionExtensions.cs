@@ -10,7 +10,8 @@ public static class ServiceCollectionExtensions
         services
             .Configure<DefaultAvatarSettings>(configuration.GetSection(DefaultAvatarSettings.SectionName))
             .Configure<KafkaSettings>(configuration.GetSection(KafkaSettings.SectionName))
-            .Configure<RedisSettings>(configuration.GetSection(RedisSettings.SectionName));
+            .Configure<RedisSettings>(configuration.GetSection(RedisSettings.SectionName))
+            .Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
         return services;
     }
 

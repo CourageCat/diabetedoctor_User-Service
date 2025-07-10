@@ -10,11 +10,11 @@ public class Media : DomainEntity<Guid>
     public DateTime? ExpiredAt { get; private set; }
     public MediaType Type { get; private set; }
     
-    public Guid HospitalProfileId { get; private set; }
-    public HospitalProfile HospitalProfile { get; private set; } = default!;
+    public Guid? HospitalProfileId { get; private set; }
+    public HospitalProfile? HospitalProfile { get; private set; } = default!;
     
-    public Guid DoctorProfileId { get; private set; }
-    public DoctorProfile DoctorProfile { get; private set; } = default!;
+    public Guid? DoctorProfileId { get; private set; }
+    public DoctorProfile? DoctorProfile { get; private set; } = default!;
 
     public static Media Create(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy)
     {

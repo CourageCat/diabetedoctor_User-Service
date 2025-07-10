@@ -22,16 +22,9 @@ public sealed class IdempotenceIntegrationEventHandler<TIntegrationEvent>(
             return;
         }
 
-        try
-        {
-            await decorated.Handle(notification, cancellationToken);
-            var eventConsumer = OutboxEventConsumer.Create(notification.EventId.ToString(), consumer);
-            consumerRepository.CreateEvent(eventConsumer);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-        catch (Exception)
-        {
-            throw;
-        }
+        await decorated.Handle(notification, cancellationToken);
+        var eventConsumer = OutboxEventConsumer.Create(notification.EventId.ToString(), consumer);
+        consumerRepository.CreateEvent(eventConsumer);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

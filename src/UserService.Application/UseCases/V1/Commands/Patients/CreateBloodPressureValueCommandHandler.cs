@@ -1,5 +1,4 @@
 ﻿using MediaService.Contract.Common.DomainErrors;
-using UserService.Contract.Common.Constants;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
@@ -8,8 +7,8 @@ public sealed class CreateBloodPressureValueCommandHandler
     : ICommandHandler<CreateBloodPressureValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
-    private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _healthRecordRepository;
+    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
+    private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
     private readonly IPublisher _publisher;
 
     public CreateBloodPressureValueCommandHandler
@@ -44,7 +43,7 @@ public sealed class CreateBloodPressureValueCommandHandler
     /// </summary>
     private static HealthRecord CreateHealthRecord(Guid patientId, CreateBloodPressureValueCommand command)
     {
-        var value = BloodPressureValue.Of(command.Systolic, command.Diastolic, MeasurementUnits.BloodPressure.Unit);
+        var value = BloodPressureValue.Of(command.Systolic, command.Diastolic);
         var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
         var record = HealthRecord.Create(patientId, RecordType.BloodPressure, value, measuredAt: measurementAt, personNote: command.PersonNote);
 

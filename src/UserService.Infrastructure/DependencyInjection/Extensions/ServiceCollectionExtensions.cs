@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         builder.Services.AddHostedService<QueuedHostedService>();
 
         builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+        builder.Services.AddSingleton<IMediaService, CloudinaryService>();
         
     }
     

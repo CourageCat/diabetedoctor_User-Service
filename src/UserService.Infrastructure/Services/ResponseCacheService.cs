@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using StackExchange.Redis;
 using UserService.Contract.Infrastructure;
 
@@ -21,7 +22,7 @@ public class ResponseCacheService : IResponseCacheService
         _jsonSettings = new JsonSerializerSettings
         {
             // Chuyển đổi property C# PascalCase sang camelCase trong JSON
-            ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver(),
+            ContractResolver = new CamelCasePropertyNamesContractResolver(),
             Formatting = Formatting.None
         };
     }

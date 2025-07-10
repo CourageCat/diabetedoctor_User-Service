@@ -1,5 +1,4 @@
 ﻿using MediaService.Contract.Common.DomainErrors;
-using UserService.Contract.Common.Messages;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
@@ -8,9 +7,9 @@ public sealed class CreateHbA1cValueCommandHandler
     : ICommandHandler<CreateHbA1cValueCommand, Success>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IRepositoryBase<Domain.Models.PatientProfile, Guid> _patientProfileRepository;
-    private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _healthRecordRepository;
-    private readonly IRepositoryBase<Domain.Models.HealthRecord, Guid> _carePlanMeasurementInstanceRepository;
+    private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
+    private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
+    private readonly IRepositoryBase<HealthRecord, Guid> _carePlanMeasurementInstanceRepository;
     private readonly IPublisher _publisher;
 
 
