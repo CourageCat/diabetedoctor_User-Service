@@ -5,7 +5,7 @@ public static class ServiceCollectionExtensions
     public static void AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<ISaveChangesInterceptor, AuditableEntityInterceptor>();
-        services.AddSingleton<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
+        // services.AddSingleton<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 
         var connectionString = configuration["ConnectionStrings:DatabaseConnectionString"];
         services.AddDbContext<ApplicationDbContext>((sp, options) =>

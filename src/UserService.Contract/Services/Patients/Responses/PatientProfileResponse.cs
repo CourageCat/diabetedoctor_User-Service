@@ -10,5 +10,5 @@ public record PatientProfileResponse
     public string DiabetesType { get; init; } = null!;
     public string DiagnosisInfo { get; init; } = null!;
     public string DiabetesCondition { get; init; } = null!;
-    public List<string> MedicalHistories { get; init; } = new();
+    public IEnumerable<string> MedicalHistories { get; init; } = [];
 }

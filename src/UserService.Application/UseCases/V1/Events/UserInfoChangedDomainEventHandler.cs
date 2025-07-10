@@ -9,7 +9,7 @@ namespace UserService.Application.UseCases.V1.Events;
 public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEvent, Guid> outboxEventRepository, IOptions<KafkaSettings> kafkaSettings, IUnitOfWork unitOfWork) 
     : IDomainEventHandler<UserInfoCreatedDomainEvent>
 {
-    public async Task Handle(UserInfoCreatedDomainEvent notification, CancellationToken cancellationToken)
+    public Task Handle(UserInfoCreatedDomainEvent notification, CancellationToken cancellationToken)
     {
         //Publish Event
         var integrationEvent = new UserInfoCreatedProfileIntegrationEvent
@@ -24,8 +24,7 @@ public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEven
          var outboxEvent =
              OutboxEventExtension.ToOutboxEvent(kafkaSettings.Value.UserTopic,
                  integrationEvent);
-        await outboxEventRepository.AddAsync(outboxEvent);
-        //await unitOfWork.SaveChangesAsync(cancellationToken);
-
+        outboxEventRepository.Add(outboxEvent);
+        return Task.CompletedTask;
     }
 }

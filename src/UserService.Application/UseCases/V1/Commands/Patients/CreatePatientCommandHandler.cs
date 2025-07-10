@@ -60,7 +60,6 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         // Bước 5: Lưu xuống Database
         _patientProfileRepo.Add(patientProfile);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Bước 6: Trả về kết quả thành công
         return Result.Success(new Success(

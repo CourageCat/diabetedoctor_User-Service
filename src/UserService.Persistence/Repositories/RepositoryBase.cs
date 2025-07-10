@@ -31,7 +31,7 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
             .AsTracking()
             .SingleOrDefaultAsync(cancellationToken);
     }
-
+    
     public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties)
     {
         IQueryable<TEntity> items = _context.Set<TEntity>().AsNoTracking();
@@ -53,11 +53,6 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
     public void Add(TEntity entity)
     {
         _context.Add(entity);
-    }
-
-    public async Task AddAsync(TEntity entity)
-    {
-        await _context.AddAsync(entity);
     }
 
     public void Remove(TEntity entity)

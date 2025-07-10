@@ -3,7 +3,7 @@
 public class DefaultAvatarSettings
 {
     public const string SectionName = "DefaultAvatarSettings";
-    public string AvatarId { get; set; } = default!;
-    public string AvatarUrl { get; set; } = default!;
+    public string AvatarId { get; init; } = null!;
+    public string AvatarUrl { get; init; } = null!;
 }
 

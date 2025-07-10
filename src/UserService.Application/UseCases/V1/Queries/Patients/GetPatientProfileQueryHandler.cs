@@ -24,15 +24,15 @@ public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
 
         var result = new PatientProfileResponse
         {
-            PhoneNumber = userFound.PhoneNumber ?? "",
+            PhoneNumber = userFound.PhoneNumber ?? string.Empty,
             Avatar = userFound.Avatar.Url,
             FullName = userFound.DisplayName,
             DateOfBirth = userFound.DateOfBirth,
             Gender = userFound.Gender.ToString(),
             DiabetesType = patientFound.DiabetesType.ToString(),
-            DiagnosisInfo = patientFound.DiagnosisInfo.ToString() ?? "",
-            DiabetesCondition = patientFound.DiabetesCondition.ToString() ?? "",
-            MedicalHistories = patientFound.MedicalHistories.Select(patient => patient.ToString()).ToList(),
+            DiagnosisInfo = patientFound.DiagnosisInfo.ToString() ?? string.Empty,
+            DiabetesCondition = patientFound.DiabetesCondition.ToString() ?? string.Empty,
+            MedicalHistories = patientFound.MedicalHistories.Select(patient => patient.ToString()),
         };
         return Result.Success(new Success<PatientProfileResponse>(PatientMessages.GetPatientProfileSuccessfully.GetMessage().Code, PatientMessages.GetPatientProfileSuccessfully.GetMessage().Message, result));
     }

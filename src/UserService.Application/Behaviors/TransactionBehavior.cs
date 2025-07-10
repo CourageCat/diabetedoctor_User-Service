@@ -18,13 +18,11 @@ public sealed class TransactionBehavior<TRequest, TResponse>
         if (!IsCommand()) // In case TRequest is QueryRequest just ignore
             return await next();
 
-        using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-        {
-            var response = await next();
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            transaction.Complete();
-            return response;
-        }
+        using var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
+        var response = await next();
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        transaction.Complete();
+        return response;
     }
 
     private bool IsCommand()
