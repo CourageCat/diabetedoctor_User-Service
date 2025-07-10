@@ -4,6 +4,7 @@ using UserService.Contract.Common.Constants;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Settings;
+using DiagnosisInfo = UserService.Domain.ValueObjects.DiagnosisInfo;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 

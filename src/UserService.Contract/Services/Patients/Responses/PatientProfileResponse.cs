@@ -6,9 +6,9 @@ public record PatientProfileResponse
     public string Avatar { get; init; } = null!;
     public string FullName { get; init; } = null!;
     public DateTime DateOfBirth { get; init; }
-    public string Gender { get; init; } = null!;
-    public string DiabetesType { get; init; } = null!;
-    public string DiagnosisInfo { get; init; } = null!;
-    public string DiabetesCondition { get; init; } = null!;
-    public IEnumerable<string> MedicalHistories { get; init; } = [];
+    public GenderEnum Gender { get; init; }
+    public DiabetesEnum DiabetesType { get; init; }
+    public DiagnosisInfoDto DiagnosisInfo { get; init; } = null!;
+    public DiabetesConditionDto DiabetesCondition { get; init; } = null!;
+    public IEnumerable<MedicalHistoryForDiabetesEnum> MedicalHistories { get; init; } = [];
 }
