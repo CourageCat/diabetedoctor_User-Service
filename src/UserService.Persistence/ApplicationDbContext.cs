@@ -37,6 +37,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<DoctorProfile> DoctorProfiles { get; set; }
     public DbSet<HospitalProfile> HospitalProfiles { get; set; }
     public DbSet<HospitalStaff> HospitalStaffs { get; set; }
+    public DbSet<AdminProfile> AdminProfiles { get; set; }
+    public DbSet<ModeratorProfile> ModeratorProfiles { get; set; }
     public DbSet<OutboxEvent> OutboxEvents { get; set; }
     public DbSet<OutboxEventConsumer> OutboxEventConsumers { get; set; }
     

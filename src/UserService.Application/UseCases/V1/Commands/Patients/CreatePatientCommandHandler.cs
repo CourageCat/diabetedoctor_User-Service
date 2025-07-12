@@ -1,6 +1,6 @@
-﻿using MediaService.Contract.Common.DomainErrors;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using UserService.Contract.Common.Constants;
+using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Settings;
@@ -14,15 +14,13 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 /// </summary>
 public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientProfileCommand, Success>
 {
-    private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
     private readonly IResponseCacheService  _responseCacheService;
     private readonly DefaultAvatarSettings _defaultAvatarSettings;
 
-    public CreatePatientCommandHandler(IUnitOfWork unitOfWork, IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<DefaultAvatarSettings> defaultAvatarConfig)
+    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<DefaultAvatarSettings> defaultAvatarConfig)
     {
-        _unitOfWork = unitOfWork;
         _patientProfileRepo = patientProfileRepo;
         _userInfoRepo = userInfoRepo;
         _responseCacheService = responseCacheService;
@@ -75,7 +73,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
         var avatar = Image.Of(_defaultAvatarSettings.AvatarId, _defaultAvatarSettings.AvatarUrl);
-        return UserInfo.Create(null, phoneNumber, avatar, fullName, dateOfBirth, gender, command.UserId );
+        return UserInfo.Create(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, RoleType.Patient );
     }
 
     /// <summary>
@@ -114,9 +112,10 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             eatingHabit,
             command.UsesAlcoholOrTobacco
         );
-
+        var patientId = new UuidV7().Value;
         // Tạo PatientProfile aggregate root
         var patientProfile = PatientProfile.Create(
+            patientId,
             (Guid)command.UserId!,
             diabetesType,
             diagnosisInfo,

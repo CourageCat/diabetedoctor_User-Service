@@ -1,4 +1,4 @@
-namespace MediaService.Infrastructure.Options;
+namespace UserService.Infrastructure.Options;
 
 public class OutboxOptions
 {

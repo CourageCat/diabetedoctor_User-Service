@@ -9,6 +9,8 @@ public sealed class HospitalProfile : AggregateRoot<Guid>
     public string Address { get; private set; } = null!;
     public string Introduction { get; private set; } = null!;
     public Image Thumbnail { get; private set; } = null!;
+    public Guid AdminProfileId { get; private set; }
+    public AdminProfile AdminProfile { get; private set; } = default!;
     
     private readonly List<Media> _medias = [];
     public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
@@ -18,4 +20,50 @@ public sealed class HospitalProfile : AggregateRoot<Guid>
     
     private readonly List<HospitalStaff> _hospitalStaffs = [];
     public IReadOnlyCollection<HospitalStaff> HospitalStaffs => _hospitalStaffs.AsReadOnly();
+
+    public HospitalProfile()
+    {
+        
+    }
+    
+    private HospitalProfile(
+        Guid id,
+        string name,
+        string email,
+        string phoneNumber,
+        string website,
+        string address,
+        string introduction,
+        Image thumbnail,
+        Guid adminProfileId)
+    {
+        Id = id;
+        Name = name;
+        Email = email;
+        PhoneNumber = phoneNumber;
+        Website = website;
+        Address = address;
+        Introduction = introduction;
+        Thumbnail = thumbnail;
+        AdminProfileId = adminProfileId;
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
+    }
+
+    // Tạo thông tin
+    public static HospitalProfile Create
+    (Guid id, 
+        string name,
+        string email,
+        string phoneNumber,
+        string website,
+        string address,
+        string introduction,
+        Image thumbnail,
+        Guid adminProfileId)
+    {
+        var hospitalProfile =  new HospitalProfile(id, name, email, phoneNumber, website, address, introduction, thumbnail, adminProfileId);
+        return hospitalProfile;
+    }
 }

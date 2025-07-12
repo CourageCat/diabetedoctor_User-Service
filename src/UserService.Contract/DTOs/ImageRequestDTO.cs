@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 
-namespace MediaService.Contract.DTOs.MediaDTOs;
+namespace UserService.Contract.DTOs;
 
 public record UploadImagesRequestDTO
 {

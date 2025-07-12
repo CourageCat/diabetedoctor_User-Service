@@ -1,4 +1,4 @@
-﻿using MediaService.Contract.Common.DomainErrors;
+﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
@@ -6,17 +6,14 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 public sealed class CreateBloodGlucoseValueCommandHandler
     : ICommandHandler<CreateBloodGlucoseValueCommand, Success>
 {
-    private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
     private readonly IPublisher _publisher;
     public CreateBloodGlucoseValueCommandHandler
-        (IUnitOfWork unitOfWork,
-        IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
+        (IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
         IRepositoryBase<HealthRecord, Guid> healthRecordRepository,
         IPublisher publisher)
     {
-        _unitOfWork = unitOfWork;
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
         _publisher = publisher;
@@ -35,7 +32,6 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
         Console.WriteLine(healthRecord.PatientProfileId);
         _healthRecordRepository.Add(healthRecord);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 

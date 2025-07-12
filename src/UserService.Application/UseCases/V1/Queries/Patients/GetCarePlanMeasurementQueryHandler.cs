@@ -1,5 +1,7 @@
-﻿using MediaService.Contract.Common.DomainErrors;
+﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Queries;
+
+namespace UserService.Application.UseCases.V1.Queries.Patients;
 
 public sealed class GetCarePlanMeasurementQueryHandler
     : IQueryHandler<GetCarePlanMeasurementQuery, Success<List<CarePlanMeasurementItemDto>>>
@@ -12,8 +14,8 @@ public sealed class GetCarePlanMeasurementQueryHandler
     }
 
     public async Task<Result<Success<List<CarePlanMeasurementItemDto>>>> Handle(
-    GetCarePlanMeasurementQuery query,
-    CancellationToken cancellationToken)
+        GetCarePlanMeasurementQuery query,
+        CancellationToken cancellationToken)
     {
         var patientId = await _context.PatientProfiles
             .Where(p => p.UserId == query.UserId)
@@ -27,19 +29,19 @@ public sealed class GetCarePlanMeasurementQueryHandler
         var to = (query.ToDate ?? DateTimeOffset.UtcNow).UtcDateTime.Date;
 
         var rawInstances = await _context.CarePlanMeasurementInstances
-         .Where(x => x.PatientProfileId == patientId &&
-                     x.ScheduledAt.Date >= from &&
-                     x.ScheduledAt.Date <= to)
-         .Select(x => new {
-             x.RecordType,
-             x.Period,
-             x.Subtype,
-             x.Reason,
-             x.ScheduledAt,
-             x.MeasuredAt,
-             x.IsCompleted
-         })
-         .ToListAsync(cancellationToken);
+            .Where(x => x.PatientProfileId == patientId &&
+                        x.ScheduledAt.Date >= from &&
+                        x.ScheduledAt.Date <= to)
+            .Select(x => new {
+                x.RecordType,
+                x.Period,
+                x.Subtype,
+                x.Reason,
+                x.ScheduledAt,
+                x.MeasuredAt,
+                x.IsCompleted
+            })
+            .ToListAsync(cancellationToken);
 
         var instances = rawInstances
             .Select(x => new CarePlanMeasurementItemDto(

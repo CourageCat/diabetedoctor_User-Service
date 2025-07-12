@@ -1,4 +1,4 @@
-﻿using MediaService.Contract.Common.DomainErrors;
+﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Queries;
 using UserService.Contract.Services.Patients.Responses;
 

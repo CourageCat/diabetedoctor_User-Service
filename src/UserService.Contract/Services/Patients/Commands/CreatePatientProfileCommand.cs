@@ -32,5 +32,5 @@ public record CreatePatientProfileCommand : ICommand<Success>
     // Tiền sử bệnh nền liên quan
     public List<MedicalHistoryForDiabetesEnum>? MedicalHistories { get; init; } = [];
 
-    public Guid? UserId { get; init; }
+    public Guid UserId { get; init; }
 }

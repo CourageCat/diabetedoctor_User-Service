@@ -8,11 +8,13 @@ public sealed class PatientProfile : AggregateRoot<Guid>
 {
     // Thông tin cá nhân
     public Guid UserId { get; private set; }
+
     // Chẩn đoán & phân loại
     public DiabetesType DiabetesType { get; private set; }
     public DiagnosisInfo DiagnosisInfo { get; private set; }
     public DiabetesCondition DiabetesCondition { get; private set; }
 
+    public UserInfo User { get; private set; } = null!;
     // Tiền sử bệnh nền
     public List<MedicalHistoryForDiabetesType> MedicalHistories { get; private set; } = [];
 
@@ -31,28 +33,31 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     private PatientProfile() { } 
 
     private PatientProfile(
+        Guid id,
         Guid userId,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
-        DiabetesCondition diabetesCondition,
-        Guid? id = null)
+        DiabetesCondition diabetesCondition)
     {
-        Id = id ?? Guid.NewGuid();
+        Id = id;
         UserId = userId;
         DiabetesType = diabetesType;
         DiagnosisInfo = diagnosisInfo ?? throw new ArgumentNullException(nameof(diagnosisInfo));
         DiabetesCondition = diabetesCondition ?? throw new ArgumentNullException(nameof(diabetesCondition));
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
     }
 
     // Tạo thông tin
     public static PatientProfile Create
-        (Guid userId,
+        (Guid id, 
+        Guid userId,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
-        DiabetesCondition diabetesCondition,
-        Guid? id = null)
+        DiabetesCondition diabetesCondition)
     {
-        var patientProfile =  new PatientProfile(userId, diabetesType, diagnosisInfo, diabetesCondition, id);
+        var patientProfile =  new PatientProfile(id, userId, diabetesType, diagnosisInfo, diabetesCondition);
         
         //var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfile);
         //patientProfile.AddDomainEvent(domainEvent);

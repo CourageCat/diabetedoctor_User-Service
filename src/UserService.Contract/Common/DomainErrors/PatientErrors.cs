@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Common.Messages;
 
-namespace MediaService.Contract.Common.DomainErrors;
+namespace UserService.Contract.Common.DomainErrors;
 
 public static class PatientErrors
 {

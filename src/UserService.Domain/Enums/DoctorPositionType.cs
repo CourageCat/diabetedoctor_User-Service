@@ -1,6 +1,6 @@
 ﻿namespace UserService.Domain.Enums;
 
-public enum DoctorPosition
+public enum DoctorPositionType
 {
     Director = 0,
     DeputyDir = 1,

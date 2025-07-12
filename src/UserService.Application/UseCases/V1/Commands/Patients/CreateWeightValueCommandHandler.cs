@@ -1,4 +1,4 @@
-﻿using MediaService.Contract.Common.DomainErrors;
+﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Commands;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
@@ -6,16 +6,13 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 public sealed class CreateWeightValueCommandHandler
     : ICommandHandler<CreateWeightValueCommand, Success>
 {
-    private readonly IUnitOfWork _unitOfWork;
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
 
     public CreateWeightValueCommandHandler
-        (IUnitOfWork unitOfWork,
-        IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
+        (IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
         IRepositoryBase<HealthRecord, Guid> healthRecordRepository)
     {
-        _unitOfWork = unitOfWork;
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
     }
@@ -33,7 +30,6 @@ public sealed class CreateWeightValueCommandHandler
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
 
         _healthRecordRepository.Add(healthRecord);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result.Success(new Success("", ""));
     }

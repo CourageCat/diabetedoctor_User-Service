@@ -1,4 +1,6 @@
-﻿namespace UserService.Persistence.Repositories;
+﻿using Microsoft.EntityFrameworkCore.Query;
+
+namespace UserService.Persistence.Repositories;
 
 public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
      where TEntity : DomainEntity<TKey>
@@ -22,7 +24,13 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
         return items;
     }
 
-    public async Task<TEntity> FindSingleAsync(
+    public async Task<IEnumerable<TEntity>> FindAllAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties)
+    {
+        return await FindAll(predicate, includeProperties)
+            .AsTracking().ToListAsync(cancellationToken);
+    }
+
+    public async Task<TEntity?> FindSingleAsync(
     Expression<Func<TEntity, bool>>? predicate = null,
     CancellationToken cancellationToken = default,
     params Expression<Func<TEntity, object>>[] includeProperties)
@@ -55,6 +63,11 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
         _context.Add(entity);
     }
 
+    public void AddRange(IEnumerable<TEntity> entities)
+    {
+        _context.AddRange(entities);
+    }
+
     public void Remove(TEntity entity)
         => _context.Set<TEntity>().Remove(entity);
 
@@ -64,6 +77,14 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
     public void Update(TEntity entity)
     {
         _context.Set<TEntity>().Update(entity);
+    }
+    public int UpdateMany(
+        Expression<Func<TEntity, bool>> predicate,
+        Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setProperties)
+    {
+        return _context.Set<TEntity>()
+            .Where(predicate)
+            .ExecuteUpdate(setProperties);
     }
 
     public void AddRange(List<TEntity> entities)

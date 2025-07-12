@@ -11,13 +11,18 @@ public class UserInfo : AggregateRoot<Guid>
     public string DisplayName { get; private set; } = null!;
     public DateTime DateOfBirth { get; private set; }
     public GenderType Gender { get; private set; }
+    public RoleType Role { get; private set; }
     public bool IsActive { get; private set; }
-
+    public PatientProfile? PatientProfile { get; private set; } = null!;
+    public ModeratorProfile? ModeratorProfile { get; private set; } = null!;
+    public HospitalStaff? HospitalStaff { get; private set; } = null!;
+    public DoctorProfile? DoctorProfile { get; private set; } = null!;
+    public AdminProfile? AdminProfile { get; private set; } = null!;
     private UserInfo() { }
 
-    public UserInfo(string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, bool isActive, Guid? id = null)
+    public UserInfo(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, bool isActive, RoleType role)
     {
-        Id = id ?? Guid.NewGuid();
+        Id = id;
         Email = email;
         PhoneNumber = phoneNumber;
         Avatar = avatar;
@@ -25,14 +30,18 @@ public class UserInfo : AggregateRoot<Guid>
         DisplayName = fullName.ToString();
         DateOfBirth = dateOfBirth;
         Gender = gender;
+        Role = role;
         IsActive = isActive;
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
     }
 
-    public static UserInfo Create(string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Guid? id = null)
+    public static UserInfo Create(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
     {
-        var userInfo = new UserInfo(email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, id);
-        var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
-        userInfo.AddDomainEvent(domainEvent);
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     

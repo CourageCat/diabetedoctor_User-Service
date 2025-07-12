@@ -10,10 +10,13 @@ public class Media : DomainEntity<Guid>
     public DateTime? ExpiredAt { get; private set; }
     public MediaType Type { get; private set; }
     
+    public Guid? UserInfoId { get; private set; }
     public Guid? HospitalProfileId { get; private set; }
+    public Guid? DoctorProfileId { get; private set; }
+    public UserInfo? UserInfo { get; private set; } = default!;
+    
     public HospitalProfile? HospitalProfile { get; private set; } = default!;
     
-    public Guid? DoctorProfileId { get; private set; }
     public DoctorProfile? DoctorProfile { get; private set; } = default!;
 
     public static Media Create(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy)
@@ -30,6 +33,57 @@ public class Media : DomainEntity<Guid>
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
+        };
+    }
+    
+    public static Media CreateForUserInfoForSeedData(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy, Guid userInfoId)
+    {
+        return new Media
+        {
+            Id = id,
+            PublicId = publicId,
+            PublicUrl = publicUrl,
+            Type = type,
+            UploadedBy = uploadedBy,
+            IsUsed = true,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false,
+            UserInfoId = userInfoId
+        };
+    }
+    
+    public static Media CreateForHospitalForSeedData(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy, Guid hospitalProfileId)
+    {
+        return new Media
+        {
+            Id = id,
+            PublicId = publicId,
+            PublicUrl = publicUrl,
+            Type = type,
+            UploadedBy = uploadedBy,
+            IsUsed = true,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false,
+            HospitalProfileId = hospitalProfileId
+        };
+    }
+    
+    public static Media CreateForDoctorForSeedData(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy, Guid doctorProfileId)
+    {
+        return new Media
+        {
+            Id = id,
+            PublicId = publicId,
+            PublicUrl = publicUrl,
+            Type = type,
+            UploadedBy = uploadedBy,
+            IsUsed = true,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false,
+            DoctorProfileId = doctorProfileId
         };
     }
 

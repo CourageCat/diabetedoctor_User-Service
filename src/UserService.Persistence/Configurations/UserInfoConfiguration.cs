@@ -29,5 +29,30 @@ public class UserInfoConfiguration
                 condition.Property(c => c.LastName)
                     .IsRequired();
             });
+        builder
+            .HasOne(u => u.PatientProfile)
+            .WithOne(p => p.User)
+            .HasForeignKey<PatientProfile>(p => p.UserId)
+            .IsRequired();
+        builder
+            .HasOne(u => u.AdminProfile)
+            .WithOne(p => p.User)
+            .HasForeignKey<AdminProfile>(p => p.UserId)
+            .IsRequired();
+        builder
+            .HasOne(u => u.ModeratorProfile)
+            .WithOne(p => p.User)
+            .HasForeignKey<ModeratorProfile>(p => p.UserId)
+            .IsRequired();
+        builder
+            .HasOne(u => u.HospitalStaff)
+            .WithOne(p => p.User)
+            .HasForeignKey<HospitalStaff>(p => p.UserId)
+            .IsRequired();
+        builder
+            .HasOne(u => u.DoctorProfile)
+            .WithOne(p => p.User)
+            .HasForeignKey<DoctorProfile>(p => p.UserId)
+            .IsRequired();
     }
 }

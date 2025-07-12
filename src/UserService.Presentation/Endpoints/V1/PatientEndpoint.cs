@@ -1,5 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 using UserService.Contract.Attributes;
+using UserService.Contract.DTOs;
 using UserService.Contract.Enums;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
@@ -16,6 +17,9 @@ public static class PatientEndpoint
     public static IVersionedEndpointRouteBuilder MapPatientApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
+        
+        group.DisableAntiforgery();
+
 
         group.MapPost("/patients", HandleCreatePatientProfileAsync)
               .WithMetadata(new RequireRolesAttribute("Patient"));
@@ -42,6 +46,10 @@ public static class PatientEndpoint
         
         group.MapGet("/patients/profile", HandleGetPatientProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
+        
+        group.MapDelete("/media", HandleDeleteFilesAsync);
 
         return builder;
     }
@@ -53,7 +61,7 @@ public static class PatientEndpoint
     {
         // Sửa lại
         var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : Guid.Empty };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -171,6 +179,21 @@ public static class PatientEndpoint
         var userId = context.UserId;
 
         var result = await sender.Send(new GetCarePlanMeasurementQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, fromDate, toDate));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUploadFilesAsync(ISender sender, IUserContext context,
+        [FromForm] UploadImagesRequestDTO request)
+    {
+        var userId = context.UserId;
+        var result = await sender.Send(new UploadFilesCommand{Images = request.Images, UploadedBy = userId ?? ""});
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleDeleteFilesAsync(ISender sender,
+        [FromBody] List<string> imageIds)
+    {
+        var result = await sender.Send(new DeleteFilesCommand{ImageIds = imageIds});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
