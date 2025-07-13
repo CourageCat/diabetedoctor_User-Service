@@ -78,8 +78,8 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
 
         // Bước 5: Trả về kết quả thành công
         return Result.Success(new Success(
-            PatientMessages.CreateProfileSuccessfully.GetMessage().Code,
-            PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
+            DoctorMessages.CreateDoctorSuccessfully.GetMessage().Code,
+            DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
     }
 
     private UserInfo CreateUserInfoFromCommand(CreateDoctorCommand command, string phoneNumber, Image avatar)

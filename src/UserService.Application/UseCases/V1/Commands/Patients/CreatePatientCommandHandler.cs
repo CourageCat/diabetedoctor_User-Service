@@ -17,14 +17,14 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
     private readonly IResponseCacheService  _responseCacheService;
-    private readonly DefaultAvatarSettings _defaultAvatarSettings;
+    private readonly AppDefaultSettings _appDefaultSettings;
 
-    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<DefaultAvatarSettings> defaultAvatarConfig)
+    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<AppDefaultSettings> defaultAvatarConfig)
     {
         _patientProfileRepo = patientProfileRepo;
         _userInfoRepo = userInfoRepo;
         _responseCacheService = responseCacheService;
-        _defaultAvatarSettings = defaultAvatarConfig.Value;
+        _appDefaultSettings = defaultAvatarConfig.Value;
     }
 
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
@@ -72,7 +72,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        var avatar = Image.Of(_defaultAvatarSettings.AvatarId, _defaultAvatarSettings.AvatarUrl);
+        var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
         return UserInfo.Create(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, RoleType.Patient );
     }
 

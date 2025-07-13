@@ -1,0 +1,7 @@
+﻿namespace UserService.Contract.Common.Messages;
+
+public enum DoctorMessages
+{
+    [Message("Tạo bác sĩ thành công.", "DOCTOR_01")]
+    CreateDoctorSuccessfully,
+}
