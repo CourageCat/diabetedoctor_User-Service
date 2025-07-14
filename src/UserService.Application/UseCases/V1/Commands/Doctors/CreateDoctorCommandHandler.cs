@@ -33,6 +33,11 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
     public async Task<Result<Success>> Handle(CreateDoctorCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra request
+        var existingPhoneNumber = await _userInfoRepo.AnyAsync(
+            u => u.PhoneNumber == command.PhoneNumber, cancellationToken);
+
+        if (existingPhoneNumber)
+            return FailureFromMessage(DoctorErrors.PhoneNumberAlreadyExists);
         var hospitalStaffFound =
             await _hospitalStaffRepository.FindSingleAsync(staff => staff.UserId == command.HospitalStaffId,
                 cancellationToken);

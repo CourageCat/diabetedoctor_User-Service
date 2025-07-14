@@ -4,4 +4,6 @@ public enum DoctorMessages
 {
     [Message("Tạo bác sĩ thành công.", "DOCTOR_01")]
     CreateDoctorSuccessfully,
+    [Message("Số điện thoại đã được sử dụng.", "DOCTOR_02")]
+    PhoneNumberAlreadyExists,
 }
