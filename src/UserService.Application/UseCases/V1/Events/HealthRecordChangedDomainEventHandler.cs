@@ -36,11 +36,13 @@ public sealed class HealthRecordChangedDomainEventHandler
                 var httpClientFactory = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>();
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var healthRecordRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<HealthRecord, Guid>>();
-                var carePlanInstanceRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<CarePlanMeasurementInstance, Guid>>();
+                var carePlanInstanceRepo = scope.ServiceProvider
+                    .GetRequiredService<IRepositoryBase<CarePlanMeasurementInstance, Guid>>();
 
                 var patientRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<PatientProfile, Guid>>();
 
-                await HandleUpdateCarePlaneMark(httpClientFactory, healthRecord, unitOfWork, healthRecordRepo, carePlanInstanceRepo, cancellationToken);
+                await HandleUpdateCarePlaneMark(httpClientFactory, healthRecord, unitOfWork, healthRecordRepo,
+                    carePlanInstanceRepo, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -60,47 +62,47 @@ public sealed class HealthRecordChangedDomainEventHandler
         CancellationToken cancellationToken)
     {
         var existingHealthRecord = await healthRecordRepo.FindSingleAsync
-            (p => p.Id == healthRecord.Id,
+        (p => p.Id == healthRecord.Id,
             cancellationToken: cancellationToken);
 
         if (existingHealthRecord == null)
             throw new Exception("Health Record not existing");
 
-        var request = HandleGenerateAINote(healthRecord);
+        //var request = HandleGenerateAINote(healthRecord);
 
-        var json = JsonSerializer.Serialize(request, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
+        //var json = JsonSerializer.Serialize(request, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        //var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        var httpClient = httpClientFactory.CreateClient("AiService");
-        var response = await httpClient.PostAsync("analyze/analyze-measurement-note", content, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+        // var httpClient = httpClientFactory.CreateClient("AiService");
+        // var response = await httpClient.PostAsync("analyze/analyze-measurement-note", content, cancellationToken);
+        // response.EnsureSuccessStatusCode();
+        // var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+        //
+        // var measurementNoteDto = JsonSerializer.Deserialize<MeasurementNoteResponseDto>(responseContent, new JsonSerializerOptions
+        // {
+        //     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        //     PropertyNameCaseInsensitive = true,
+        //     Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+        // });
 
-        var measurementNoteDto = JsonSerializer.Deserialize<MeasurementNoteResponseDto>(responseContent, new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            PropertyNameCaseInsensitive = true,
-            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-        });
-
-        existingHealthRecord.UpdateAiNote(measurementNoteDto.FeedBack);
-        healthRecordRepo.Update(existingHealthRecord);
+        //existingHealthRecord.UpdateAiNote(measurementNoteDto.FeedBack);
+        //healthRecordRepo.Update(existingHealthRecord);
 
         if (healthRecord.RecordType == RecordType.BloodPressure || healthRecord.RecordType == RecordType.BloodGlucose)
         {
             var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
-             ? healthRecord.MeasuredAt
-             : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
+                ? healthRecord.MeasuredAt
+                : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
 
             var from = measuredAtUtc.AddHours(-1);
             var to = measuredAtUtc.AddHours(1);
 
             var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
-                        x.PatientProfileId == healthRecord.PatientProfileId &&
-                        x.RecordType == RecordType.BloodGlucose &&
-                        x.ScheduledAt >= from &&
-                        x.ScheduledAt <= to &&
-                        !x.IsCompleted, cancellationToken);
+                x.PatientProfileId == healthRecord.PatientProfileId &&
+                x.RecordType == healthRecord.RecordType &&
+                x.ScheduledAt >= from &&
+                x.ScheduledAt <= to &&
+                !x.IsCompleted, cancellationToken);
 
             if (carePlanInstance != null)
             {

@@ -103,8 +103,8 @@ public static class SeedData
         if (!context.CarePlanMeasurementInstances.Any())
         {
             context.CarePlanMeasurementInstances.AddRange(
-                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(0)),
-                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(15))
+                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(8)),
+                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(22))
             );
         }
 
