@@ -46,8 +46,8 @@ public sealed class GetCarePlanMeasurementQueryHandler
         var instances = rawInstances
             .Select(x => new CarePlanMeasurementItemDto(
                 RecordType: x.RecordType.ToEnum<RecordType, RecordEnum>(),
-                Period: x.Period,
-                Subtype: x.Subtype,
+                Period: x.Period.ToEnum<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
+                Subtype: x.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
                 Reason: x.Reason,
                 ScheduledAt: x.ScheduledAt,
                 MeasuredAt: x.MeasuredAt,

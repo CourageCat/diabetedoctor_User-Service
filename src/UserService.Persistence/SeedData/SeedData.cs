@@ -93,9 +93,9 @@ public static class SeedData
         
         if (!context.CarePlanMeasurements.Any())
         {
-            template1 = CarePlanMeasurementTemplate.Create(template1Id, patientId, RecordType.BloodGlucose, "buổi sáng",
-                "nhanh", "Theo dõi mức đường huyết khi đói");
-            template2 = CarePlanMeasurementTemplate.Create(template2Id, patientId, RecordType.BloodPressure, "trước khi ngủ",
+            template1 = CarePlanMeasurementTemplate.Create(template1Id, patientId, RecordType.BloodGlucose, HealthCarePlanPeriodType.MORNING,
+                HealthCarePlanSubTypeType.FASTING, "Theo dõi mức đường huyết khi đói");
+            template2 = CarePlanMeasurementTemplate.Create(template2Id, patientId, RecordType.BloodPressure, HealthCarePlanPeriodType.BEFORE_SLEEP,
                 null, "Kiểm tra huyết áp hàng ngày trước khi ngủ");
             context.CarePlanMeasurements.AddRange(template1, template2);
         }

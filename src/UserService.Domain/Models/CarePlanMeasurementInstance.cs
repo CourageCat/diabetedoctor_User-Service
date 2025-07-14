@@ -25,8 +25,8 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
 
     // Snapshot lại các trường quan trọng của Template gốc
     public RecordType RecordType { get; private set; }
-    public string Period { get; private set; } = default!;
-    public string? Subtype { get; private set; }
+    public HealthCarePlanPeriodType Period { get; private set; } = default!;
+    public HealthCarePlanSubTypeType? Subtype { get; private set; }
     public string? Reason { get; private set; }
 
     private CarePlanMeasurementInstance() { }

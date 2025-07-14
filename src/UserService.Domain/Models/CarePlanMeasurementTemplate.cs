@@ -3,8 +3,8 @@
 public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
 {
     public RecordType RecordType { get; private set; }       // Loại chỉ số: BloodGlucose, BloodPressure...
-    public string Period { get; private set; }               // Thời điểm đo: morning, before_sleep...
-    public string? Subtype { get; private set; }             // Ngữ cảnh: fasting, pre-lunch, etc.
+    public HealthCarePlanPeriodType Period { get; private set; }               // Thời điểm đo: morning, before_sleep...
+    public HealthCarePlanSubTypeType? Subtype { get; private set; }             // Ngữ cảnh: fasting, pre-lunch, etc.
     public string? Reason { get; private set; }              // Lý do đo (AI giải thích)
 
     public Guid PatientProfileId { get; private set; }
@@ -19,8 +19,8 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Guid id,
         Guid patientProfileId,
         RecordType recordType,
-        string period,
-        string? subtype,
+        HealthCarePlanPeriodType period,
+        HealthCarePlanSubTypeType? subtype,
         string? reason)
     {
         Id = id;
@@ -35,8 +35,8 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Guid id,
         Guid patientProfileId,
         RecordType recordType,
-        string period,
-        string? subtype,
+        HealthCarePlanPeriodType period,
+        HealthCarePlanSubTypeType? subtype,
         string? reason)
     {
         return new CarePlanMeasurementTemplate(
