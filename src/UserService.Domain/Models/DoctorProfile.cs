@@ -13,9 +13,6 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
     public UserInfo User { get; private set; } = null!;
     public HospitalProfile HospitalProfile { get; private set; } = default!;
     public HospitalStaff HospitalStaff { get; private set; } = default!;
-    
-    private readonly List<Media> _medias = [];
-    public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
 
     private DoctorProfile()
     {
@@ -50,11 +47,9 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
         Guid hospitalStaffId,
         int numberOfExperiences,
         DoctorPositionType position,
-        string introduction,
-        IEnumerable<Media> medias)
+        string introduction)
     {
         var doctorProfile =  new DoctorProfile(id, userId, hospitalProfileId, hospitalStaffId, numberOfExperiences, position, introduction);
-        doctorProfile._medias.AddRange(medias);
         return doctorProfile;
     }
     public static DoctorProfile CreateForSeedData

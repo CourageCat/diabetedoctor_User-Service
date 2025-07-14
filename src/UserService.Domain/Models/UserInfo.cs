@@ -13,11 +13,13 @@ public class UserInfo : AggregateRoot<Guid>
     public GenderType Gender { get; private set; }
     public RoleType Role { get; private set; }
     public bool IsActive { get; private set; }
-    public PatientProfile? PatientProfile { get; private set; } = null!;
-    public ModeratorProfile? ModeratorProfile { get; private set; } = null!;
-    public HospitalStaff? HospitalStaff { get; private set; } = null!;
-    public DoctorProfile? DoctorProfile { get; private set; } = null!;
-    public AdminProfile? AdminProfile { get; private set; } = null!;
+    public PatientProfile PatientProfile { get; private set; } = null!;
+    public ModeratorProfile ModeratorProfile { get; private set; } = null!;
+    public HospitalStaff HospitalStaff { get; private set; } = null!;
+    public DoctorProfile DoctorProfile { get; private set; } = null!;
+    public AdminProfile AdminProfile { get; private set; } = null!;
+    private readonly List<Media> _medias = [];
+    public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
     private UserInfo() { }
 
     public UserInfo(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, bool isActive, RoleType role)
@@ -37,7 +39,15 @@ public class UserInfo : AggregateRoot<Guid>
         IsDeleted = false;
     }
 
-    public static UserInfo Create(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
+    public static UserInfo Create(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role, IEnumerable<Media> medias)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);
+        userInfo._medias.AddRange(medias);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
+    public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);
         //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);

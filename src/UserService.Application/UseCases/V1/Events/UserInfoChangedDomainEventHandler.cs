@@ -18,6 +18,7 @@ public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEven
             FullName = Mapper.MapFullNameDto(notification.UserInfo.FullName),
             Avatar = notification.UserInfo.Avatar.ToString(),
             PhoneNumber = notification.UserInfo.PhoneNumber,
+            Email = notification.UserInfo.Email,
             HospitalId = notification.HospitalId,
             Role = (int)notification.Role,
         };

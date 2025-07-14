@@ -16,6 +16,5 @@ public record CreateDoctorCommand : ICommand<Success>
     public int NumberOfExperiences { get; init; }
     public DoctorPositionEnum Position { get; init; }
     public string Introduction { get; init; } = null!;
-    public IEnumerable<Guid> Images { get; init; } = null!;
     public Guid HospitalStaffId { get; init; }
 }

@@ -47,31 +47,19 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
         {
             return FailureFromMessage(MediaErrors.ImageNotFoundException);
         }
-
-        var doctorImagesFound =
-            (await _mediaRepository.FindAllAsync(image => command.Images.Contains(image.Id), cancellationToken))
-            .ToList();
-        if (doctorImagesFound.Count != command.Images.ToList().Count)
-        {
-            return FailureFromMessage(MediaErrors.ImagesNotFoundException);
-        }
-
-        var doctorImagesIds = doctorImagesFound.Select(x => x.Id).ToList();
+        
         // Bước 2: Tạo UserInfo
         var avatar = Image.Of(doctorAvatarFound.PublicId, doctorAvatarFound.PublicUrl);
-        var userInfo = CreateUserInfoFromCommand(command, command.PhoneNumber, avatar);
+        var userInfo = CreateUserInfoFromCommand(command, command.PhoneNumber, avatar, new List<Media>{doctorAvatarFound});
         _userInfoRepo.Add(userInfo);
 
         // Bước 3: Tạo DoctorProfile
-        doctorImagesFound.Add(doctorAvatarFound);
-        var doctorProfile = CreateDoctorProfileFromCommand(command, hospitalStaffFound.Id, hospitalStaffFound.HospitalProfileId, userInfo.Id,
-            doctorImagesFound);
+        var doctorProfile = CreateDoctorProfileFromCommand(command, hospitalStaffFound.Id, hospitalStaffFound.HospitalProfileId, userInfo.Id);
 
         // Bước 4: Lưu xuống Database
         _doctorProfileRepo.Add(doctorProfile);
-        // Cập nhật các hình của doctor thành đã được sử dụng
-        doctorImagesIds.Add(doctorAvatarFound.Id);
-        _mediaRepository.UpdateMany(media => doctorImagesIds.Contains(media.Id), setters => setters
+        // Cập nhật avatar của doctor thành đã được sử dụng
+        _mediaRepository.UpdateMany(media => media.Id == doctorAvatarFound.Id, setters => setters
             .SetProperty(p => p.IsUsed, true)
             .SetProperty(p => p.ExpiredAt, (DateTime?)null)
             .SetProperty(p => p.ModifiedDate, DateTime.UtcNow));
@@ -82,21 +70,20 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
             DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreateDoctorCommand command, string phoneNumber, Image avatar)
+    private UserInfo CreateUserInfoFromCommand(CreateDoctorCommand command, string phoneNumber, Image avatar, IEnumerable<Media> medias)
     {
         var userId = new UuidV7().Value;
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        return UserInfo.Create(userId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, RoleType.Doctor);
+        return UserInfo.Create(userId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, RoleType.Doctor, medias);
     }
 
     /// <summary>
     /// Tạo patientProfile
     /// </summary>
-    private DoctorProfile CreateDoctorProfileFromCommand(CreateDoctorCommand command, Guid hospitalStaffId, Guid hospitalId, Guid userId,
-        IEnumerable<Media> images)
+    private DoctorProfile CreateDoctorProfileFromCommand(CreateDoctorCommand command, Guid hospitalStaffId, Guid hospitalId, Guid userId)
     {
         // Chuyển đổi các enum từ command sang domain enum
         var position = command.Position.ToEnum<DoctorPositionEnum, DoctorPositionType>();
@@ -111,8 +98,7 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
             hospitalStaffId,
             command.NumberOfExperiences,
             position,
-            command.Introduction,
-            images
+            command.Introduction
         );
 
         return doctorProfile;

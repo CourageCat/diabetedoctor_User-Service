@@ -61,8 +61,10 @@ public sealed class HealthRecordChangedDomainEventHandler
         IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanRepo,
         CancellationToken cancellationToken)
     {
-        var existingHealthRecord = await healthRecordRepo.FindSingleAsync
-        (p => p.Id == healthRecord.Id,
+        var existingHealthRecord = await RetryUntilExistsAsync(
+            () => healthRecordRepo.FindSingleAsync(p => p.Id == healthRecord.Id, cancellationToken),
+            maxRetries: 5,
+            delayMs: 200,
             cancellationToken: cancellationToken);
 
         if (existingHealthRecord == null)
@@ -162,4 +164,27 @@ public sealed class HealthRecordChangedDomainEventHandler
 
         return request;
     }
+    
+    private async Task<T?> RetryUntilExistsAsync<T>(
+        Func<Task<T?>> fetchFunc,
+        int maxRetries = 5,
+        int delayMs = 200,
+        CancellationToken cancellationToken = default) where T : class
+    {
+        for (int attempt = 1; attempt <= maxRetries; attempt++)
+        {
+            var result = await fetchFunc();
+
+            if (result != null)
+                return result;
+
+            if (attempt < maxRetries)
+            {
+                await Task.Delay(delayMs, cancellationToken);
+            }
+        }
+
+        return null;
+    }
+
 }

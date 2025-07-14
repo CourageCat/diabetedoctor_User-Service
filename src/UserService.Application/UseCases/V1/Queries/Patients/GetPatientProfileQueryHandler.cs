@@ -11,40 +11,37 @@ public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
         CancellationToken cancellationToken)
     {
         var userFound =
-            await context.UserInfos.FirstOrDefaultAsync(user => user.Id == request.UserId, cancellationToken);
+            await context.UserInfos
+                .Include(user => user.PatientProfile)
+                .FirstOrDefaultAsync(user => user.Id == request.UserId, cancellationToken);
         if (userFound is null)
-        {
-            return Result.Failure<Success<PatientProfileResponse>>(PatientErrors.ProfileNotExist);
-        }
-        var patientFound = await context.PatientProfiles.FirstOrDefaultAsync(p => p.UserId == request.UserId, cancellationToken);
-        if (patientFound is null)
         {
             return Result.Failure<Success<PatientProfileResponse>>(PatientErrors.ProfileNotExist);
         }
 
         var diagnosisInfo = new DiagnosisInfoDto
         {
-            DiagnosisRecency = patientFound.DiagnosisInfo.DiagnosisRecency.ToEnum<DiagnosisRecencyType, DiagnosisRecencyEnum>(),
-            Year = patientFound.DiagnosisInfo.Year
+            DiagnosisRecency = userFound.PatientProfile.DiagnosisInfo.DiagnosisRecency.ToEnum<DiagnosisRecencyType, DiagnosisRecencyEnum>(),
+            Year = userFound.PatientProfile.DiagnosisInfo.Year
         };
 
         var diabetesCondition = new DiabetesConditionDto
         {
-            DiabetesType = patientFound.DiabetesCondition.DiabetesType.ToEnum<DiabetesType, DiabetesEnum>(),
-            Type2TreatmentMethod = patientFound.DiabetesCondition.Type2TreatmentMethod
+            DiabetesType = userFound.PatientProfile.DiabetesCondition.DiabetesType.ToEnum<DiabetesType, DiabetesEnum>(),
+            Type2TreatmentMethod = userFound.PatientProfile.DiabetesCondition.Type2TreatmentMethod
                 .ToEnumNullable<TreatmentMethodType, TreatmentMethodEnum>(),
-            ControlLevel = patientFound.DiabetesCondition.ControlLevel
+            ControlLevel = userFound.PatientProfile.DiabetesCondition.ControlLevel
                 .ToEnumNullable<ControlLevelType, ControlLevelEnum>(),
-            InsulinFrequency = patientFound.DiabetesCondition.InsulinFrequency
+            InsulinFrequency = userFound.PatientProfile.DiabetesCondition.InsulinFrequency
                 .ToEnumNullable<InsulinInjectionFrequencyType, InsulinInjectionFrequencyEnum>(),
-            HasComplications = patientFound.DiabetesCondition.HasComplications,
-            Complications = patientFound.DiabetesCondition.Complications
+            HasComplications = userFound.PatientProfile.DiabetesCondition.HasComplications,
+            Complications = userFound.PatientProfile.DiabetesCondition.Complications
                 .Select(complication => complication.ToEnum<ComplicationType, ComplicationEnum>()).ToList(),
-            OtherComplicationDescription = patientFound.DiabetesCondition.OtherComplicationDescription,
-            ExerciseFrequency = patientFound.DiabetesCondition.ExerciseFrequency
+            OtherComplicationDescription = userFound.PatientProfile.DiabetesCondition.OtherComplicationDescription,
+            ExerciseFrequency = userFound.PatientProfile.DiabetesCondition.ExerciseFrequency
                 .ToEnumNullable<ExerciseFrequencyType, ExerciseFrequencyEnum>(),
-            EatingHabit = patientFound.DiabetesCondition.EatingHabit.ToEnumNullable<EatingHabitType, EatingHabitEnum>(),
-            UsesAlcoholOrTobacco = patientFound.DiabetesCondition.UsesAlcoholOrTobacco
+            EatingHabit = userFound.PatientProfile.DiabetesCondition.EatingHabit.ToEnumNullable<EatingHabitType, EatingHabitEnum>(),
+            UsesAlcoholOrTobacco = userFound.PatientProfile.DiabetesCondition.UsesAlcoholOrTobacco
         };
         
 
@@ -55,10 +52,10 @@ public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
             FullName = userFound.DisplayName,
             DateOfBirth = userFound.DateOfBirth,
             Gender = userFound.Gender.ToEnum<GenderType, GenderEnum>(),
-            DiabetesType = patientFound.DiabetesType.ToEnum<DiabetesType, DiabetesEnum>(),
+            DiabetesType = userFound.PatientProfile.DiabetesType.ToEnum<DiabetesType, DiabetesEnum>(),
             DiagnosisInfo = diagnosisInfo,
             DiabetesCondition = diabetesCondition,
-            MedicalHistories = patientFound.MedicalHistories.Select(medicalHistory => medicalHistory.ToEnum<MedicalHistoryForDiabetesType, MedicalHistoryForDiabetesEnum>()),
+            MedicalHistories = userFound.PatientProfile.MedicalHistories.Select(medicalHistory => medicalHistory.ToEnum<MedicalHistoryForDiabetesType, MedicalHistoryForDiabetesEnum>()),
         };
         return Result.Success(new Success<PatientProfileResponse>(PatientMessages.GetPatientProfileSuccessfully.GetMessage().Code, PatientMessages.GetPatientProfileSuccessfully.GetMessage().Message, result));
     }

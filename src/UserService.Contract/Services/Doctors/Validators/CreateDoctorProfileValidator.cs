@@ -40,10 +40,6 @@ namespace UserService.Contract.Services.Doctors.Validators
             RuleFor(x => x.Introduction)
                 .NotEmpty()
                 .WithMessage("Thông tin giới thiệu không được để trống!");
-
-            RuleFor(x => x.Images)
-                .NotEmpty()
-                .WithMessage("Các hình ảnh về bác sĩ không được để trống!");
         }
     }
 }

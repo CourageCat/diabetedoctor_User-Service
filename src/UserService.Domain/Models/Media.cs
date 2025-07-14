@@ -12,12 +12,10 @@ public class Media : DomainEntity<Guid>
     
     public Guid? UserInfoId { get; private set; }
     public Guid? HospitalProfileId { get; private set; }
-    public Guid? DoctorProfileId { get; private set; }
     public UserInfo? UserInfo { get; private set; } = default!;
     
     public HospitalProfile? HospitalProfile { get; private set; } = default!;
     
-    public DoctorProfile? DoctorProfile { get; private set; } = default!;
 
     public static Media Create(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy)
     {
@@ -30,6 +28,23 @@ public class Media : DomainEntity<Guid>
             UploadedBy = uploadedBy,
             IsUsed = false,
             ExpiredAt = DateTime.UtcNow.AddHours(1),
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false
+        };
+    }
+    
+    public static Media CreateWithUsed(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy)
+    {
+        return new Media
+        {
+            Id = id,
+            PublicId = publicId,
+            PublicUrl = publicUrl,
+            Type = type,
+            UploadedBy = uploadedBy,
+            IsUsed = true,
+            ExpiredAt = null,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
@@ -67,23 +82,6 @@ public class Media : DomainEntity<Guid>
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false,
             HospitalProfileId = hospitalProfileId
-        };
-    }
-    
-    public static Media CreateForDoctorForSeedData(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy, Guid doctorProfileId)
-    {
-        return new Media
-        {
-            Id = id,
-            PublicId = publicId,
-            PublicUrl = publicUrl,
-            Type = type,
-            UploadedBy = uploadedBy,
-            IsUsed = true,
-            CreatedDate = DateTime.UtcNow,
-            ModifiedDate = DateTime.UtcNow,
-            IsDeleted = false,
-            DoctorProfileId = doctorProfileId
         };
     }
 

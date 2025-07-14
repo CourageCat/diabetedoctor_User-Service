@@ -67,24 +67,16 @@ public sealed class GetHealthRecordValuesQueryHandler
             hr.AssistantNote
         )).ToList();
         // Generate Response with null value for not found Record Type
-        AddNotFoundRecordTypeInHealthRecords(dtos);
+        AddNotFoundRecordTypeInHealthRecords(dtos, query.RecordTypes);
         return Result.Success(new Success<List<HealthRecordDto>>("", "", dtos));
     }
 
-    private void AddNotFoundRecordTypeInHealthRecords(List<HealthRecordDto> healthRecords)
+    private void AddNotFoundRecordTypeInHealthRecords(List<HealthRecordDto> healthRecords, List<RecordEnum> recordTypes)
     {
-        var listRecordTypes = new List<RecordEnum>()
+        var listRecordTypesNotFoundFromHealthRecords = recordTypes.Where(recordType => !healthRecords.Select(hr => hr.RecordType).ToList().Contains(recordType)).ToList();
+        listRecordTypesNotFoundFromHealthRecords.ForEach(recordType =>
         {
-            RecordEnum.BloodGlucose,
-            RecordEnum.BloodPressure,
-            RecordEnum.HbA1c,
-            RecordEnum.Height,
-            RecordEnum.Weight
-        };
-        var listRecordTypesNotFoundFromHealthRecords = listRecordTypes.Where(record => !healthRecords.Select(hr => hr.RecordType).ToList().Contains(record)).ToList();
-        listRecordTypesNotFoundFromHealthRecords.ForEach(record =>
-        {
-            healthRecords.Add(new HealthRecordDto(null, record));
+            healthRecords.Add(new HealthRecordDto(null, recordType));
         });
     }
 

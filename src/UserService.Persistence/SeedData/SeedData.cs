@@ -30,27 +30,27 @@ public static class SeedData
         if (!context.UserInfos.Any())
         {
             context.UserInfos.AddRange(
-                UserInfo.Create(moderatorGuidId, "moderator@diabetesdoctor.com", null,
+                UserInfo.CreateForSeedData(moderatorGuidId, "moderator@diabetesdoctor.com", null,
                     Image.Of("professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"),
                     FullName.Create("viên", "trị", "Quản"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Moderator),
-                UserInfo.Create(adminGuidId, "admin@diabetesdoctor.com", null,
+                UserInfo.CreateForSeedData(adminGuidId, "admin@diabetesdoctor.com", null,
                     Image.Of("admin_person_user_man_2839_tdcvdj",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1751550137/diabetesdoctor/admin_person_user_man_2839_tdcvdj.webp"),
                     FullName.Create("1", "", "Admin"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.SystemAdmin),
-                UserInfo.Create(hospitalStaffGuidId, "nhanvienA@diabetesdoctor.com", null,
+                UserInfo.CreateForSeedData(hospitalStaffGuidId, "nhanvienA@diabetesdoctor.com", null,
                     Image.Of("professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"),
                     FullName.Create("A", "viên", "Nhân"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.HospitalStaff),
-                UserInfo.Create(doctorGuidId, null, "0987654321",
+                UserInfo.CreateForSeedData(doctorGuidId, null, "0987654321",
                     Image.Of(
                         "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"),
                     FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
-                UserInfo.Create(patientGuidId, null, "+84999999998",
+                UserInfo.CreateForSeedData(patientGuidId, null, "+84999999998",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
@@ -103,8 +103,8 @@ public static class SeedData
         if (!context.CarePlanMeasurementInstances.Any())
         {
             context.CarePlanMeasurementInstances.AddRange(
-                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(8)),
-                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(22))
+                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(1)),
+                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(15))
             );
         }
 
@@ -165,14 +165,10 @@ public static class SeedData
                     "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif",
                     MediaType.Image, hospitalStaffGuidId, doctorGuidId),
-                Media.CreateForDoctorForSeedData(new UuidV7().Value,
-                    "1000_F_304453347_jLMpnPnZGKJDREdqg18lQszNOlAXjRkJ_wpnays",
-                    "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1000_F_304453347_jLMpnPnZGKJDREdqg18lQszNOlAXjRkJ_wpnays.jpg",
-                    MediaType.Image, hospitalStaffGuidId, doctorId),
-                Media.CreateForDoctorForSeedData(new UuidV7().Value,
-                    "ten-reasons-you-must-have-a-primary-care-doctor-1024x585_clv14g",
-                    "https://res.cloudinary.com/dc4eascme/image/upload/v1752353270/diabetesdoctor/ten-reasons-you-must-have-a-primary-care-doctor-1024x585_clv14g.webp",
-                    MediaType.Image, hospitalStaffGuidId, doctorId),
+                Media.CreateForUserInfoForSeedData(new UuidV7().Value,
+                    "1430453_lso7fr",
+                    "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png",
+                    MediaType.Image, patientGuidId, patientGuidId),
                 Media.CreateForHospitalForSeedData(new UuidV7().Value,
                     "1116_upfront_microhospital_BSW_n6a1ex",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp",
