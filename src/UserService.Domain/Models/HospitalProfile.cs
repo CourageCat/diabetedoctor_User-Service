@@ -21,7 +21,7 @@ public sealed class HospitalProfile : AggregateRoot<Guid>
     private readonly List<HospitalStaff> _hospitalStaffs = [];
     public IReadOnlyCollection<HospitalStaff> HospitalStaffs => _hospitalStaffs.AsReadOnly();
 
-    public HospitalProfile()
+    private HospitalProfile()
     {
         
     }

@@ -32,14 +32,14 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     private CarePlanMeasurementInstance() { }
 
     public static CarePlanMeasurementInstance Create(
+        Guid id,
         Guid patientProfileId,
         CarePlanMeasurementTemplate template,
-        DateTime scheduledAt,
-        Guid? id = null)
+        DateTime scheduledAt)
     {
         return new CarePlanMeasurementInstance
         {
-            Id = id ?? Guid.NewGuid(),
+            Id = id,
             PatientProfileId = patientProfileId,
             CarePlanMeasurementTemplateId = template.Id,
             RecordType = template.RecordType,

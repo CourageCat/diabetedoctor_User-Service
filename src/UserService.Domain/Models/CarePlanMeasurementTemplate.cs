@@ -32,20 +32,25 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
     }
 
     public static CarePlanMeasurementTemplate Create(
+        Guid id,
         Guid patientProfileId,
         RecordType recordType,
         string period,
         string? subtype,
-        string? reason,
-        Guid? id = null)
+        string? reason)
     {
         return new CarePlanMeasurementTemplate(
-            id ?? Guid.NewGuid(),
+            id,
             patientProfileId,
             recordType,
             period,
             subtype,
             reason
         );
+    }
+
+    public static CarePlanMeasurementTemplate CreateEmpty()
+    {
+        return new CarePlanMeasurementTemplate();
     }
 }

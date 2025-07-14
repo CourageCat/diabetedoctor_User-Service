@@ -18,6 +18,14 @@ public static class SeedData
         var hospitalStaffGuidId = Guid.Parse("785d54e6-92f6-4d06-9271-d2509a2c1e80");
         var doctorId = new UuidV7().Value;
         var doctorGuidId = Guid.Parse("9554b171-acdc-42c3-8dec-5d3aba44ca99");
+        var patientId = new UuidV7().Value;
+        var patientGuidId = Guid.Parse("83cc8e98-9a98-4c4b-93bd-fe6d2dc7f99c");
+        var template1Id = Guid.NewGuid();
+        var template2Id = Guid.NewGuid();
+        var template1 = CarePlanMeasurementTemplate.CreateEmpty();
+        var template2 = CarePlanMeasurementTemplate.CreateEmpty();
+        var instance1Id = Guid.NewGuid();
+        var instance2Id = Guid.NewGuid();
 
         if (!context.UserInfos.Any())
         {
@@ -41,7 +49,62 @@ public static class SeedData
                     Image.Of(
                         "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"),
-                    FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor)
+                    FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
+                UserInfo.Create(patientGuidId, null, "+84999999998",
+                    Image.Of(
+                        "1430453_lso7fr",
+                        "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
+                    FullName.Create("Quý", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    RoleType.Patient)
+            );
+        }
+
+        if (!context.PatientProfiles.Any())
+        {
+            var patientProfile = PatientProfile.Create(patientId, patientGuidId, DiabetesType.Type1,
+                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
+                    InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
+                    ControlLevelType.GoodControl, true,
+                    new List<ComplicationType> { ComplicationType.Eye, ComplicationType.Other }, "Không có",
+                    ExerciseFrequencyType.None, EatingHabitType.Normal, false));
+            var medicalHistories = new List<MedicalHistoryForDiabetesType>
+            {
+                MedicalHistoryForDiabetesType.HYPERTENSION,
+                MedicalHistoryForDiabetesType.CHRONIC_LIVER_DISEASE,
+                MedicalHistoryForDiabetesType.CARDIOVASCULAR_DISEASE,
+                MedicalHistoryForDiabetesType.DYSPLIPIDEMIA
+            };
+            foreach (var medicalHistory in medicalHistories)
+            {
+                patientProfile.AddMedicalHistory(medicalHistory);
+            }
+            
+            context.PatientProfiles.AddRange(patientProfile);
+        }
+
+        if (!context.HealthRecords.Any())
+        {
+            context.HealthRecords.AddRange(
+                HealthRecord.Create(patientId, RecordType.Weight, WeightValue.Of(60, "kg"), DateTime.UtcNow.AddDays(-3)),
+                HealthRecord.Create(patientId, RecordType.Weight, WeightValue.Of(61, "kg"), DateTime.UtcNow),
+                HealthRecord.Create(patientId, RecordType.Height, HeightValue.Of(172.5, "cm"), DateTime.UtcNow)
+            );
+        }
+        
+        if (!context.CarePlanMeasurements.Any())
+        {
+            template1 = CarePlanMeasurementTemplate.Create(template1Id, patientId, RecordType.BloodGlucose, "morning",
+                "fasting", "Monitor fasting glucose level");
+            template2 = CarePlanMeasurementTemplate.Create(template2Id, patientId, RecordType.BloodPressure, "before_sleep",
+                null, "Daily blood pressure check before sleep");
+            context.CarePlanMeasurements.AddRange(template1, template2);
+        }
+        
+        if (!context.CarePlanMeasurementInstances.Any())
+        {
+            context.CarePlanMeasurementInstances.AddRange(
+                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(0)),
+                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(15))
             );
         }
 
@@ -65,7 +128,8 @@ public static class SeedData
                     "https://benhvienA.com", "Thu Duc District, Ho Chi Minh City",
                     "Bệnh viện A là cơ sở y tế hiện đại với đội ngũ y bác sĩ chuyên môn cao.",
                     Image.Of("1116_upfront_microhospital_BSW_n6a1ex",
-                        "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp"), adminId));
+                        "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp"),
+                    adminId));
         }
 
         if (!context.HospitalStaffs.Any())

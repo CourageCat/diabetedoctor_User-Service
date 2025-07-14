@@ -100,7 +100,7 @@ public sealed class HealthRecordChangedDomainEventHandler
                         x.RecordType == RecordType.BloodGlucose &&
                         x.ScheduledAt >= from &&
                         x.ScheduledAt <= to &&
-                        !x.IsCompleted);
+                        !x.IsCompleted, cancellationToken);
 
             if (carePlanInstance != null)
             {
