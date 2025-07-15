@@ -22,9 +22,4 @@
 		<PackageReference Include="Scrutor" Version="6.1.0" />
 		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.8" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Services\Doctors\Queries\" />
-	  <Folder Include="Services\Doctors\Responses\" />
-	</ItemGroup>
 </Project>
