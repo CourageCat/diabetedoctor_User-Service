@@ -3,29 +3,37 @@ using UserService.Contract.Services.Doctors.Commands;
 
 namespace UserService.Contract.Services.Doctors.Validators
 {
-    public class UpdatePostValidator : AbstractValidator<CreateDoctorCommand>
+    public class CreateDoctorValidator : AbstractValidator<CreateDoctorCommand>
     {
-        public UpdatePostValidator()
+        public CreateDoctorValidator()
         {
-            RuleFor(x => x.PhoneNumber)
-                .NotEmpty().WithMessage("Số điện thoại không được để trống!")
-                .Matches(@"^(0\d{9}|\+84\d{9})$")
-                .WithMessage("Số điện thoại phải có 10 chữ số và bắt đầu bằng 0 hoặc +84.");
             RuleFor(x => x.FirstName)
                 .NotEmpty()
-                .WithMessage("Tên đầu không được để trống!");
+                .WithMessage("Không được để trống TÊN");
+            
+            RuleFor(x => x.MiddleName)
+                .NotEmpty()
+                .WithMessage("Không được để trống TÊN ĐỆM");
+            
             RuleFor(x => x.LastName)
                 .NotEmpty()
-                .WithMessage("Tên cuối không được để trống!");
+                .WithMessage("Không được để trống HỌ.");
+            
+            RuleFor(x => x.PhoneNumber)
+                .NotEmpty()
+                .WithMessage("Số điện thoại không được để trống!")
+                .Matches(@"^(0\d{9}|\+84\d{9})$")
+                .WithMessage("Số điện thoại phải có 10 chữ số và bắt đầu bằng 0 hoặc +84.");
+            
             RuleFor(x => x.DateOfBirth)
                 .NotEmpty()
                 .WithMessage("Ngày sinh không được để trống!");
 
             RuleFor(x => x.Gender)
-                .NotEmpty()
-                .WithMessage("Giới tính không được để trống!");
+                .IsInEnum()
+                .WithMessage("Giới tính không hợp lệ");
 
-            RuleFor(x => x.Avatar)
+            RuleFor(x => x.AvatarId)
                 .NotEmpty()
                 .WithMessage("Ảnh đại diện không được để trống!");
 
@@ -34,12 +42,12 @@ namespace UserService.Contract.Services.Doctors.Validators
                 .WithMessage("Số năm kinh nghiệm của bác sĩ không được để trống!");
             
             RuleFor(x => x.Position)
-                .NotEmpty()
+                .IsInEnum()
                 .WithMessage("Vị trí không được để trống!");
 
             RuleFor(x => x.Introduction)
                 .NotEmpty()
-                .WithMessage("Thông tin giới thiệu không được để trống!");
+                .WithMessage("Thông tin về bác sĩ không được để trống!");
         }
     }
 }

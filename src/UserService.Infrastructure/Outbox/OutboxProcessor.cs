@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using UserService.Domain.Abstractions;
 using UserService.Persistence;
 
 namespace UserService.Infrastructure.Outbox;

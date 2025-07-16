@@ -5,7 +5,6 @@ using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Settings;
 using DiagnosisInfo = UserService.Domain.ValueObjects.DiagnosisInfo;
-using MediaType = UserService.Domain.Enums.MediaType;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -43,8 +42,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             throw new Exception("Tài khoản đã tồn tại");
 
         var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
-        var medias = new List<Media>{Media.CreateWithUsed(new UuidV7().Value, avatar.PublicId, avatar.Url, MediaType.Image, command.UserId)};
-        var userInfo = CreateUserInfoFromCommand(command, phoneNumber,  avatar, medias);
+        var userInfo = CreateUserInfoFromCommand(command, phoneNumber,  avatar);
         _userInfoRepo.Add(userInfo);
 
         var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
@@ -69,13 +67,13 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar, IEnumerable<Media> medias)
+    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar)
     {
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        return UserInfo.Create(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, RoleType.Patient, medias);
+        return UserInfo.CreatePatient(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender);
     }
 
     /// <summary>

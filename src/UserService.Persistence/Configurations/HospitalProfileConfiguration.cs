@@ -1,6 +1,4 @@
-﻿using System.Text.Json;
-
-namespace UserService.Persistence.Configurations;
+﻿namespace UserService.Persistence.Configurations;
 
 public class HospitalProfileConfiguration
     : IEntityTypeConfiguration<HospitalProfile>

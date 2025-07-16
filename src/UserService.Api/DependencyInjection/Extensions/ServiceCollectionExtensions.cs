@@ -1,4 +1,7 @@
-﻿using UserService.Contract.Settings;
+﻿using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using UserService.Contract.Settings;
 
 namespace UserService.Api.DependencyInjection.Extensions;
 
@@ -14,7 +17,7 @@ public static class ServiceCollectionExtensions
             .Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
         return services;
     }
-
+    
     private static IServiceCollection AddSwaggerServices(this IServiceCollection services)
     {
         services

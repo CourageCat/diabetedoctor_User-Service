@@ -1,5 +1,5 @@
 ﻿using UserService.Contract.Common.DomainErrors;
-using UserService.Contract.DTOs.Doctor;
+using UserService.Contract.Enums.Doctor;
 using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
 using UserService.Contract.Services.Doctors.Responses;
@@ -10,32 +10,97 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
 {
     public async Task<Result<Success<PagedResult<DoctorResponse>>>> Handle(GetAllDoctorsByStaffQuery request, CancellationToken cancellationToken)
     {
-        var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == request.Filter.HospitalStaffId).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+        var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == request.HospitalStaffId && staff.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
         if (staffFound is null)
         {
             return Result.Failure<Success<PagedResult<DoctorResponse>>>(HospitalStaffErrors
-                .HospitalStaffNotFoundException);
+                .HospitalStaffNotFound);
         }
-        var doctorQuery = context.DoctorProfiles.Include(doctor => doctor.User).Include(doctor => doctor.HospitalProfile).AsQueryable();
-        var filteredDoctors = ApplyFilter(doctorQuery, request.Filter, staffFound.Id);
         
-        var totalCount = await filteredDoctors.CountAsync(cancellationToken: cancellationToken);
+        var doctorQuery = context.DoctorProfiles
+            .Include(doctor => doctor.User)
+            .Include(doctor => doctor.HospitalProfile)
+            .AsSplitQuery();
+        doctorQuery = ApplyFilter(doctorQuery, request.Filters, staffFound.HospitalProfileId);
+        
+        var totalCount = await doctorQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
         {
-            // Return empty List<PostResponse>
-            return Result.Success(new Success<PagedResult<DoctorResponse>>(DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code, DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message, new PagedResult<DoctorResponse>(new List<DoctorResponse>(), request.PageIndex, request.PageSize, 0, 0)));
+            var emptyResult = PagedResult<DoctorResponse>.CreateEmpty(request.Pagination.PageIndex, request.Pagination.PageSize);
+            return Result.Success(new Success<PagedResult<DoctorResponse>>(
+                DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
+                DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message, 
+                emptyResult));
         }
-        var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
-        var sortingDoctors = ApplySorting(filteredDoctors, request.SortType, request.IsSortAsc);
         
-        // Paging
-        // Paging values
-        var pageIndex = request.PageIndex <= 0 ? 1 : request.PageIndex;
-        var pageSize = request.PageSize <= 0 ? 10 : request.PageSize;
-        var skip = (pageIndex - 1) * pageSize;
-        var doctorsFound = await sortingDoctors
-            .Skip(skip)
-            .Take(pageSize)
+        doctorQuery = ApplySorting(doctorQuery, request.Filters);
+        var doctorQueryProjection = ApplyProjection(doctorQuery);
+        
+        var result = await PagedResult<DoctorResponse>.CreateAsync(doctorQueryProjection, request.Pagination.PageIndex, request.Pagination.PageSize, totalCount);
+        return Result.Success(new Success<PagedResult<DoctorResponse>>(
+            DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
+            DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message,
+            result));
+    }
+    
+    private IQueryable<DoctorProfile> ApplyFilter(IQueryable<DoctorProfile> query, GetAllDoctorsByStaffFilters filters, Guid hospitalId)
+    {
+        // Always filter out deleted doctors
+        query = query.Where(x => 
+            x.HospitalProfileId == hospitalId
+            && x.User.IsDeleted == false 
+            && x.IsDeleted == false);
+
+        // Search by name or introduction
+        if (!string.IsNullOrEmpty(filters.Search))
+        {
+            query = query.Where(x =>
+                x.User.DisplayName.ToLower().Contains(filters.Search.ToLower()) 
+                || x.User.DoctorProfile.Introduction.Contains(filters.Search));
+        }
+        
+        // Filter by Gender
+        if (filters.Gender != null)
+        {
+            var genderFilter = filters.Gender.Value.ToEnum<GenderEnum, GenderType>();
+            query = query.Where(x => x.User.Gender == genderFilter);
+        }
+        
+        // Filter by Position
+        if (filters.Position != null)
+        {
+            var position = filters.Position.Value.ToEnum<DoctorPositionEnum, DoctorPositionType>();
+            query = query.Where(x => x.Position == position);
+        }
+        
+        return query;
+    }
+    
+    private IQueryable<DoctorProfile> ApplySorting(IQueryable<DoctorProfile> query, GetAllDoctorsByStaffFilters filters)
+    {
+        var isAsc = filters.SortDirection == SortDirectionEnum.Asc;
+        query = filters.SortBy.ToLower() switch
+        {
+            "experiences" => isAsc 
+                ? query.OrderBy(x => x.NumberOfExperiences).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.NumberOfExperiences).ThenByDescending(x => x.Id),
+            "position" => isAsc 
+                ? query.OrderByDescending(x => x.Position).ThenByDescending(x => x.Id)
+                : query.OrderBy(x => x.Position).ThenByDescending(x => x.Id),
+            "date" => isAsc 
+                ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id) 
+                : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
+            _ => isAsc
+                ? query.OrderBy(x => x.User.FullName.FirstName).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.User.FullName.FirstName).ThenByDescending(x => x.Id),
+        };
+
+        return query;
+    }
+    
+    private IQueryable<DoctorResponse> ApplyProjection(IQueryable<DoctorProfile> query)
+    {
+        return query
             .Select(doctor => new DoctorResponse
             {
                 Id = doctor.UserId.ToString(),
@@ -43,76 +108,9 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 Avatar = doctor.User.Avatar.Url,
                 Name = doctor.User.DisplayName,
                 DateOfBirth = doctor.User.DateOfBirth,
-                Gender = doctor.User.Gender.ToEnum<GenderType, GenderEnum>(),
+                Gender = (GenderEnum)doctor.User.Gender,
                 NumberOfExperiences = doctor.NumberOfExperiences,
-                Position = doctor.Position.ToEnum<DoctorPositionType, DoctorPositionEnum>(),
-                Hospital = new HospitalDto
-                {
-                    Id = doctor.HospitalProfile.Id.ToString(),
-                    Name = doctor.HospitalProfile.Name,
-                    Thumbnail = doctor.HospitalProfile.Thumbnail.Url,
-                    PhoneNumber = doctor.HospitalProfile.PhoneNumber,
-                }
-            }).ToListAsync(cancellationToken: cancellationToken);
-        var result = PagedResult<DoctorResponse>.Create(doctorsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
-        return Result.Success(new Success<PagedResult<DoctorResponse>>(
-            DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
-            DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message, result));
-    }
-    
-    private IQueryable<Domain.Models.DoctorProfile> ApplyFilter(IQueryable<Domain.Models.DoctorProfile> query, Filter.DoctorFilter filter, Guid staffId)
-    {
-        // Always filter out deleted doctors
-        query = query.Where(x => x.User.IsDeleted != null && !x.User.IsDeleted.Value);
-
-        // Search by name or introduction
-        if (!string.IsNullOrEmpty(filter.SearchContent))
-        {
-            query = query.Where(x =>
-                x.User.DisplayName.Contains(filter.SearchContent) ||
-                x.User.DoctorProfile.Introduction.Contains(filter.SearchContent));
-        }
-        // Filter by Gender
-        if (filter.Gender != null)
-        {
-            var genderFilter = filter.Gender.Value.ToEnum<GenderEnum, GenderType>();
-            query = query.Where(x => x.User.Gender == genderFilter);
-        }
-        
-        // Filter by Position
-        if (filter.Position != null)
-        {
-            var positionFilter = filter.Position.Value.ToEnum<DoctorPositionEnum, DoctorPositionType>();
-            query = query.Where(x => x.Position == positionFilter);
-        }
-
-        // Filter by HospitalStaffId
-        if (filter.HospitalStaffId != null)
-        {
-            query = query.Where(x => x.HospitalStaffId == staffId);
-        }
-
-        // Filter by HospitalId
-        if (filter.HospitalId != null)
-        {
-            query = query.Where(x => x.HospitalProfileId == filter.HospitalId);
-        }
-
-        return query;
-    }
-    
-    private IQueryable<DoctorProfile> ApplySorting(IQueryable<DoctorProfile> query, SortType sortType, bool isSortAsc)
-    {
-
-        query = sortType switch
-        {
-            SortType.Name => isSortAsc ? query.OrderBy(x => x.User.FullName.FirstName) : query.OrderByDescending(x => x.User.FullName.FirstName),
-            SortType.NumberOfExperiences => isSortAsc ? query.OrderBy(x => x.NumberOfExperiences) : query.OrderByDescending(x => x.NumberOfExperiences),
-            SortType.Position => isSortAsc ? query.OrderBy(x => x.Position) : query.OrderByDescending(x => x.Position),
-            SortType.CreatedDate => isSortAsc ? query.OrderBy(x => x.CreatedDate) : query.OrderByDescending(x => x.CreatedDate),
-            _ => isSortAsc ? query.OrderBy(x => x.User.FullName.FirstName) : query.OrderByDescending(x => x.User.FullName.FirstName),
-        };
-
-        return query;
+                Position = (DoctorPositionEnum)doctor.Position
+            });
     }
 }

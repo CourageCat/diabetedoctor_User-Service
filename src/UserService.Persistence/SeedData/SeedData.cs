@@ -1,5 +1,4 @@
-﻿using System.Drawing;
-using UserService.Contract.Helpers;
+﻿using UserService.Contract.Helpers;
 using UserService.Domain.ValueObjects;
 using Image = UserService.Domain.ValueObjects.Image;
 

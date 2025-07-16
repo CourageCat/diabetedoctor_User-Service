@@ -1,6 +1,4 @@
-﻿using UserService.Domain.Events;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public class UserInfo : AggregateRoot<Guid>
 {
@@ -39,14 +37,23 @@ public class UserInfo : AggregateRoot<Guid>
         IsDeleted = false;
     }
 
-    public static UserInfo Create(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role, IEnumerable<Media> medias)
+    public static UserInfo CreatePatient(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender)
     {
-        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);
-        userInfo._medias.AddRange(medias);
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Patient);
         //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
         //userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
+    
+    public static UserInfo CreateDoctor(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Doctor);
+        userInfo._medias.Add(media);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
+    
     public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);

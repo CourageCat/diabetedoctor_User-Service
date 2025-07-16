@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Enums;
+﻿namespace UserService.Contract.Enums.Doctor;
 
 public enum DoctorPositionEnum
 {
