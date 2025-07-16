@@ -8,7 +8,6 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
     public string Introduction { get; private set; } = null!;
     
     public Guid HospitalProfileId { get; private set; }
-    
     public Guid HospitalStaffId { get; private set; }
     public UserInfo User { get; private set; } = null!;
     public HospitalProfile HospitalProfile { get; private set; } = default!;

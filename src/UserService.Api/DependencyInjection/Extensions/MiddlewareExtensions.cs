@@ -8,7 +8,11 @@ public static class MiddlewareExtensions
 
         app.UseHttpsRedirection();
 
-        app.MapCarter();
+        // app.MapCarter();
+        
+        // app.UseAuthentication();
+        //
+        // app.UseAuthorization();
 
         app.UseMiddleware<ExceptionHandlingMiddleware>()
          .UseMiddleware<RequireRoleMiddleware>();

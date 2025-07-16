@@ -8,7 +8,7 @@ public class DomainEntity<TKey> : IDomainEntity
 
     public DateTime? ModifiedDate { get; set; }
     public string? UpdatedBy { get; set; }
-    public bool? IsDeleted { get; set; }
+    public bool IsDeleted { get; set; }
     /// <summary>
     /// True if domain entity has an identity
     /// </summary>

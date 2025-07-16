@@ -1,4 +1,6 @@
-﻿namespace UserService.Contract.DTOs.Doctor;
+﻿using UserService.Contract.Enums.Doctor;
+
+namespace UserService.Contract.DTOs.Doctor;
 
 public sealed record CreateDoctorProfileRequestDto
 {

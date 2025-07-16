@@ -1,15 +1,9 @@
-﻿using System.Text.RegularExpressions;
-using UserService.Contract.Attributes;
-using UserService.Contract.Common.Filters;
-using UserService.Contract.DTOs;
-using UserService.Contract.DTOs.Doctor;
-using UserService.Contract.Enums;
+﻿using UserService.Contract.Attributes;
+using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Doctors.Commands;
+using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
-using static UserService.Contract.Services.Doctors.Filters.Filter;
-using UserService.Contract.Services.Patients.Commands;
-using UserService.Contract.Services.Patients.Queries;
 using UserService.Presentation.Extensions;
 
 namespace UserService.Presentation.Endpoints.V1;
@@ -39,33 +33,22 @@ public static class DoctorEndpoint
        IUserContext context,
        [FromBody] CreateDoctorCommand request)
     {
-        // Sửa lại
-        var userId = context.UserId;
-        var command = request with { HospitalStaffId = userId is not null ? Guid.Parse(userId) : Guid.Empty };
-
+        _ = Guid.TryParse(context.UserId, out var userId);
+        var command = request with { HospitalStaffId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
-    private static async Task<IResult> HandleGetAllDoctorsByStaffAsync(ISender sender, IUserContext context, [AsParameters] GetAllDoctorsRequestDto request,
-        [AsParameters] QueryPageIndex paging)
+    private static async Task<IResult> HandleGetAllDoctorsByStaffAsync(ISender sender, IUserContext context, 
+        [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
+        [AsParameters] GetAllDoctorsByStaffFilters filters)
     {
-        var userId = context.UserId;
-        var filterParams = new DoctorFilter
+        _ = Guid.TryParse(context.UserId, out var userId);
+        var query = new GetAllDoctorsByStaffQuery()
         {
-            SearchContent = request.SearchContent,
-            Gender = request.Gender,
-            Position = request.Position,
-            HospitalStaffId = userId != null ? Guid.Parse(userId) : Guid.Empty,
-            HospitalId = request.HospitalId,
-        };
-        var query = new GetAllDoctorsByStaffQuery
-        {
-            PageIndex = paging.PageIndex,
-            PageSize = paging.PageSize,
-            Filter = filterParams,
-            IsSortAsc = paging.IsSortAsc,
-            SortType = request.SortType,
+            HospitalStaffId = userId,
+            Pagination = offsetPaginationRequest,
+            Filters = filters
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
