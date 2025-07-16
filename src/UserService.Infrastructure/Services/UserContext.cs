@@ -15,9 +15,9 @@ public class UserContext : IUserContext
         _httpContextAccessor = accessor;
     }
 
-    // public string? UserId => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Id"].ToString();
-    // public string? Role => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Roles"].ToString();
+    public string? UserId => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Id"].ToString();
+    public string? Role => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Roles"].ToString();
     
-    public string? UserId => _user.FindFirstValue("UserId") ?? string.Empty;
-    public string? Role => _user.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    // public string? UserId => _user.FindFirstValue("UserId") ?? string.Empty;
+    // public string? Role => _user.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 }
