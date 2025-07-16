@@ -7,6 +7,8 @@ public sealed class AdminProfile : AggregateRoot<Guid>
 
     private readonly List<HospitalStaff> _hospitalStaffs = [];
     public IReadOnlyCollection<HospitalStaff> HospitalStaffs => _hospitalStaffs.AsReadOnly();
+    private readonly List<HospitalProfile> _hospitalProfiles = [];
+    public IReadOnlyCollection<HospitalProfile> HospitalProfiles => _hospitalProfiles.AsReadOnly();
 
     private AdminProfile(
         Guid id,

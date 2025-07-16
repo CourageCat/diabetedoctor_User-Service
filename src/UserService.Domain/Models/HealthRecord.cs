@@ -42,6 +42,9 @@ public sealed class HealthRecord : DomainEntity<Guid>
         MeasuredAt = measuredAt;
         PersonNote = note?.Trim();
         AssistantNote = assistantNote?.Trim();
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
     }
 
     public static HealthRecord Create(Guid patientId, RecordType recordType, HealthRecordValue recordValue, DateTime measuredAt, string? personNote = null, string? assistantNote = null, Guid? id = null)
