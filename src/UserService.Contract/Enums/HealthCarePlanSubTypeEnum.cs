@@ -1,4 +1,4 @@
-﻿namespace UserService.Domain.Enums;
+﻿namespace UserService.Contract.Enums;
 
 public enum HealthCarePlanSubTypeEnum
 {

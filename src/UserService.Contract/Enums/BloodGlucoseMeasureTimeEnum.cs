@@ -9,5 +9,7 @@ public enum BloodGlucoseMeasureTimeEnum
     BeforeMeal,
 
     [Description("Sau bữa ăn")]
-    AfterMeal
+    AfterMeal,
+    [Description("Trước khi ngủ")]
+    BeforeBed
 }
