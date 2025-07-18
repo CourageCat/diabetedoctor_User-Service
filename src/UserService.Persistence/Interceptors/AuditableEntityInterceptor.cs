@@ -1,5 +1,7 @@
-﻿namespace UserService.Persistence.Interceptors;
-public sealed class AuditableEntityInterceptor
+﻿using UserService.Contract.Infrastructure;
+
+namespace UserService.Persistence.Interceptors;
+public sealed class AuditableEntityInterceptor(IUserContext userContext)
     : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -18,16 +20,19 @@ public sealed class AuditableEntityInterceptor
     {
         if (context == null) return;
         var date = DateTime.UtcNow;
+        var userId = userContext.UserId;
         foreach (var entry in context.ChangeTracker.Entries<IDomainEntity>())
         {
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.CreatedDate = date;
+                entry.Entity.CreatedBy = userId;
             }
 
             if (entry.State == EntityState.Added || entry.State == EntityState.Modified || entry.HasChangedOwnedEntities())
             {
                 entry.Entity.ModifiedDate = date;
+                entry.Entity.UpdatedBy = userId;
             }
         }
     }

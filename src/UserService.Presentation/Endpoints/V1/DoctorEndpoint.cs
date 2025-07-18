@@ -18,36 +18,21 @@ public static class DoctorEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         
         group.DisableAntiforgery();
-
-
-        group.MapPost("", HandleCreateDoctorProfileAsync)
-              .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
-        group.MapGet("/staff", HandleGetAllDoctorsByStaffAsync)
-            .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
+        
+        group.MapGet("", HandleGetAllDoctorsAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
         
         return builder;
     }
-
-    private static async Task<IResult> HandleCreateDoctorProfileAsync(
-       ISender sender,
-       IUserContext context,
-       [FromBody] CreateDoctorCommand request)
-    {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var command = request with { HospitalStaffId = userId };
-        var result = await sender.Send(command);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
     
-    private static async Task<IResult> HandleGetAllDoctorsByStaffAsync(ISender sender, IUserContext context, 
-        [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
-        [AsParameters] GetAllDoctorsByStaffFilters filters)
+    private static async Task<IResult> HandleGetAllDoctorsAsync(ISender sender, IUserContext context, 
+        [AsParameters] CursorPaginationRequest cursorPaginationRequest,
+        [AsParameters] GetAllDoctorsFilter filters)
     {
         _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllDoctorsByStaffQuery()
+        var query = new GetAllDoctorsQuery
         {
-            HospitalStaffId = userId,
-            Pagination = offsetPaginationRequest,
+            Pagination = cursorPaginationRequest,
             Filters = filters
         };
         var result = await sender.Send(query);

@@ -4,9 +4,9 @@ using UserService.Contract.Services.Doctors.Responses;
 
 namespace UserService.Contract.Services.Doctors.Queries;
 
-public record GetAllDoctorsByStaffQuery : IQuery<Success<PagedResult<DoctorResponse>>>
+public record GetAllDoctorsByStaffQuery : IQuery<Success<OffsetPagedResult<DoctorResponse>>>
 {
     public Guid HospitalStaffId { get; init; }
     public OffsetPaginationRequest Pagination { get; init; } = null!;
-    public GetAllDoctorsByStaffFilters Filters { get; init; } = null!;
+    public GetAllDoctorsByStaffFilter Filter { get; init; } = null!;
 }

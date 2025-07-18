@@ -24,8 +24,6 @@ public sealed class HospitalStaff : AggregateRoot<Guid>
         UserId = userId;
         HospitalProfileId = hospitalProfileId;
         AdminProfileId = adminProfileId;
-        CreatedDate = DateTime.UtcNow;
-        ModifiedDate = DateTime.UtcNow;
         IsDeleted = false;
     }
 
