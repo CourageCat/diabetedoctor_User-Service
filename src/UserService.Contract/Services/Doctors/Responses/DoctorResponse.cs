@@ -14,6 +14,7 @@ public record DoctorResponse
     public int NumberOfExperiences { get; init; }
     public DoctorPositionEnum Position { get;  init; }
     public string Introduction { get; private set; } = null!;
+    public DateTime? CreatedDate { get; init; }
     public HospitalDto? Hospital { get; init; } = null!;
     
 }

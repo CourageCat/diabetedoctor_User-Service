@@ -84,14 +84,14 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 ? query.OrderBy(x => x.NumberOfExperiences).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.NumberOfExperiences).ThenByDescending(x => x.Id),
             "position" => isAsc 
-                ? query.OrderByDescending(x => x.Position).ThenByDescending(x => x.Id)
-                : query.OrderBy(x => x.Position).ThenByDescending(x => x.Id),
+                ? query.OrderBy(x => x.Position).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.Position).ThenByDescending(x => x.Id),
             "date" => isAsc 
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id) 
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
             _ => isAsc
-                ? query.OrderBy(x => x.User.FullName.FirstName).ThenByDescending(x => x.Id)
-                : query.OrderByDescending(x => x.User.FullName.FirstName).ThenByDescending(x => x.Id),
+                ? query.OrderBy(x => x.User.FullName.LastName).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.User.FullName.LastName).ThenByDescending(x => x.Id),
         };
 
         return query;
@@ -109,7 +109,8 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 DateOfBirth = doctor.User.DateOfBirth,
                 Gender = (GenderEnum)doctor.User.Gender,
                 NumberOfExperiences = doctor.NumberOfExperiences,
-                Position = (DoctorPositionEnum)doctor.Position
+                Position = (DoctorPositionEnum)doctor.Position,
+                CreatedDate = doctor.CreatedDate ?? null
             });
     }
 }
