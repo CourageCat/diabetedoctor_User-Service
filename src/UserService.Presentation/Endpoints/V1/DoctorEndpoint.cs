@@ -21,7 +21,8 @@ public static class DoctorEndpoint
         
         group.MapGet("", HandleGetAllDoctorsAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
-        
+        group.MapGet("{doctorId}", HandleGetDoctorByIdAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
         return builder;
     }
     
@@ -34,6 +35,17 @@ public static class DoctorEndpoint
         {
             Pagination = cursorPaginationRequest,
             Filters = filters
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetDoctorByIdAsync(ISender sender, IUserContext context, 
+        Guid doctorId)
+    {
+        var query = new GetDoctorByIdQuery
+        {
+            DoctorId = doctorId
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

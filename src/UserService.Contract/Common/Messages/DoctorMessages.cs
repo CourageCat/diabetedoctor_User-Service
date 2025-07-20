@@ -8,4 +8,8 @@ public enum DoctorMessages
     PhoneNumberAlreadyExists,
     [Message("Danh sách bác sĩ: ", "DOCTOR_03")]
     GetAllDoctorsSuccessfully,
+    [Message("Thông tin chi tiết của bác sĩ ", "DOCTOR_04")]
+    GetDoctorByIdSuccessfully,
+    [Message("Không tìm thấy bác sĩ! ", "DOCTOR_05")]
+    DoctorNotFoundException,
 }

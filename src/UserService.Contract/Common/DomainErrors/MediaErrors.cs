@@ -8,6 +8,6 @@ public static class MediaErrors
         MediaMessage.FileNotFoundException.GetMessage().Message);
     public static readonly Error ImagesNotFoundException = Error.NotFound(MediaMessage.FilesNotFoundException.GetMessage().Code,
         MediaMessage.FilesNotFoundException.GetMessage().Message);
-    public static readonly Error UploadImagesFailedException = Error.NotFound(MediaMessage.UploadFilesFailedException.GetMessage().Code,
+    public static readonly Error UploadImagesFailedException = Error.Conflict(MediaMessage.UploadFilesFailedException.GetMessage().Code,
         MediaMessage.UploadFilesFailedException.GetMessage().Message);
 }
