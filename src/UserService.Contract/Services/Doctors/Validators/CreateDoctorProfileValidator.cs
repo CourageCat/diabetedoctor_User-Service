@@ -38,7 +38,7 @@ namespace UserService.Contract.Services.Doctors.Validators
                 .WithMessage("Ảnh đại diện không được để trống!");
 
             RuleFor(x => x.NumberOfExperiences)
-                .NotEmpty()
+                .NotNull()
                 .WithMessage("Số năm kinh nghiệm của bác sĩ không được để trống!");
             
             RuleFor(x => x.Position)
