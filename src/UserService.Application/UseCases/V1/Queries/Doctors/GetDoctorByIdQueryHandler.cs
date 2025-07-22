@@ -16,7 +16,7 @@ public sealed class GetDoctorByIdQueryHandler(ApplicationDbContext context)
             .FirstOrDefaultAsync(doctor => doctor.UserId == request.DoctorId, cancellationToken: cancellationToken);
         if (doctorFound is null)
         {
-            return Result.Failure<Success<DoctorResponse>>(DoctorErrors.DoctorNotFoundException);
+            return Result.Failure<Success<DoctorResponse>>(DoctorErrors.DoctorNotFound);
         }
 
         var result = new DoctorResponse

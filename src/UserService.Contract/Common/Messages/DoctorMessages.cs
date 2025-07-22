@@ -2,14 +2,17 @@
 
 public enum DoctorMessages
 {
-    [Message("Tạo bác sĩ thành công.", "DOCTOR_01")]
+    [Message("Tạo bác sĩ thành công.", "doctor_01")]
     CreateDoctorSuccessfully,
-    [Message("Số điện thoại đã được sử dụng.", "DOCTOR_02")]
-    PhoneNumberAlreadyExists,
-    [Message("Danh sách bác sĩ: ", "DOCTOR_03")]
+    [Message("Danh sách bác sĩ: ", "doctor_02")]
     GetAllDoctorsSuccessfully,
-    [Message("Thông tin chi tiết của bác sĩ ", "DOCTOR_04")]
+    [Message("Thông tin chi tiết của bác sĩ ", "doctor_03")]
     GetDoctorByIdSuccessfully,
-    [Message("Không tìm thấy bác sĩ! ", "DOCTOR_05")]
-    DoctorNotFoundException,
+    
+    [Message("Số điện thoại đã được sử dụng!", "doctor_error_01")]
+    PhoneNumberAlreadyExists,
+    [Message("Không tìm thấy bác sĩ nào!", "doctor_error_02")]
+    DoctorsNotFound,
+    [Message("Không tìm thấy bác sĩ!", "doctor_error_03")]
+    DoctorNotFound,
 }

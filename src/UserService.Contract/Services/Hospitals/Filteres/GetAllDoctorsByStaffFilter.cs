@@ -1,6 +1,6 @@
 using UserService.Contract.Enums.Doctor;
 
-namespace UserService.Contract.Services.Doctors.Filters;
+namespace UserService.Contract.Services.Hospitals.Filteres;
 
 public record GetAllDoctorsByStaffFilter
 {

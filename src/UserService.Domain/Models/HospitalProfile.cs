@@ -1,4 +1,6 @@
-﻿namespace UserService.Domain.Models;
+﻿using UserService.Domain.Events;
+
+namespace UserService.Domain.Models;
 
 public sealed class HospitalProfile : AggregateRoot<Guid>
 {
@@ -53,6 +55,25 @@ public sealed class HospitalProfile : AggregateRoot<Guid>
 
     // Tạo thông tin
     public static HospitalProfile Create
+    (Guid id, 
+        string name,
+        string email,
+        string phoneNumber,
+        string website,
+        string address,
+        string introduction,
+        Image thumbnail,
+        Guid adminProfileId,
+        IEnumerable<Media> medias)
+    {
+        var hospitalProfile =  new HospitalProfile(id, name, email, phoneNumber, website, address, introduction, thumbnail, adminProfileId);
+        hospitalProfile._medias.AddRange(medias);
+        //var domainEvent = HospitalProfileCreatedDomainEvent.Create(hospitalProfile);
+        //hospitalProfile.AddDomainEvent(domainEvent);
+        return hospitalProfile;
+    }
+    
+    public static HospitalProfile CreateForSeedData
     (Guid id, 
         string name,
         string email,

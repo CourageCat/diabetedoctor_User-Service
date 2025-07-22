@@ -22,8 +22,7 @@ public sealed class HealthRecord : DomainEntity<Guid>
     public string? AssistantNote { get; private set; }
 
     // Lịch đo đường huyết từng ngày
-    private readonly List<CarePlanMeasurementInstance> _carePlanMeasurementInstances = [];
-    public IReadOnlyCollection<CarePlanMeasurementInstance> CarePlanMeasurementInstances => _carePlanMeasurementInstances.AsReadOnly();
+    public CarePlanMeasurementInstance? CarePlanMeasurementInstance { get; private set; } = null!;
 
     private HealthRecord() { }
 

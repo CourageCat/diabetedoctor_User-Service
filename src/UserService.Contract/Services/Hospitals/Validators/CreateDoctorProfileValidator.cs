@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using UserService.Contract.Services.Doctors.Commands;
+using UserService.Contract.Services.Hospitals.Commands;
 
-namespace UserService.Contract.Services.Doctors.Validators
+namespace UserService.Contract.Services.Hospitals.Validators
 {
     public class CreateDoctorValidator : AbstractValidator<CreateDoctorCommand>
     {
@@ -24,7 +24,7 @@ namespace UserService.Contract.Services.Doctors.Validators
                 .WithMessage("Số điện thoại không được để trống!")
                 .Matches(@"^(0\d{9}|\+84\d{9})$")
                 .WithMessage("Số điện thoại phải có 10 chữ số và bắt đầu bằng 0 hoặc +84.");
-            
+
             RuleFor(x => x.DateOfBirth)
                 .NotEmpty()
                 .WithMessage("Ngày sinh không được để trống!");

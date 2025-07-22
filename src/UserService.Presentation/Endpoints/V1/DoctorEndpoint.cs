@@ -1,7 +1,6 @@
 ﻿using UserService.Contract.Attributes;
 using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
-using UserService.Contract.Services.Doctors.Commands;
 using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
 using UserService.Presentation.Extensions;
@@ -20,7 +19,7 @@ public static class DoctorEndpoint
         group.DisableAntiforgery();
         
         group.MapGet("", HandleGetAllDoctorsAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
+            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "Moderator"));
         group.MapGet("{doctorId}", HandleGetDoctorByIdAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
         return builder;
@@ -30,7 +29,7 @@ public static class DoctorEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllDoctorsFilter filters)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
+        //_ = Guid.TryParse(context.UserId, out var userId);
         var query = new GetAllDoctorsQuery
         {
             Pagination = cursorPaginationRequest,

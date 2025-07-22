@@ -9,9 +9,9 @@ public record UserInfoCreatedDomainEvent(Guid Id, UserInfo UserInfo, RoleType Ro
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.Patient);
     }
-    public static UserInfoCreatedDomainEvent CreateDoctor(UserInfo userInfo)
+    public static UserInfoCreatedDomainEvent CreateDoctor(UserInfo userInfo, Guid hospitalId)
     {
         var id = new UuidV7().Value;
-        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.Doctor);
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.Doctor, hospitalId);
     }
 }

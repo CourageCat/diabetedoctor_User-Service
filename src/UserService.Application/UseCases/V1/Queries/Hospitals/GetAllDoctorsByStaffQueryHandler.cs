@@ -1,10 +1,10 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Enums.Doctor;
-using UserService.Contract.Services.Doctors.Filters;
-using UserService.Contract.Services.Doctors.Queries;
 using UserService.Contract.Services.Doctors.Responses;
+using UserService.Contract.Services.Hospitals.Filteres;
+using UserService.Contract.Services.Hospitals.Queries;
 
-namespace UserService.Application.UseCases.V1.Queries.Doctors;
+namespace UserService.Application.UseCases.V1.Queries.Hospitals;
 
 public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext context) : IQueryHandler<GetAllDoctorsByStaffQuery, Success<OffsetPagedResult<DoctorResponse>>>
 {

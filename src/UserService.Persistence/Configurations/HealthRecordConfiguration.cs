@@ -17,5 +17,10 @@ public class HealthRecordConfiguration
                 v => JsonSerializer.Serialize(v, v.GetType(), JsonSettings.Polymorphic),
                 v => JsonSerializer.Deserialize<HealthRecordValue>(v, JsonSettings.Polymorphic)!
             );
+
+        builder
+            .HasOne(u => u.CarePlanMeasurementInstance)
+            .WithOne(p => p.HealthRecord)
+            .HasForeignKey<CarePlanMeasurementInstance>(p => p.HealthRecordId);
     }
 }

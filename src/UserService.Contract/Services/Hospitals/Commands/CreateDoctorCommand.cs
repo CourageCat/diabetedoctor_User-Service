@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Enums.Doctor;
 
-namespace UserService.Contract.Services.Doctors.Commands;
+namespace UserService.Contract.Services.Hospitals.Commands;
 
 /// <summary>
 /// Command tạo mới hồ sơ bệnh nhân tiểu đường, bao gồm thông tin cá nhân, chẩn đoán, điều kiện điều trị và tiền sử.

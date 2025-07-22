@@ -4,6 +4,6 @@ namespace UserService.Contract.Common.DomainErrors;
 
 public static class HospitalStaffErrors
 {
-    public static readonly Error HospitalStaffNotFound = Error.NotFound(HospitalStaffMessage.HospitalStaffNotFound.GetMessage().Code,
-        HospitalStaffMessage.HospitalStaffNotFound.GetMessage().Message);
+    public static readonly Error HospitalStaffNotFound = Error.NotFound(HospitalStaffMessages.HospitalStaffNotFound.GetMessage().Code,
+        HospitalStaffMessages.HospitalStaffNotFound.GetMessage().Message);
 }

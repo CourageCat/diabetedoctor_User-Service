@@ -33,7 +33,7 @@ public sealed class UploadFilesCommandHandler : ICommandHandler<UploadFilesComma
             var imageUploaded = await _mediaService.UploadFileAsync(fileImage, mediaType);
             if (imageUploaded.Error != null)
             {
-                return Result.Failure<Success<IEnumerable<MediaResponse>>>(MediaErrors.UploadImagesFailedException);
+                return Result.Failure<Success<IEnumerable<MediaResponse>>>(MediaErrors.UploadImagesFailed);
             }
 
             var mediaTypeInDomain = mediaType switch
@@ -51,7 +51,7 @@ public sealed class UploadFilesCommandHandler : ICommandHandler<UploadFilesComma
 
 
         return Result.Success(new Success<IEnumerable<MediaResponse>>(
-            MediaMessage.UploadFilesSuccessfully.GetMessage().Code,
-            MediaMessage.UploadFilesSuccessfully.GetMessage().Message, result));
+            MediaMessages.UploadFilesSuccessfully.GetMessage().Code,
+            MediaMessages.UploadFilesSuccessfully.GetMessage().Message, result));
     }
 }

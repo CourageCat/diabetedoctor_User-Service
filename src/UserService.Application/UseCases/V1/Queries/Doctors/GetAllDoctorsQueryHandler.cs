@@ -27,15 +27,14 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
 
         doctorQuery = ApplyFilter(doctorQuery, request.Filters, cursorValues);
         doctorQuery = ApplySorting(doctorQuery, request.Filters);
-        //var doctorQueryProjection = ApplyProjection(doctorQuery);
         var doctorFoundAfterPagination = await doctorQuery.Take(request.Pagination.PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = doctorFoundAfterPagination.Count > request.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
             doctorFoundAfterPagination.RemoveRange(request.Pagination.PageSize, doctorFoundAfterPagination.Count - request.Pagination.PageSize);
-            var lastPost = doctorFoundAfterPagination.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastPost, request.Filters.SortBy)}|{lastPost.Id}"));
+            var lastDoctor = doctorFoundAfterPagination.ToList()[^1];
+            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, request.Filters.SortBy)}|{lastDoctor.Id}"));
         }
         var doctorProjection = ApplyProjection(doctorFoundAfterPagination).ToList();
         var result = CursorPagedResult<DoctorResponse>.Create(doctorProjection, request.Pagination.PageSize, nextCursor, hasNext);

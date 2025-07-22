@@ -23,7 +23,7 @@ public sealed class DeleteFilesCommandHandler : ICommandHandler<DeleteFilesComma
                 cancellationToken)).ToList();
         if (imagesFound.Count == 0)
         {
-            return Result.Failure<Success>(MediaErrors.ImagesNotFoundException);
+            return Result.Failure<Success>(MediaErrors.ImagesNotFound);
         }
 
         var publicIds = imagesFound.Select(x => x.PublicId).ToArray();
@@ -31,7 +31,7 @@ public sealed class DeleteFilesCommandHandler : ICommandHandler<DeleteFilesComma
         _mediaRepository.RemoveMultiple(imagesFound);
         var resultDeletedImage = await _mediaService.DeleteFilesAsync(publicIds);
 
-        return Result.Success(new Success(MediaMessage.DeleteFilesSuccessfully.GetMessage().Message,
-            MediaMessage.DeleteFilesSuccessfully.GetMessage().Code));
+        return Result.Success(new Success(MediaMessages.DeleteFilesSuccessfully.GetMessage().Message,
+            MediaMessages.DeleteFilesSuccessfully.GetMessage().Code));
     }
 }

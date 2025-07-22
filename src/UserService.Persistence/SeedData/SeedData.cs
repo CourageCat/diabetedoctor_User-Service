@@ -123,7 +123,7 @@ public static class SeedData
         if (!context.HospitalProfiles.Any())
         {
             context.HospitalProfiles.AddRange(
-                HospitalProfile.Create(hospitalId, "Bệnh viện A", "benhvienA@diabetesdoctor.com", "0123123456",
+                HospitalProfile.CreateForSeedData(hospitalId, "Bệnh viện A", "benhvienA@diabetesdoctor.com", "0123123456",
                     "https://benhvienA.com", "Thu Duc District, Ho Chi Minh City",
                     "Bệnh viện A là cơ sở y tế hiện đại với đội ngũ y bác sĩ chuyên môn cao.",
                     Image.Of("1116_upfront_microhospital_BSW_n6a1ex",

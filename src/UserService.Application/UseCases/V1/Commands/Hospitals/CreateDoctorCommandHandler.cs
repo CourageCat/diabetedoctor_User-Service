@@ -1,8 +1,8 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Enums.Doctor;
-using UserService.Contract.Services.Doctors.Commands;
+using UserService.Contract.Services.Hospitals.Commands;
 
-namespace UserService.Application.UseCases.V1.Commands.Doctors;
+namespace UserService.Application.UseCases.V1.Commands.Hospitals;
 
 /// <summary>
 /// Xử lý việc tạo hồ sơ bệnh nhân từ lệnh đầu vào, bao gồm tạo thông tin bệnh nhân, tình trạng tiểu đường,
@@ -45,12 +45,12 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
             await _mediaRepository.FindSingleAsync(image => image.Id == command.AvatarId, cancellationToken);
         if (doctorAvatarFound is null)
         {
-            return FailureFromMessage(MediaErrors.ImageNotFoundException);
+            return FailureFromMessage(MediaErrors.ImageNotFound);
         }
         
         // Bước 2: Tạo UserInfo
         var avatar = Image.Of(doctorAvatarFound.PublicId, doctorAvatarFound.PublicUrl);
-        var userInfo = CreateUserInfoFromCommand(command, command.PhoneNumber, avatar, doctorAvatarFound);
+        var userInfo = CreateUserInfoFromCommand(command, command.PhoneNumber, avatar, doctorAvatarFound, hospitalStaffFound.HospitalProfileId);
         _userInfoRepo.Add(userInfo);
 
         // Bước 3: Tạo DoctorProfile
@@ -69,14 +69,14 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
             DoctorMessages.CreateDoctorSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreateDoctorCommand command, string phoneNumber, Image avatar, Media media)
+    private UserInfo CreateUserInfoFromCommand(CreateDoctorCommand command, string phoneNumber, Image avatar, Media media, Guid hospitalId)
     {
         var userId = new UuidV7().Value;
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        return UserInfo.CreateDoctor(userId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, media);
+        return UserInfo.CreateDoctor(userId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, media, hospitalId);
     }
 
     /// <summary>
