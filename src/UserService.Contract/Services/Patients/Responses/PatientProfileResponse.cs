@@ -2,6 +2,7 @@
 
 public record PatientProfileResponse
 {
+    public string Id { get; init; } = null!;
     public string PhoneNumber { get; init; } = null!;
     public string Avatar { get; init; } = null!;
     public string FullName { get; init; } = null!;

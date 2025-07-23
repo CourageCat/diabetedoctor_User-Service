@@ -1,39 +1,39 @@
 ﻿using UserService.Contract.Common.DomainErrors;
-using UserService.Contract.Services.Hospitals.Filteres;
-using UserService.Contract.Services.Hospitals.Queries;
+using UserService.Contract.Services.Admins.Filters;
+using UserService.Contract.Services.Admins.Queries;
 using UserService.Contract.Services.Hospitals.Responses;
 
-namespace UserService.Application.UseCases.V1.Queries.Hospitals;
+namespace UserService.Application.UseCases.V1.Queries.Admins;
 
 public sealed class GetAllHospitalsByAdminQueryHandler(ApplicationDbContext context) : IQueryHandler<GetAllHospitalsByAdminQuery, Success<OffsetPagedResult<HospitalResponse>>>
 {
-    public async Task<Result<Success<OffsetPagedResult<HospitalResponse>>>> Handle(GetAllHospitalsByAdminQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<OffsetPagedResult<HospitalResponse>>>> Handle(GetAllHospitalsByAdminQuery query, CancellationToken cancellationToken)
     {
-        var staffFound = await context.AdminProfiles.Where(admin => admin.UserId == request.AdminId && admin.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
-        if (staffFound is null)
+        var adminFound = await context.AdminProfiles.Where(admin => admin.UserId == query.AdminId && admin.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+        if (adminFound is null)
         {
-            return Result.Failure<Success<OffsetPagedResult<HospitalResponse>>>(AdminErrors
+            return FailureFromMessage(AdminErrors
                 .AdminNotFound);
         }
         
         var hospitalQuery = context.HospitalProfiles
             .AsSplitQuery();
-        hospitalQuery = ApplyFilter(hospitalQuery, request.Filter, staffFound.Id);
+        hospitalQuery = ApplyFilter(hospitalQuery, query.Filter, adminFound.Id);
         
         var totalCount = await hospitalQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
         {
-            var emptyResult = OffsetPagedResult<HospitalResponse>.CreateEmpty(request.Pagination.PageIndex, request.Pagination.PageSize);
+            var emptyResult = OffsetPagedResult<HospitalResponse>.CreateEmpty(query.Pagination.PageIndex, query.Pagination.PageSize);
             return Result.Success(new Success<OffsetPagedResult<HospitalResponse>>(
                 HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Code,
                 HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Message, 
                 emptyResult));
         }
         
-        hospitalQuery = ApplySorting(hospitalQuery, request.Filter);
+        hospitalQuery = ApplySorting(hospitalQuery, query.Filter);
         var hospitalQueryProjection = ApplyProjection(hospitalQuery);
         
-        var result = await OffsetPagedResult<HospitalResponse>.CreateAsync(hospitalQueryProjection, request.Pagination.PageIndex, request.Pagination.PageSize, totalCount);
+        var result = await OffsetPagedResult<HospitalResponse>.CreateAsync(hospitalQueryProjection, query.Pagination.PageIndex, query.Pagination.PageSize, totalCount);
         return Result.Success(new Success<OffsetPagedResult<HospitalResponse>>(
             HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Code,
             HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Message,
@@ -61,9 +61,9 @@ public sealed class GetAllHospitalsByAdminQueryHandler(ApplicationDbContext cont
     private IQueryable<HospitalProfile> ApplySorting(IQueryable<HospitalProfile> query, GetAllHospitalsByAdminFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        query = filter.SortBy.ToLower() switch
+        query = filter.SortBy switch
         {
-            "date" => isAsc 
+            "createdDate" => isAsc 
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id) 
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
             _ => isAsc
@@ -88,5 +88,10 @@ public sealed class GetAllHospitalsByAdminQueryHandler(ApplicationDbContext cont
                 Thumbnail = hospital.Thumbnail.Url,
                 CreatedDate = hospital.CreatedDate,
             });
+    }
+    
+    private static Result<Success<OffsetPagedResult<HospitalResponse>>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<OffsetPagedResult<HospitalResponse>>>(error);
     }
 }

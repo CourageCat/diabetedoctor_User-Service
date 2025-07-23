@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Services.Hospitals.Commands;
+﻿namespace UserService.Contract.Services.Admins.Commands;
 
 public record CreateHospitalCommand : ICommand<Success>
 {

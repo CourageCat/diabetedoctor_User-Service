@@ -16,14 +16,14 @@ public sealed class DeleteFilesCommandHandler : ICommandHandler<DeleteFilesComma
         _mediaRepository = mediaRepository;
     }
 
-    public async Task<Result<Success>> Handle(DeleteFilesCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(DeleteFilesCommand command, CancellationToken cancellationToken)
     {
         var imagesFound =
-            (await _mediaRepository.FindAllAsync(image => request.ImageIds.Contains(image.Id.ToString()),
+            (await _mediaRepository.FindAllAsync(image => command.ImageIds.Contains(image.Id.ToString()),
                 cancellationToken)).ToList();
         if (imagesFound.Count == 0)
         {
-            return Result.Failure<Success>(MediaErrors.ImagesNotFound);
+            return FailureFromMessage(MediaErrors.ImagesNotFound);
         }
 
         var publicIds = imagesFound.Select(x => x.PublicId).ToArray();
@@ -33,5 +33,10 @@ public sealed class DeleteFilesCommandHandler : ICommandHandler<DeleteFilesComma
 
         return Result.Success(new Success(MediaMessages.DeleteFilesSuccessfully.GetMessage().Message,
             MediaMessages.DeleteFilesSuccessfully.GetMessage().Code));
+    }
+    
+    private static Result<Success> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success>(error);
     }
 }

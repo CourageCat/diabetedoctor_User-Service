@@ -11,7 +11,7 @@ namespace UserService.Application.UseCases.V1.Queries.Doctors;
 public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
     : IQueryHandler<GetAllDoctorsQuery, Success<CursorPagedResult<DoctorResponse>>>
 {
-    public async Task<Result<Success<CursorPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsQuery request,
+    public async Task<Result<Success<CursorPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsQuery query,
         CancellationToken cancellationToken)
     {
         var doctorQuery = context.DoctorProfiles
@@ -19,25 +19,25 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
             .Include(doctor => doctor.HospitalProfile)
             .AsSplitQuery();
         var cursorValues = new List<string>();
-        if (request.Pagination.Cursor != null)
+        if (query.Pagination.Cursor != null)
         {
-            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(request.Pagination.Cursor));
+            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(query.Pagination.Cursor));
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
 
-        doctorQuery = ApplyFilter(doctorQuery, request.Filters, cursorValues);
-        doctorQuery = ApplySorting(doctorQuery, request.Filters);
-        var doctorFoundAfterPagination = await doctorQuery.Take(request.Pagination.PageSize + 1).ToListAsync(cancellationToken);
-        var hasNext = doctorFoundAfterPagination.Count > request.Pagination.PageSize;
+        doctorQuery = ApplyFilter(doctorQuery, query.Filters, cursorValues);
+        doctorQuery = ApplySorting(doctorQuery, query.Filters);
+        var doctorFoundAfterPagination = await doctorQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
+        var hasNext = doctorFoundAfterPagination.Count > query.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
-            doctorFoundAfterPagination.RemoveRange(request.Pagination.PageSize, doctorFoundAfterPagination.Count - request.Pagination.PageSize);
+            doctorFoundAfterPagination.RemoveRange(query.Pagination.PageSize, doctorFoundAfterPagination.Count - query.Pagination.PageSize);
             var lastDoctor = doctorFoundAfterPagination.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, request.Filters.SortBy)}|{lastDoctor.Id}"));
+            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, query.Filters.SortBy)}|{lastDoctor.Id}"));
         }
         var doctorProjection = ApplyProjection(doctorFoundAfterPagination).ToList();
-        var result = CursorPagedResult<DoctorResponse>.Create(doctorProjection, request.Pagination.PageSize, nextCursor, hasNext);
+        var result = CursorPagedResult<DoctorResponse>.Create(doctorProjection, query.Pagination.PageSize, nextCursor, hasNext);
         return Result.Success(new Success<CursorPagedResult<DoctorResponse>>(
             DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
             DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message,
@@ -97,7 +97,7 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
                         }
                     }
                 }
-                else if (filter.SortBy.ToLower().Equals("date"))
+                else if (filter.SortBy.ToLower().Equals("createdDate"))
                 {
                     var isParseFirstCursorValueSuccess =
                         DateTime.TryParse(cursorValues[0], out DateTime createdDateInCursor);
@@ -114,6 +114,46 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
                             query = query.Where(x =>
                                 x.CreatedDate < createdDateInCursor ||
                                 (x.CreatedDate == createdDateInCursor && x.Id < idInCursor));
+                        }
+                    }
+                }
+                else if (filter.SortBy.ToLower().Equals("dateOfBirth"))
+                {
+                    var isParseFirstCursorValueSuccess =
+                        DateTime.TryParse(cursorValues[0], out DateTime dateOfBirthInCursor);
+                    if (isParseFirstCursorValueSuccess)
+                    {
+                        if (isAsc)
+                        {
+                            query = query.Where(x =>
+                                x.User.DateOfBirth > dateOfBirthInCursor ||
+                                (x.User.DateOfBirth == dateOfBirthInCursor && x.Id > idInCursor));
+                        }
+                        else
+                        {
+                            query = query.Where(x =>
+                                x.User.DateOfBirth < dateOfBirthInCursor ||
+                                (x.User.DateOfBirth == dateOfBirthInCursor && x.Id < idInCursor));
+                        }
+                    }
+                }
+                else if (filter.SortBy.ToLower().Equals("gender"))
+                {
+                    var isParseFirstCursorValueSuccess =
+                        Enum.TryParse(cursorValues[0], out GenderType genderInCursor);
+                    if (isParseFirstCursorValueSuccess)
+                    {
+                        if (isAsc)
+                        {
+                            query = query.Where(x =>
+                                x.User.Gender > genderInCursor ||
+                                (x.User.Gender == genderInCursor && x.Id > idInCursor));
+                        }
+                        else
+                        {
+                            query = query.Where(x =>
+                                x.User.Gender < genderInCursor ||
+                                (x.User.Gender == genderInCursor && x.Id < idInCursor));
                         }
                     }
                 }
@@ -140,7 +180,7 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
         {
             query = query.Where(x =>
                 x.User.DisplayName.ToLower().Contains(filter.Search.ToLower())
-                || x.User.DoctorProfile.Introduction.Contains(filter.Search));
+                || x.Introduction.Contains(filter.Search));
         }
 
         // Filter by Gender
@@ -169,7 +209,7 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
     private IQueryable<DoctorProfile> ApplySorting(IQueryable<DoctorProfile> query, GetAllDoctorsFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        query = filter.SortBy.ToLower() switch
+        query = filter.SortBy switch
         {
             "experiences" => isAsc
                 ? query.OrderBy(x => x.NumberOfExperiences).ThenByDescending(x => x.Id)
@@ -177,9 +217,15 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
             "position" => isAsc
                 ? query.OrderBy(x => x.Position).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Position).ThenByDescending(x => x.Id),
-            "date" => isAsc
+            "createdDate" => isAsc
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
+            "dateOfBirth" => isAsc 
+                ? query.OrderBy(x => x.User.DateOfBirth).ThenByDescending(x => x.Id) 
+                : query.OrderByDescending(x => x.User.DateOfBirth).ThenByDescending(x => x.Id),
+            "gender" => isAsc 
+                ? query.OrderBy(x => x.User.Gender).ThenByDescending(x => x.Id) 
+                : query.OrderByDescending(x => x.User.Gender).ThenByDescending(x => x.Id),
             _ => isAsc
                 ? query.OrderBy(x => x.User.FullName.LastName).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.User.FullName.LastName).ThenByDescending(x => x.Id),
@@ -216,11 +262,18 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
     {
         var result = sortBy switch
         {
-            "experiences" => doctor.Id.ToString(),
+            "experiences" => doctor.NumberOfExperiences.ToString(),
             "position" => doctor.Position.ToString(),
-            "date" => doctor.CreatedDate.ToString()!,
+            "createdDate" => doctor.CreatedDate.ToString()!,
+            "dateOfBirth" => doctor.User.DateOfBirth.ToString(),
+            "gender" => doctor.User.Gender.ToString(),
             _ => doctor.User.FullName.LastName,
         };
         return result;
+    }
+    
+    private static Result<Success<CursorPagedResult<DoctorResponse>>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<CursorPagedResult<DoctorResponse>>>(error);
     }
 }

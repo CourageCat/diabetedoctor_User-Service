@@ -1,7 +1,7 @@
 ﻿using UserService.Contract.Common.DomainErrors;
-using UserService.Contract.Services.Hospitals.Commands;
+using UserService.Contract.Services.Admins.Commands;
 
-namespace UserService.Application.UseCases.V1.Commands.Hospitals;
+namespace UserService.Application.UseCases.V1.Commands.Admins;
 
 public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospitalCommand, Success>
 {
@@ -16,38 +16,38 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         _mediaRepository = mediaRepository;
     }
 
-    public async Task<Result<Success>> Handle(CreateHospitalCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateHospitalCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra request
-        var hospitalEmailFound = await _hospitalRepository.AnyAsync(hospital => hospital.Email == request.Email, cancellationToken);
+        var hospitalEmailFound = await _hospitalRepository.AnyAsync(hospital => hospital.Email == command.Email, cancellationToken);
         if (hospitalEmailFound)
         {
-            return Result.Failure<Success>(HospitalErrors.EmailAlreadyExists);
+            return FailureFromMessage(HospitalErrors.EmailAlreadyExists);
         }
-        var phoneNumberFound = await _hospitalRepository.AnyAsync(hospital => hospital.PhoneNumber == request.PhoneNumber, cancellationToken);
+        var phoneNumberFound = await _hospitalRepository.AnyAsync(hospital => hospital.PhoneNumber == command.PhoneNumber, cancellationToken);
         if (phoneNumberFound)
         {
-            return Result.Failure<Success>(HospitalErrors.PhoneNumberAlreadyExists);
+            return FailureFromMessage(HospitalErrors.PhoneNumberAlreadyExists);
         }
-        var adminFound = await _adminRepository.FindSingleAsync(admin => admin.UserId == request.AdminId, cancellationToken);
+        var adminFound = await _adminRepository.FindSingleAsync(admin => admin.UserId == command.AdminId, cancellationToken);
         if (adminFound is null)
         {
-            return Result.Failure<Success>(AdminErrors.AdminNotFound);
+            return FailureFromMessage(AdminErrors.AdminNotFound);
         }
-        var hospitalThumbnailFound = await _mediaRepository.FindSingleAsync(media => media.Id == request.Thumbnail,  cancellationToken);
+        var hospitalThumbnailFound = await _mediaRepository.FindSingleAsync(media => media.Id == command.Thumbnail,  cancellationToken);
         if (hospitalThumbnailFound is null)
         {
-            return Result.Failure<Success>(MediaErrors.ImageNotFound);
+            return FailureFromMessage(MediaErrors.ImageNotFound);
         }
-        var hospitalImagesFound = (await _mediaRepository.FindAllAsync(media => request.Images.Contains(media.Id), cancellationToken)).ToList();
-        if (hospitalImagesFound.Count != request.Images.Count)
+        var hospitalImagesFound = (await _mediaRepository.FindAllAsync(media => command.Images.Contains(media.Id), cancellationToken)).ToList();
+        if (hospitalImagesFound.Count != command.Images.Count)
         {
-            return Result.Failure<Success>(MediaErrors.ImagesNotFound);
+            return FailureFromMessage(MediaErrors.ImagesNotFound);
         }
         // Bước 2: Tạo HospitalProfile
         var thumbnail = Image.Of(hospitalThumbnailFound.PublicId, hospitalThumbnailFound.PublicUrl);
         hospitalImagesFound.Add(hospitalThumbnailFound);
-        var hospitalProfile = CreateHospitalProfileFromCommand(request, adminFound.Id, thumbnail, hospitalImagesFound);
+        var hospitalProfile = CreateHospitalProfileFromCommand(command, adminFound.Id, thumbnail, hospitalImagesFound);
         
         // Bước 4: Lưu xuống Database
         _hospitalRepository.Add(hospitalProfile);
@@ -88,5 +88,10 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         );
 
         return doctorProfile;
+    }
+    
+    private static Result<Success> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success>(error);
     }
 }

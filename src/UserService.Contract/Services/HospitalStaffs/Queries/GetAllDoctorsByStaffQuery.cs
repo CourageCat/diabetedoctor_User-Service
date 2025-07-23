@@ -1,8 +1,8 @@
 ﻿using UserService.Contract.Common.Pagination;
 using UserService.Contract.Services.Doctors.Responses;
-using UserService.Contract.Services.Hospitals.Filteres;
+using UserService.Contract.Services.HospitalStaffs.Filters;
 
-namespace UserService.Contract.Services.Hospitals.Queries;
+namespace UserService.Contract.Services.HospitalStaffs.Queries;
 
 public record GetAllDoctorsByStaffQuery : IQuery<Success<OffsetPagedResult<DoctorResponse>>>
 {

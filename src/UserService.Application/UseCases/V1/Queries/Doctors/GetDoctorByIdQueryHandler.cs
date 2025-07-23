@@ -9,14 +9,14 @@ namespace UserService.Application.UseCases.V1.Queries.Doctors;
 public sealed class GetDoctorByIdQueryHandler(ApplicationDbContext context)
     : IQueryHandler<GetDoctorByIdQuery, Success<DoctorResponse>>
 {
-    public async Task<Result<Success<DoctorResponse>>> Handle(GetDoctorByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<DoctorResponse>>> Handle(GetDoctorByIdQuery query, CancellationToken cancellationToken)
     {
         var doctorFound = await context.DoctorProfiles.Include(doctor => doctor.User)
             .Include(doctorProfile => doctorProfile.HospitalProfile)
-            .FirstOrDefaultAsync(doctor => doctor.UserId == request.DoctorId, cancellationToken: cancellationToken);
+            .FirstOrDefaultAsync(doctor => doctor.UserId == query.DoctorId, cancellationToken: cancellationToken);
         if (doctorFound is null)
         {
-            return Result.Failure<Success<DoctorResponse>>(DoctorErrors.DoctorNotFound);
+            return FailureFromMessage(DoctorErrors.DoctorNotFound);
         }
 
         var result = new DoctorResponse
@@ -44,5 +44,10 @@ public sealed class GetDoctorByIdQueryHandler(ApplicationDbContext context)
             DoctorMessages.GetDoctorByIdSuccessfully.GetMessage().Code,
             DoctorMessages.GetDoctorByIdSuccessfully.GetMessage().Message,
             result));
+    }
+    
+    private static Result<Success<DoctorResponse>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<DoctorResponse>>(error);
     }
 }

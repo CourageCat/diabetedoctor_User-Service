@@ -1,4 +1,4 @@
-﻿namespace UserService.Contract.Services.Hospitals.Filteres;
+﻿namespace UserService.Contract.Services.Admins.Filters;
 
 public record GetAllHospitalsByAdminFilter
 {

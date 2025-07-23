@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using UserService.Contract.Services.Hospitals.Commands;
+using UserService.Contract.Services.HospitalStaffs.Commands;
 
 namespace UserService.Contract.Services.Hospitals.Validators
 {
@@ -10,10 +10,6 @@ namespace UserService.Contract.Services.Hospitals.Validators
             RuleFor(x => x.FirstName)
                 .NotEmpty()
                 .WithMessage("Không được để trống TÊN");
-            
-            RuleFor(x => x.MiddleName)
-                .NotEmpty()
-                .WithMessage("Không được để trống TÊN ĐỆM");
             
             RuleFor(x => x.LastName)
                 .NotEmpty()

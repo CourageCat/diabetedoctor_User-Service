@@ -8,30 +8,30 @@ namespace UserService.Application.UseCases.V1.Queries.Hospitals;
 
 public sealed class GetAllHospitalsQueryHandler(ApplicationDbContext context) : IQueryHandler<GetAllHospitalsQuery, Success<CursorPagedResult<HospitalResponse>>>
 {
-    public async Task<Result<Success<CursorPagedResult<HospitalResponse>>>> Handle(GetAllHospitalsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<CursorPagedResult<HospitalResponse>>>> Handle(GetAllHospitalsQuery query, CancellationToken cancellationToken)
     {
         var hospitalQuery = context.HospitalProfiles
             .AsSplitQuery();
         var cursorValues = new List<string>();
-        if (request.Pagination.Cursor != null)
+        if (query.Pagination.Cursor != null)
         {
-            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(request.Pagination.Cursor));
+            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(query.Pagination.Cursor));
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
 
-        hospitalQuery = ApplyFilter(hospitalQuery, request.Filters, cursorValues);
-        hospitalQuery = ApplySorting(hospitalQuery, request.Filters);
-        var hospitalFoundAfterPagination = await hospitalQuery.Take(request.Pagination.PageSize + 1).ToListAsync(cancellationToken);
-        var hasNext = hospitalFoundAfterPagination.Count > request.Pagination.PageSize;
+        hospitalQuery = ApplyFilter(hospitalQuery, query.Filters, cursorValues);
+        hospitalQuery = ApplySorting(hospitalQuery, query.Filters);
+        var hospitalFoundAfterPagination = await hospitalQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
+        var hasNext = hospitalFoundAfterPagination.Count > query.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
-            hospitalFoundAfterPagination.RemoveRange(request.Pagination.PageSize, hospitalFoundAfterPagination.Count - request.Pagination.PageSize);
+            hospitalFoundAfterPagination.RemoveRange(query.Pagination.PageSize, hospitalFoundAfterPagination.Count - query.Pagination.PageSize);
             var lastHospital = hospitalFoundAfterPagination.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastHospital, request.Filters.SortBy)}|{lastHospital.Id}"));
+            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastHospital, query.Filters.SortBy)}|{lastHospital.Id}"));
         }
         var hospitalProjection = ApplyProjection(hospitalFoundAfterPagination).ToList();
-        var result = CursorPagedResult<HospitalResponse>.Create(hospitalProjection, request.Pagination.PageSize, nextCursor, hasNext);
+        var result = CursorPagedResult<HospitalResponse>.Create(hospitalProjection, query.Pagination.PageSize, nextCursor, hasNext);
         return Result.Success(new Success<CursorPagedResult<HospitalResponse>>(
             HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Code,
             HospitalMessages.GetAllHospitalsSuccessfully.GetMessage().Message,
@@ -101,9 +101,9 @@ public sealed class GetAllHospitalsQueryHandler(ApplicationDbContext context) : 
     private IQueryable<HospitalProfile> ApplySorting(IQueryable<HospitalProfile> query, GetAllHospitalsFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        query = filter.SortBy.ToLower() switch
+        query = filter.SortBy switch
         {
-            "date" => isAsc 
+            "createdDate" => isAsc 
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id) 
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
             _ => isAsc
@@ -134,9 +134,14 @@ public sealed class GetAllHospitalsQueryHandler(ApplicationDbContext context) : 
     {
         var result = sortBy switch
         {
-            "date" => hospital.CreatedDate.ToString()!,
+            "createdDate" => hospital.CreatedDate.ToString()!,
             _ => hospital.Name,
         };
         return result;
+    }
+    
+    private static Result<Success<CursorPagedResult<HospitalResponse>>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<CursorPagedResult<HospitalResponse>>>(error);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Enums.Doctor;
 
-namespace UserService.Contract.Services.Hospitals.Commands;
+namespace UserService.Contract.Services.HospitalStaffs.Commands;
 
 /// <summary>
 /// Command tạo mới hồ sơ bệnh nhân tiểu đường, bao gồm thông tin cá nhân, chẩn đoán, điều kiện điều trị và tiền sử.
@@ -9,7 +9,7 @@ public record CreateDoctorCommand : ICommand<Success>
 {
     public string PhoneNumber { get; init; } = null!;
     public string FirstName { get; init; } = null!;
-    public string MiddleName { get; init; } = null!;
+    public string? MiddleName { get; init; } = null!;
     public string LastName { get; init; } = null!;
     public DateTime DateOfBirth { get; init; } // ISO format: "yyyy-MM-dd"
     public GenderEnum Gender { get; init; }

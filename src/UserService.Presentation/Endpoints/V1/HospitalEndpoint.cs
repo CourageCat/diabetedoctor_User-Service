@@ -3,7 +3,6 @@ using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
-using UserService.Contract.Services.Hospitals.Commands;
 using UserService.Contract.Services.Hospitals.Filteres;
 using UserService.Contract.Services.Hospitals.Queries;
 using UserService.Presentation.Extensions;
@@ -21,71 +20,11 @@ public static class HospitalEndpoint
         
         group.DisableAntiforgery();
         
-        group.MapPost("doctors", HandleCreateDoctorAsync)
-              .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
-        group.MapGet("me/doctors", HandleGetAllDoctorsByStaffAsync)
-            .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
-        group.MapPost("", HandleCreateHospitalAsync)
-            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
-        group.MapGet("me", HandleGetAllHospitalsByAdminAsync)
-            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("", HandleGetAllHospitalsAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient"));
         group.MapGet("{hospitalId}", HandleGetHospitalByIdAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient"));
         return builder;
-    }
-
-    private static async Task<IResult> HandleCreateDoctorAsync(
-       ISender sender,
-       IUserContext context,
-       [FromBody] CreateDoctorCommand request)
-    {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var command = request with { HospitalStaffId = userId };
-        var result = await sender.Send(command);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
-    
-    private static async Task<IResult> HandleGetAllDoctorsByStaffAsync(ISender sender, IUserContext context, 
-        [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
-        [AsParameters] GetAllDoctorsByStaffFilter filter)
-    {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllDoctorsByStaffQuery()
-        {
-            HospitalStaffId = userId,
-            Pagination = offsetPaginationRequest,
-            Filter = filter
-        };
-        var result = await sender.Send(query);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
-    
-    private static async Task<IResult> HandleCreateHospitalAsync(
-        ISender sender,
-        IUserContext context,
-        [FromBody] CreateHospitalCommand request)
-    {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var command = request with { AdminId = userId };
-        var result = await sender.Send(command);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
-    
-    private static async Task<IResult> HandleGetAllHospitalsByAdminAsync(ISender sender, IUserContext context, 
-        [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
-        [AsParameters] GetAllHospitalsByAdminFilter filter)
-    {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllHospitalsByAdminQuery()
-        {
-            AdminId = userId,
-            Pagination = offsetPaginationRequest,
-            Filter = filter
-        };
-        var result = await sender.Send(query);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
     private static async Task<IResult> HandleGetAllHospitalsAsync(ISender sender, IUserContext context, 

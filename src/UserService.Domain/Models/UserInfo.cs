@@ -56,6 +56,15 @@ public class UserInfo : AggregateRoot<Guid>
         return userInfo;
     }
     
+    public static UserInfo CreateHospitalStaff(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.HospitalStaff);
+        userInfo._medias.Add(media);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
+    
     public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);

@@ -1,8 +1,8 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Enums.Doctor;
-using UserService.Contract.Services.Hospitals.Commands;
+using UserService.Contract.Services.HospitalStaffs.Commands;
 
-namespace UserService.Application.UseCases.V1.Commands.Hospitals;
+namespace UserService.Application.UseCases.V1.Commands.HospitalStaffs;
 
 /// <summary>
 /// Xử lý việc tạo hồ sơ bệnh nhân từ lệnh đầu vào, bao gồm tạo thông tin bệnh nhân, tình trạng tiểu đường,
@@ -80,7 +80,7 @@ public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCom
     }
 
     /// <summary>
-    /// Tạo patientProfile
+    /// Tạo doctorProfile
     /// </summary>
     private DoctorProfile CreateDoctorProfileFromCommand(CreateDoctorCommand command, Guid hospitalStaffId, Guid hospitalId, Guid userId)
     {

@@ -6,4 +6,6 @@ public static class HospitalStaffErrors
 {
     public static readonly Error HospitalStaffNotFound = Error.NotFound(HospitalStaffMessages.HospitalStaffNotFound.GetMessage().Code,
         HospitalStaffMessages.HospitalStaffNotFound.GetMessage().Message);
+    public static readonly Error EmailAlreadyExists = Error.Conflict(HospitalStaffMessages.EmailAlreadyExists.GetMessage().Code,
+        HospitalStaffMessages.EmailAlreadyExists.GetMessage().Message);
 }

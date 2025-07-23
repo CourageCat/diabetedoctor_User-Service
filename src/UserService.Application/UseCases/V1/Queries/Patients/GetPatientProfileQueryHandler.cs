@@ -7,16 +7,16 @@ namespace UserService.Application.UseCases.V1.Queries.Patients;
 public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
     : IQueryHandler<GetPatientProfileQuery, Success<PatientProfileResponse>>
 {
-    public async Task<Result<Success<PatientProfileResponse>>> Handle(GetPatientProfileQuery request,
+    public async Task<Result<Success<PatientProfileResponse>>> Handle(GetPatientProfileQuery query,
         CancellationToken cancellationToken)
     {
         var userFound =
             await context.UserInfos
                 .Include(user => user.PatientProfile)
-                .FirstOrDefaultAsync(user => user.Id == request.UserId, cancellationToken);
+                .FirstOrDefaultAsync(user => user.Id == query.UserId, cancellationToken);
         if (userFound is null)
         {
-            return Result.Failure<Success<PatientProfileResponse>>(PatientErrors.ProfileNotExist);
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
         }
 
         var diagnosisInfo = new DiagnosisInfoDto
@@ -47,6 +47,7 @@ public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
 
         var result = new PatientProfileResponse
         {
+            Id =  userFound.Id.ToString(),
             PhoneNumber = userFound.PhoneNumber ?? string.Empty,
             Avatar = userFound.Avatar.Url,
             FullName = userFound.DisplayName,
@@ -58,5 +59,10 @@ public sealed class GetPatientProfileQueryHandler(ApplicationDbContext context)
             MedicalHistories = userFound.PatientProfile.MedicalHistories.Select(medicalHistory => medicalHistory.ToEnum<MedicalHistoryForDiabetesType, MedicalHistoryForDiabetesEnum>()),
         };
         return Result.Success(new Success<PatientProfileResponse>(PatientMessages.GetPatientProfileSuccessfully.GetMessage().Code, PatientMessages.GetPatientProfileSuccessfully.GetMessage().Message, result));
+    }
+    
+    private static Result<Success<PatientProfileResponse>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<PatientProfileResponse>>(error);
     }
 }

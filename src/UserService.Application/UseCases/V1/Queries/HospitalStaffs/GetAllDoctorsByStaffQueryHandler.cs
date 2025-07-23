@@ -1,41 +1,41 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Enums.Doctor;
 using UserService.Contract.Services.Doctors.Responses;
-using UserService.Contract.Services.Hospitals.Filteres;
-using UserService.Contract.Services.Hospitals.Queries;
+using UserService.Contract.Services.HospitalStaffs.Filters;
+using UserService.Contract.Services.HospitalStaffs.Queries;
 
-namespace UserService.Application.UseCases.V1.Queries.Hospitals;
+namespace UserService.Application.UseCases.V1.Queries.HospitalStaffs;
 
 public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext context) : IQueryHandler<GetAllDoctorsByStaffQuery, Success<OffsetPagedResult<DoctorResponse>>>
 {
-    public async Task<Result<Success<OffsetPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsByStaffQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<OffsetPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsByStaffQuery query, CancellationToken cancellationToken)
     {
-        var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == request.HospitalStaffId && staff.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+        var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == query.HospitalStaffId && staff.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
         if (staffFound is null)
         {
-            return Result.Failure<Success<OffsetPagedResult<DoctorResponse>>>(HospitalStaffErrors
+            return FailureFromMessage(HospitalStaffErrors
                 .HospitalStaffNotFound);
         }
         
         var doctorQuery = context.DoctorProfiles
             .Include(doctor => doctor.User)
             .AsSplitQuery();
-        doctorQuery = ApplyFilter(doctorQuery, request.Filter, staffFound.Id);
+        doctorQuery = ApplyFilter(doctorQuery, query.Filter, staffFound.Id);
         
         var totalCount = await doctorQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
         {
-            var emptyResult = OffsetPagedResult<DoctorResponse>.CreateEmpty(request.Pagination.PageIndex, request.Pagination.PageSize);
+            var emptyResult = OffsetPagedResult<DoctorResponse>.CreateEmpty(query.Pagination.PageIndex, query.Pagination.PageSize);
             return Result.Success(new Success<OffsetPagedResult<DoctorResponse>>(
                 DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
                 DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message, 
                 emptyResult));
         }
         
-        doctorQuery = ApplySorting(doctorQuery, request.Filter);
+        doctorQuery = ApplySorting(doctorQuery, query.Filter);
         var doctorQueryProjection = ApplyProjection(doctorQuery);
         
-        var result = await OffsetPagedResult<DoctorResponse>.CreateAsync(doctorQueryProjection, request.Pagination.PageIndex, request.Pagination.PageSize, totalCount);
+        var result = await OffsetPagedResult<DoctorResponse>.CreateAsync(doctorQueryProjection, query.Pagination.PageIndex, query.Pagination.PageSize, totalCount);
         return Result.Success(new Success<OffsetPagedResult<DoctorResponse>>(
             DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Code,
             DoctorMessages.GetAllDoctorsSuccessfully.GetMessage().Message,
@@ -55,7 +55,7 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
         {
             query = query.Where(x =>
                 x.User.DisplayName.ToLower().Contains(filter.Search.ToLower()) 
-                || x.User.DoctorProfile.Introduction.Contains(filter.Search));
+                || x.Introduction.Contains(filter.Search));
         }
         
         // Filter by Gender
@@ -78,7 +78,7 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
     private IQueryable<DoctorProfile> ApplySorting(IQueryable<DoctorProfile> query, GetAllDoctorsByStaffFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        query = filter.SortBy.ToLower() switch
+        query = filter.SortBy switch
         {
             "experiences" => isAsc 
                 ? query.OrderBy(x => x.NumberOfExperiences).ThenByDescending(x => x.Id)
@@ -86,9 +86,15 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
             "position" => isAsc 
                 ? query.OrderBy(x => x.Position).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Position).ThenByDescending(x => x.Id),
-            "date" => isAsc 
+            "createdDate" => isAsc 
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id) 
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
+            "dateOfBirth" => isAsc 
+                ? query.OrderBy(x => x.User.DateOfBirth).ThenByDescending(x => x.Id) 
+                : query.OrderByDescending(x => x.User.DateOfBirth).ThenByDescending(x => x.Id),
+            "gender" => isAsc 
+                ? query.OrderBy(x => x.User.Gender).ThenByDescending(x => x.Id) 
+                : query.OrderByDescending(x => x.User.Gender).ThenByDescending(x => x.Id),
             _ => isAsc
                 ? query.OrderBy(x => x.User.FullName.LastName).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.User.FullName.LastName).ThenByDescending(x => x.Id),
@@ -110,7 +116,12 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 Gender = (GenderEnum)doctor.User.Gender,
                 NumberOfExperiences = doctor.NumberOfExperiences,
                 Position = (DoctorPositionEnum)doctor.Position,
-                CreatedDate = doctor.CreatedDate ?? null
+                CreatedDate = doctor.CreatedDate
             });
+    }
+    
+    private static Result<Success<OffsetPagedResult<DoctorResponse>>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<OffsetPagedResult<DoctorResponse>>>(error);
     }
 }

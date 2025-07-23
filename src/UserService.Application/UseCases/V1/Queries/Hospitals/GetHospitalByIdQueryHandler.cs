@@ -6,13 +6,13 @@ namespace UserService.Application.UseCases.V1.Queries.Hospitals;
 
 public sealed class GetHospitalByIdQueryHandler(ApplicationDbContext context) : IQueryHandler<GetHospitalByIdQuery, Success<HospitalResponse>>
 {
-    public async Task<Result<Success<HospitalResponse>>> Handle(GetHospitalByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<HospitalResponse>>> Handle(GetHospitalByIdQuery query, CancellationToken cancellationToken)
     {
         var hospitalFound = await context.HospitalProfiles.Include(hospital => hospital.Medias)
-            .FirstOrDefaultAsync(hospital => hospital.Id == request.HospitalId, cancellationToken: cancellationToken);
+            .FirstOrDefaultAsync(hospital => hospital.Id == query.HospitalId, cancellationToken: cancellationToken);
         if (hospitalFound is null)
         {
-            return Result.Failure<Success<HospitalResponse>>(HospitalErrors.HospitalNotFound);
+            return FailureFromMessage(HospitalErrors.HospitalNotFound);
         }
         
         var result = new HospitalResponse()
@@ -33,5 +33,10 @@ public sealed class GetHospitalByIdQueryHandler(ApplicationDbContext context) : 
             HospitalMessages.GetHospitalByIdSuccessfully.GetMessage().Code,
             HospitalMessages.GetHospitalByIdSuccessfully.GetMessage().Message,
             result));
+    }
+    
+    private static Result<Success<HospitalResponse>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<HospitalResponse>>(error);
     }
 }

@@ -24,7 +24,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Folder Include="Services\Admins\Responses\" />
 	  <Folder Include="Services\Doctors\Commands\" />
 	  <Folder Include="Services\Doctors\Validators\" />
+	  <Folder Include="Services\HospitalStaffs\Validators\" />
+	  <Folder Include="Services\Hospitals\Commands\" />
+	  <Folder Include="Services\Moderators\Commands\" />
+	  <Folder Include="Services\Moderators\Validators\" />
 	</ItemGroup>
 </Project>

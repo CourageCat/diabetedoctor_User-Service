@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using UserService.Contract.Services.Hospitals.Commands;
+using UserService.Contract.Services.Admins.Commands;
 
 namespace UserService.Contract.Services.Hospitals.Validators;
 
