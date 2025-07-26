@@ -54,6 +54,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapPut("/patients/template/{carePlanTemplateId}", HandleUpdateCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapDelete("/patients/template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
@@ -230,6 +232,18 @@ public static class PatientEndpoint
             Filters = filters
         };
         var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleDeleteCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId)
+    {
+        // Sửa lại
+        var userId = context.UserId;
+        var command = new DeleteCarePlanTemplateCommand { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty, Id = carePlanTemplateId};
+        var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     

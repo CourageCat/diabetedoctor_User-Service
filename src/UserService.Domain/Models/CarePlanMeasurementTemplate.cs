@@ -48,6 +48,16 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
             reason
         );
     }
+    
+    public void Update(
+        RecordType recordType,
+        HealthCarePlanPeriodType period,
+        HealthCarePlanSubTypeType? subtype)
+    {
+        RecordType = recordType;
+        Period = period;
+        Subtype = subtype ?? Subtype;
+    }
 
     public static CarePlanMeasurementTemplate CreateEmpty()
     {

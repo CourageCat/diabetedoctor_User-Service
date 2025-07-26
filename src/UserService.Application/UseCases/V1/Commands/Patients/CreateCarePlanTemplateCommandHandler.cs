@@ -18,25 +18,35 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
     public async Task<Result<Success>> Handle(CreateCarePlanTemplateCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientRepository.AnyAsync(patient => patient.UserId == command.PatientId, cancellationToken);
-        if (!patientFound)
+            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, cancellationToken);
+        if (patientFound is null)
         {
             return FailureFromMessage(PatientErrors.ProfileNotExist);
         }
-
-        var carePlanTemplate = CreateCarePlanMeasurementTemplate(command);
+        
+        var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
+        var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
+        var duplicatedTemplate = await _carePlanMeasurementRepository.AnyAsync(
+            template => template.PatientProfileId == patientFound.Id && template.RecordType == recordType &&
+                        template.Period == period, cancellationToken);
+        if (duplicatedTemplate)
+        {
+            return FailureFromMessage(CarePlanTemplateErrors.DuplicatedCarePlanTemplate);
+        }
+        
+        var carePlanTemplate = CreateCarePlanMeasurementTemplate(patientFound.Id, command);
         _carePlanMeasurementRepository.Add(carePlanTemplate);
         return Result.Success(new Success(CarePlanTemplateMessages.CreateCarePlanTemplateSuccessfully.GetMessage().Code, CarePlanTemplateMessages.CreateCarePlanTemplateSuccessfully.GetMessage().Message));
     }
 
-    private CarePlanMeasurementTemplate CreateCarePlanMeasurementTemplate(CreateCarePlanTemplateCommand command)
+    private CarePlanMeasurementTemplate CreateCarePlanMeasurementTemplate(Guid patientId, CreateCarePlanTemplateCommand command)
     {
         // Convert Enum in Contract to Enum in Model
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
         var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var subType = command.SubType.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
         var carePlanTemplateId = Guid.NewGuid();
-        var carePlanTemplate = CarePlanMeasurementTemplate.Create(carePlanTemplateId, command.PatientId, recordType, period, subType, null);
+        var carePlanTemplate = CarePlanMeasurementTemplate.Create(carePlanTemplateId, patientId, recordType, period, subType, null);
         return carePlanTemplate;
     }
     

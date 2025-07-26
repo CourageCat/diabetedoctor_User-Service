@@ -63,6 +63,7 @@
 //                 var integrationEvent =
 //                     OutboxEventExtension.ToOutboxEvent(_kafkaSettings.PatientTopic,
 //                         MapToPatientCreatedProfileIntegrationEvent(patient));
+//                 
 //                 _outboxEventRepository.Add(integrationEvent); 
 //                 await _unitOfWork.SaveChangesAsync(token);
 //             }
