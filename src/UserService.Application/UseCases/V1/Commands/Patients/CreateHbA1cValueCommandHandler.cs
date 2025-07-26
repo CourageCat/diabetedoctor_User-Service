@@ -8,19 +8,12 @@ public sealed class CreateHbA1cValueCommandHandler
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
-    private readonly IRepositoryBase<HealthRecord, Guid> _carePlanMeasurementInstanceRepository;
     private readonly IPublisher _publisher;
 
-
-    public CreateHbA1cValueCommandHandler
-        (IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
-        IRepositoryBase<HealthRecord, Guid> healthRecordRepository,
-        IRepositoryBase<HealthRecord, Guid> carePlanMeasurementInstanceRepository,
-        IPublisher publisher)
+    public CreateHbA1cValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository, IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher)
     {
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
-        _carePlanMeasurementInstanceRepository = carePlanMeasurementInstanceRepository;
         _publisher = publisher;
     }
 

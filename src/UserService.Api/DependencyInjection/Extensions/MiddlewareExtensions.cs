@@ -26,12 +26,6 @@ public static class MiddlewareExtensions
         app.NewVersionedApi(HospitalEndpoint.ApiName)
             .MapHospitalApiV1();
         
-        app.NewVersionedApi(AdminEndpoint.ApiName)
-            .MapAdminApiV1();
-        
-        app.NewVersionedApi(HospitalStaffEndpoint.ApiName)
-            .MapHospitalStaffApiV1();
-        
         app.NewVersionedApi(ModeratorEndpoint.ApiName)
             .MapModeratorApiV1();
     }

@@ -9,14 +9,12 @@ public sealed class CreateBloodGlucoseValueCommandHandler
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
     private readonly IPublisher _publisher;
-    private readonly IUnitOfWork _unitOfWork;
 
-    public CreateBloodGlucoseValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository, IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher, IUnitOfWork unitOfWork)
+    public CreateBloodGlucoseValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository, IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher)
     {
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
         _publisher = publisher;
-        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<Success>> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
@@ -32,7 +30,6 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
         Console.WriteLine(healthRecord.PatientProfileId);
         _healthRecordRepository.Add(healthRecord);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 

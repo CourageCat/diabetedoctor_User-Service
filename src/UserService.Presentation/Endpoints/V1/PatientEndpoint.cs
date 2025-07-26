@@ -1,9 +1,13 @@
 ﻿using System.Text.RegularExpressions;
 using UserService.Contract.Attributes;
+using UserService.Contract.Common.Pagination;
 using UserService.Contract.DTOs;
 using UserService.Contract.Enums;
 using UserService.Contract.Infrastructure;
+using UserService.Contract.Services.Hospitals.Filteres;
+using UserService.Contract.Services.Hospitals.Queries;
 using UserService.Contract.Services.Patients.Commands;
+using UserService.Contract.Services.Patients.Filters;
 using UserService.Contract.Services.Patients.Queries;
 using UserService.Presentation.Extensions;
 
@@ -45,6 +49,12 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
         group.MapGet("/patients/profile", HandleGetPatientProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/template", HandleCreateCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPut("/patients/template/{carePlanTemplateId}", HandleUpdateCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
@@ -179,6 +189,47 @@ public static class PatientEndpoint
         var userId = context.UserId;
 
         var result = await sender.Send(new GetCarePlanMeasurementQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, fromDate, toDate));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleCreateCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] CreateCarePlanTemplateCommand request)
+    {
+        // Sửa lại
+        var userId = context.UserId;
+        var command = request with { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty };
+
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId,
+        [FromBody] UpdateCarePlanTemplateCommand request)
+    {
+        // Sửa lại
+        var userId = context.UserId;
+        var command = request with { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty, Id = carePlanTemplateId};
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetAllCarePlanTemplatesAsync(ISender sender, IUserContext context, 
+        [AsParameters] CursorPaginationRequest cursorPaginationRequest,
+        [AsParameters] GetAllCarePlanTemplatesFilter filters)
+    {
+        _ = Guid.TryParse(context.UserId, out var userId);
+        var query = new GetAllCarePlanTemplatesQuery()
+        {
+            PatientId = userId,
+            Pagination = cursorPaginationRequest,
+            Filters = filters
+        };
+        var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     

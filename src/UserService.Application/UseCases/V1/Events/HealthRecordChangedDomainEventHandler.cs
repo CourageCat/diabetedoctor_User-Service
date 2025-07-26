@@ -87,30 +87,27 @@ public sealed class HealthRecordChangedDomainEventHandler
         //existingHealthRecord.UpdateAiNote(measurementNoteDto.FeedBack);
         //healthRecordRepo.Update(existingHealthRecord);
 
-        if (healthRecord.RecordType == RecordType.BloodPressure || healthRecord.RecordType == RecordType.BloodGlucose)
+
+        var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
+            ? healthRecord.MeasuredAt
+            : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
+
+        var from = measuredAtUtc.AddHours(-1);
+        var to = measuredAtUtc.AddHours(1);
+
+        var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
+            x.PatientProfileId == healthRecord.PatientProfileId &&
+            x.RecordType == healthRecord.RecordType &&
+            x.ScheduledAt >= from &&
+            x.ScheduledAt <= to &&
+            !x.IsCompleted, cancellationToken);
+
+        if (carePlanInstance != null)
         {
-            var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
-                ? healthRecord.MeasuredAt
-                : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
-
-            var from = measuredAtUtc.AddHours(-1);
-            var to = measuredAtUtc.AddHours(1);
-
-            var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
-                x.PatientProfileId == healthRecord.PatientProfileId &&
-                x.RecordType == healthRecord.RecordType &&
-                x.ScheduledAt >= from &&
-                x.ScheduledAt <= to &&
-                !x.IsCompleted, cancellationToken);
-
-            if (carePlanInstance != null)
-            {
-                carePlanInstance.MarkCompleted(healthRecord.MeasuredAt, healthRecord.Id);
-                carePlanRepo.Update(carePlanInstance);
-            }
+            carePlanInstance.MarkCompleted(healthRecord.MeasuredAt, healthRecord.Id);
+            carePlanRepo.Update(carePlanInstance);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     private object HandleGenerateAINote(HealthRecord healthRecord)
@@ -161,7 +158,7 @@ public sealed class HealthRecordChangedDomainEventHandler
 
         return request;
     }
-    
+
     private async Task<T?> RetryUntilExistsAsync<T>(
         Func<Task<T?>> fetchFunc,
         int maxRetries = 5,
@@ -183,5 +180,4 @@ public sealed class HealthRecordChangedDomainEventHandler
 
         return null;
     }
-
 }

@@ -1,0 +1,11 @@
+﻿using UserService.Contract.Common.Pagination;
+using UserService.Contract.Services.Hospitals.Filteres;
+
+namespace UserService.Contract.Services.Hospitals.Queries;
+
+public record GetAllHospitalStaffsByAdminQuery : IQuery<Success<OffsetPagedResult<HospitalStaffResponse>>>
+{
+    public Guid AdminId { get; init; }
+    public OffsetPaginationRequest Pagination { get; init; } = null!;
+    public GetAllHospitalStaffsByAdminFilter Filter { get; init; } = null!;
+}

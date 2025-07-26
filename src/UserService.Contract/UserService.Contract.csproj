@@ -24,11 +24,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Services\Admins\Responses\" />
 	  <Folder Include="Services\Doctors\Commands\" />
 	  <Folder Include="Services\Doctors\Validators\" />
+	  <Folder Include="Services\HospitalStaffs\Commands\" />
+	  <Folder Include="Services\HospitalStaffs\Filters\" />
+	  <Folder Include="Services\HospitalStaffs\Queries\" />
+	  <Folder Include="Services\HospitalStaffs\Responses\" />
 	  <Folder Include="Services\HospitalStaffs\Validators\" />
-	  <Folder Include="Services\Hospitals\Commands\" />
 	  <Folder Include="Services\Moderators\Commands\" />
 	  <Folder Include="Services\Moderators\Validators\" />
 	</ItemGroup>

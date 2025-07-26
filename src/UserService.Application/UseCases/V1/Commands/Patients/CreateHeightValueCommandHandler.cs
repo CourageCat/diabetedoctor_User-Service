@@ -8,13 +8,13 @@ public sealed class CreateHeightValueCommandHandler
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
+    private readonly IPublisher _publisher;
 
-    public CreateHeightValueCommandHandler
-        (IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
-        IRepositoryBase<HealthRecord, Guid> healthRecordRepository)
+    public CreateHeightValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository, IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher)
     {
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
+        _publisher = publisher;
     }
 
     public async Task<Result<Success>> Handle(CreateHeightValueCommand command, CancellationToken cancellationToken)
@@ -30,6 +30,7 @@ public sealed class CreateHeightValueCommandHandler
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
 
         _healthRecordRepository.Add(healthRecord);
+        await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 
         return Result.Success(new Success("", ""));
     }
