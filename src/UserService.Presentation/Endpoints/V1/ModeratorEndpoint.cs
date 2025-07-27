@@ -29,8 +29,9 @@ public static class ModeratorEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllModeratorsFilter filters)
     {
-        //_ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllModeratorsQuery()
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var query = new GetAllModeratorsQuery()
         {
             Pagination = cursorPaginationRequest,
             Filters = filters

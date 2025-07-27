@@ -48,7 +48,9 @@ public static class HospitalEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllHospitalsFilter filters)
     {
-        //_ = Guid.TryParse(context.UserId, out var userId);
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var query = new GetAllHospitalsQuery()
         {
             Pagination = cursorPaginationRequest,
@@ -61,6 +63,9 @@ public static class HospitalEndpoint
     private static async Task<IResult> HandleGetHospitalByIdAsync(ISender sender, IUserContext context, 
         Guid hospitalId)
     {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var query = new GetHospitalByIdQuery
         {
             HospitalId = hospitalId
@@ -74,7 +79,9 @@ public static class HospitalEndpoint
         IUserContext context,
         [FromBody] CreateHospitalStaffCommand request)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var command = request with { AdminId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -84,8 +91,9 @@ public static class HospitalEndpoint
         [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
         [AsParameters] GetAllHospitalStaffsByAdminFilter filter)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllHospitalStaffsByAdminQuery()
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var query = new GetAllHospitalStaffsByAdminQuery()
         {
             AdminId = userId,
             Pagination = offsetPaginationRequest,
@@ -100,8 +108,9 @@ public static class HospitalEndpoint
         IUserContext context,
         [FromBody] CreateHospitalCommand request)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var command = request with { AdminId = userId };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var command = request with { AdminId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -110,8 +119,9 @@ public static class HospitalEndpoint
         [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
         [AsParameters] GetAllHospitalsByAdminFilter filter)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllHospitalsByAdminQuery()
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var query = new GetAllHospitalsByAdminQuery()
         {
             AdminId = userId,
             Pagination = offsetPaginationRequest,
@@ -126,8 +136,9 @@ public static class HospitalEndpoint
         IUserContext context,
         [FromBody] CreateDoctorCommand request)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var command = request with { HospitalStaffId = userId };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var command = request with { HospitalStaffId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -136,8 +147,9 @@ public static class HospitalEndpoint
         [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
         [AsParameters] GetAllDoctorsByStaffFilter filter)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
-        var query = new GetAllDoctorsByStaffQuery()
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        var query = new GetAllDoctorsByStaffQuery()
         {
             HospitalStaffId = userId,
             Pagination = offsetPaginationRequest,
@@ -150,6 +162,9 @@ public static class HospitalEndpoint
     private static async Task<IResult> HandleGetHospitalStaffByIdAsync(ISender sender, IUserContext context, 
         Guid hospitalStaffId)
     {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var query = new GetHospitalStaffByIdQuery()
         {
             HospitalStaffId = hospitalStaffId

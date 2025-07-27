@@ -72,8 +72,10 @@ public static class PatientEndpoint
        [FromBody] CreatePatientProfileCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : Guid.Empty };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { UserId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -85,8 +87,10 @@ public static class PatientEndpoint
        [FromBody] CreateWeightValueCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { UserId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -98,8 +102,10 @@ public static class PatientEndpoint
         [FromBody] CreateHeightValueCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -111,8 +117,10 @@ public static class PatientEndpoint
        [FromBody] CreateBloodPressureValueCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -124,8 +132,10 @@ public static class PatientEndpoint
        [FromBody] CreateBloodGlucoseValueCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -137,8 +147,10 @@ public static class PatientEndpoint
        [FromBody] CreateHbA1cValueCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { UserId = userId is not null ? Guid.Parse(userId) : null };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId};
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -155,7 +167,9 @@ public static class PatientEndpoint
     )
     {
         // Sửa lại
-        var userId = context.UserId;
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
 
         var fromDateParse = ParseDateTimeOffset(fromDate);
         var toDateParse = ParseDateTimeOffset(toDate);
@@ -168,7 +182,7 @@ public static class PatientEndpoint
          .Select(rt => rt.Value)
          .ToList();
 
-        var result = await sender.Send(new GetHealthRecordValuesQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
+        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
@@ -177,9 +191,11 @@ public static class PatientEndpoint
         IUserContext context)
     {
         // Sửa lại
-        var userId = context.UserId;
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         
-        var result = await sender.Send(new GetPatientProfileQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty));
+        var result = await sender.Send(new GetPatientProfileQuery(userId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
@@ -188,9 +204,11 @@ public static class PatientEndpoint
         [FromQuery] DateTime? toDate = null)
     {
         // Sửa lại
-        var userId = context.UserId;
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
 
-        var result = await sender.Send(new GetCarePlanMeasurementQuery(userId is not null ? Guid.Parse(userId) : Guid.Empty, fromDate, toDate));
+        var result = await sender.Send(new GetCarePlanMeasurementQuery(userId, fromDate, toDate));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
@@ -200,8 +218,10 @@ public static class PatientEndpoint
         [FromBody] CreateCarePlanTemplateCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId };
 
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -214,8 +234,10 @@ public static class PatientEndpoint
         [FromBody] UpdateCarePlanTemplateCommand request)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = request with { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty, Id = carePlanTemplateId};
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId, Id = carePlanTemplateId};
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -224,7 +246,9 @@ public static class PatientEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllCarePlanTemplatesFilter filters)
     {
-        _ = Guid.TryParse(context.UserId, out var userId);
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
         var query = new GetAllCarePlanTemplatesQuery()
         {
             PatientId = userId,
@@ -241,8 +265,10 @@ public static class PatientEndpoint
         Guid carePlanTemplateId)
     {
         // Sửa lại
-        var userId = context.UserId;
-        var command = new DeleteCarePlanTemplateCommand { PatientId = userId is not null ? Guid.Parse(userId) : Guid.Empty, Id = carePlanTemplateId};
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = new DeleteCarePlanTemplateCommand { PatientId = userId, Id = carePlanTemplateId};
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -250,14 +276,19 @@ public static class PatientEndpoint
     private static async Task<IResult> HandleUploadFilesAsync(ISender sender, IUserContext context,
         [FromForm] UploadImagesRequestDTO request)
     {
-        var userId = context.UserId;
-        var result = await sender.Send(new UploadFilesCommand{Images = request.Images, UploadedBy = userId ?? ""});
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var result = await sender.Send(new UploadFilesCommand{Images = request.Images, UploadedBy = userIdHeader });
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
-    private static async Task<IResult> HandleDeleteFilesAsync(ISender sender,
+    private static async Task<IResult> HandleDeleteFilesAsync(ISender sender, IUserContext context, 
         [FromBody] List<string> imageIds)
     {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();     
         var result = await sender.Send(new DeleteFilesCommand{ImageIds = imageIds});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

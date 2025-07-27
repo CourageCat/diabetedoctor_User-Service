@@ -22,6 +22,8 @@ public static class DoctorEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "Moderator"));
         group.MapGet("{doctorId}", HandleGetDoctorByIdAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
+        group.MapGet("profile", HandleGetDoctorProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("Doctor"));
         return builder;
     }
     
@@ -29,7 +31,9 @@ public static class DoctorEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllDoctorsFilter filters)
     {
-        //_ = Guid.TryParse(context.UserId, out var userId);
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var query = new GetAllDoctorsQuery
         {
             Pagination = cursorPaginationRequest,
@@ -42,9 +46,25 @@ public static class DoctorEndpoint
     private static async Task<IResult> HandleGetDoctorByIdAsync(ISender sender, IUserContext context, 
         Guid doctorId)
     {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
         var query = new GetDoctorByIdQuery
         {
             DoctorId = doctorId
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetDoctorProfileAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetDoctorByIdQuery
+        {
+            DoctorId = userId
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
