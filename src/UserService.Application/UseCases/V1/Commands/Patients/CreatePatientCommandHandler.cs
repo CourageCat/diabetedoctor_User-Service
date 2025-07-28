@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Options;
 using UserService.Contract.Common.Constants;
 using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Infrastructure;
@@ -35,6 +36,9 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         {
             return FailureFromMessage(PatientErrors.PhoneNumberExist);
         }
+
+        // Deserialize from json to string
+        phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
             return FailureFromMessage(PatientErrors.ProfileExist);
