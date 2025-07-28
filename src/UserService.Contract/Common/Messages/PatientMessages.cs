@@ -13,4 +13,6 @@ public enum PatientMessages
     ProfileNotExist,
     [Message("Chỉ số đã được cập nhật rồi", "patient_error_03")]
     HealthRecordExist,
+    [Message("Số điện thoại đã tồn tại!", "patient_error_04")]
+    PhoneNumberExist,
 }

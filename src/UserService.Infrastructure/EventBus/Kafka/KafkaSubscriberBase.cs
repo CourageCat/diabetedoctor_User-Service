@@ -18,7 +18,6 @@ public class KafkaSubscriberBase<T> : BackgroundService
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IIntegrationEventFactory _integrationEventFactory;
     private readonly ILogger<KafkaSubscriberBase<T>> _logger;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly KafkaSettings _kafkaSettings;
     
     public KafkaSubscriberBase(
@@ -26,14 +25,13 @@ public class KafkaSubscriberBase<T> : BackgroundService
         ConsumerWorkerOptions options,
         ILogger<KafkaSubscriberBase<T>> logger, 
         IServiceScopeFactory serviceScopeFactory, 
-        IIntegrationEventFactory integrationEventFactory, IUnitOfWork unitOfWork, KafkaSettings kafkaSettings)
+        IIntegrationEventFactory integrationEventFactory, KafkaSettings kafkaSettings)
     {
         _consumer = consumer;
         _options = options;
         _serviceScopeFactory = serviceScopeFactory;
         _integrationEventFactory = integrationEventFactory;
         _logger = logger;
-        _unitOfWork = unitOfWork;
         _kafkaSettings = kafkaSettings;
     }
     
@@ -98,6 +96,7 @@ public class KafkaSubscriberBase<T> : BackgroundService
                 while (retries <= _options.ServiceRetries)
                 {
                     using var scope = _serviceScopeFactory.CreateScope();
+                    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                     try
                     {
                         _logger.LogInformation("Processing message {t}: {message}", messageValue.EventTypeName, messageValue.Message);
@@ -111,7 +110,7 @@ public class KafkaSubscriberBase<T> : BackgroundService
                         var outboxRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<OutboxEvent, Guid>>();
                         var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event);
                         outboxRepo.Add(dlqEvent);
-                        await _unitOfWork.SaveChangesAsync(stoppingToken);
+                        await unitOfWork.SaveChangesAsync(stoppingToken);
                         _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                         return;
                     }
@@ -128,13 +127,13 @@ public class KafkaSubscriberBase<T> : BackgroundService
                             {
                                 var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.DeadTopic, @event, messageValue.RetryCount);
                                 outboxRepo.Add(dlqEvent);
-                                await _unitOfWork.SaveChangesAsync(stoppingToken);
+                                await unitOfWork.SaveChangesAsync(stoppingToken);
                                 _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                                 return;
                             }
                             var retryEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSettings.RetryTopic, @event, messageValue.RetryCount + 1);
                             outboxRepo.Add(retryEvent);
-                            await _unitOfWork.SaveChangesAsync(stoppingToken);
+                            await unitOfWork.SaveChangesAsync(stoppingToken);
                             _logger.LogWarning("Moved to Retry topic");
                             return;
                         }

@@ -10,5 +10,7 @@ public static class PatientErrors
         PatientMessages.ProfileNotExist.GetMessage().Message);
     public static readonly Error HealthRecordExist = Error.Conflict(PatientMessages.HealthRecordExist.GetMessage().Code,
         PatientMessages.HealthRecordExist.GetMessage().Message);
+    public static readonly Error PhoneNumberExist = Error.Conflict(PatientMessages.PhoneNumberExist.GetMessage().Code,
+        PatientMessages.PhoneNumberExist.GetMessage().Message);
     
 }

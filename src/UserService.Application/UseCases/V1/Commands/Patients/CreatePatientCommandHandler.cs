@@ -30,16 +30,14 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
-        // var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
-        // if (phoneNumber is null)
-        // {
-        //     throw new Exception("Phone number not found");
-        // }
-        var phoneNumber = "0123456789";
+        var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
+        if (phoneNumber is null)
+        {
+            return FailureFromMessage(PatientErrors.PhoneNumberExist);
+        }
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
-            // Saga
-            throw new Exception("Tài khoản đã tồn tại");
+            return FailureFromMessage(PatientErrors.ProfileExist);
 
         var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
         var userInfo = CreateUserInfoFromCommand(command, phoneNumber,  avatar);

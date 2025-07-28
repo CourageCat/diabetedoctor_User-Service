@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using UserService.Domain.Abstractions;
 using UserService.Infrastructure.Options;
+using UserService.Persistence;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 
@@ -79,8 +80,7 @@ public static class KafkaEventBusExtensions
             var logger = sp.GetRequiredService<ILogger<KafkaSubscriberBase<T>>>();
             var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
             var integrationEventFactory = options.IntegrationEventFactory;
-            var unitOfWork =  sp.GetRequiredService<IUnitOfWork>();
-            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory, unitOfWork, kafkaSettings);
+            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory, kafkaSettings);
         });
         return builder;
     }

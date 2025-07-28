@@ -12,8 +12,8 @@ builder.AddServiceDefaults();
 
 builder.ConfigureApiService();
 builder.ConfigureApplicationService();
-builder.ConfigureInfrastructureService();
 builder.ConfigurePersistenceServices();
+builder.ConfigureInfrastructureService();
 
 var app = builder.Build();
 
