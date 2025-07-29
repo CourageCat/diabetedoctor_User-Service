@@ -19,9 +19,9 @@ public static class DoctorEndpoint
         group.DisableAntiforgery();
         
         group.MapGet("", HandleGetAllDoctorsAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "Moderator"));
+            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "Moderator", "SystemAdmin"));
         group.MapGet("{doctorId}", HandleGetDoctorByIdAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff"));
+            .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "SystemAdmin"));
         group.MapGet("profile", HandleGetDoctorProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         return builder;

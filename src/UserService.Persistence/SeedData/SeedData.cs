@@ -17,8 +17,10 @@ public static class SeedData
         var hospitalStaffGuidId = Guid.Parse("785d54e6-92f6-4d06-9271-d2509a2c1e80");
         var doctorId = new UuidV7().Value;
         var doctorGuidId = Guid.Parse("9554b171-acdc-42c3-8dec-5d3aba44ca99");
-        var patientId = new UuidV7().Value;
-        var patientGuidId = Guid.Parse("83cc8e98-9a98-4c4b-93bd-fe6d2dc7f99c");
+        var patient1Id = new UuidV7().Value;
+        var patient1GuidId = Guid.Parse("83cc8e98-9a98-4c4b-93bd-fe6d2dc7f99c");
+        var patient2Id = new UuidV7().Value;
+        var patient2GuidId = Guid.Parse("48d2a39b-5642-4dfb-b160-7ac30a026b72");
         var template1Id = Guid.NewGuid();
         var template2Id = Guid.NewGuid();
         var template1 = CarePlanMeasurementTemplate.CreateEmpty();
@@ -49,18 +51,30 @@ public static class SeedData
                         "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"),
                     FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
-                UserInfo.CreateForSeedData(patientGuidId, null, "+84999999998",
+                UserInfo.CreateForSeedData(patient1GuidId, null, "+84999999998",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
                     FullName.Create("Quý", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    RoleType.Patient),
+                UserInfo.CreateForSeedData(patient2GuidId, null, "+84999999999",
+                    Image.Of(
+                        "1430453_lso7fr",
+                        "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
+                    FullName.Create("Quý 1", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Patient)
             );
         }
 
         if (!context.PatientProfiles.Any())
         {
-            var patientProfile = PatientProfile.Create(patientId, patientGuidId, DiabetesType.Type1,
+            var patient1Profile = PatientProfile.Create(patient1Id, patient1GuidId, DiabetesType.Type1,
+                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
+                    InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
+                    ControlLevelType.GoodControl, true,
+                    new List<ComplicationType> { ComplicationType.Eye, ComplicationType.Other }, "Không có",
+                    ExerciseFrequencyType.None, EatingHabitType.Normal, false));
+            var patient2Profile = PatientProfile.Create(patient2Id, patient2GuidId, DiabetesType.Type1,
                 DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
                     InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
                     ControlLevelType.GoodControl, true,
@@ -75,26 +89,27 @@ public static class SeedData
             };
             foreach (var medicalHistory in medicalHistories)
             {
-                patientProfile.AddMedicalHistory(medicalHistory);
+                patient1Profile.AddMedicalHistory(medicalHistory);
+                patient2Profile.AddMedicalHistory(medicalHistory);
             }
             
-            context.PatientProfiles.AddRange(patientProfile);
+            context.PatientProfiles.AddRange(patient1Profile, patient2Profile);
         }
 
         if (!context.HealthRecords.Any())
         {
             context.HealthRecords.AddRange(
-                HealthRecord.Create(patientId, RecordType.Weight, WeightValue.Of(60, "kg"), DateTime.UtcNow.AddDays(-3)),
-                HealthRecord.Create(patientId, RecordType.Weight, WeightValue.Of(61, "kg"), DateTime.UtcNow),
-                HealthRecord.Create(patientId, RecordType.Height, HeightValue.Of(172.5, "cm"), DateTime.UtcNow)
+                HealthRecord.Create(patient1Id, RecordType.Weight, WeightValue.Of(60, "kg"), DateTime.UtcNow.AddDays(-3)),
+                HealthRecord.Create(patient1Id, RecordType.Weight, WeightValue.Of(61, "kg"), DateTime.UtcNow),
+                HealthRecord.Create(patient1Id, RecordType.Height, HeightValue.Of(172.5, "cm"), DateTime.UtcNow)
             );
         }
         
         if (!context.CarePlanMeasurements.Any())
         {
-            template1 = CarePlanMeasurementTemplate.Create(template1Id, patientId, RecordType.BloodGlucose, HealthCarePlanPeriodType.MORNING,
+            template1 = CarePlanMeasurementTemplate.Create(template1Id, patient1Id, RecordType.BloodGlucose, HealthCarePlanPeriodType.MORNING,
                 HealthCarePlanSubTypeType.FASTING, "Theo dõi mức đường huyết khi đói");
-            template2 = CarePlanMeasurementTemplate.Create(template2Id, patientId, RecordType.BloodPressure, HealthCarePlanPeriodType.BEFORE_SLEEP,
+            template2 = CarePlanMeasurementTemplate.Create(template2Id, patient1Id, RecordType.BloodPressure, HealthCarePlanPeriodType.BEFORE_SLEEP,
                 null, "Kiểm tra huyết áp hàng ngày trước khi ngủ");
             context.CarePlanMeasurements.AddRange(template1, template2);
         }
@@ -102,8 +117,8 @@ public static class SeedData
         if (!context.CarePlanMeasurementInstances.Any())
         {
             context.CarePlanMeasurementInstances.AddRange(
-                CarePlanMeasurementInstance.Create(instance1Id, patientId, template1, DateTime.UtcNow.Date.AddHours(1)),
-                CarePlanMeasurementInstance.Create(instance2Id, patientId, template2, DateTime.UtcNow.Date.AddHours(15))
+                CarePlanMeasurementInstance.Create(instance1Id, patient1Id, template1, DateTime.UtcNow.Date.AddHours(1)),
+                CarePlanMeasurementInstance.Create(instance2Id, patient1Id, template2, DateTime.UtcNow.Date.AddHours(15))
             );
         }
 
@@ -167,7 +182,11 @@ public static class SeedData
                 Media.CreateForUserInfoForSeedData(new UuidV7().Value,
                     "1430453_lso7fr",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png",
-                    MediaType.Image, patientGuidId, patientGuidId),
+                    MediaType.Image, patient1GuidId, patient1GuidId),
+                Media.CreateForUserInfoForSeedData(new UuidV7().Value,
+                    "1430453_lso7fr",
+                    "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png",
+                    MediaType.Image, patient2GuidId, patient2GuidId),
                 Media.CreateForHospitalForSeedData(new UuidV7().Value,
                     "1116_upfront_microhospital_BSW_n6a1ex",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp",

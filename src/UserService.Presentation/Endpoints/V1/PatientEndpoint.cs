@@ -58,6 +58,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPatch("/patients/avatar", HandleChangeAvatarAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient", "Doctor", "Moderator", "SystemAdmin", "HospitalStaff"));
         
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
         
@@ -305,6 +307,17 @@ public static class PatientEndpoint
             return dto;
 
         return null;
+    }
+    
+    private static async Task<IResult> HandleChangeAvatarAsync(ISender sender, IUserContext context,
+        [FromForm] ChangeAvatarCommand request)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId };
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
 }

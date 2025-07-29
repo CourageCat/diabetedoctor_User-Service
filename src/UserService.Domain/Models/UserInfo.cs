@@ -13,6 +13,7 @@ public class UserInfo : AggregateRoot<Guid>
     public GenderType Gender { get; private set; }
     public RoleType Role { get; private set; }
     public bool IsActive { get; private set; }
+    public bool IsFirstUpdatedAvatar { get; private set; }
     public PatientProfile PatientProfile { get; private set; } = null!;
     public ModeratorProfile ModeratorProfile { get; private set; } = null!;
     public HospitalStaff HospitalStaff { get; private set; } = null!;
@@ -34,25 +35,43 @@ public class UserInfo : AggregateRoot<Guid>
         Gender = gender;
         Role = role;
         IsActive = isActive;
+        IsFirstUpdatedAvatar = false;
         CreatedDate = DateTime.UtcNow;
         ModifiedDate = DateTime.UtcNow;
         IsDeleted = false;
     }
 
-    public static UserInfo CreatePatient(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender)
+    public static UserInfo CreatePatient(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Patient);
-        var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
-        userInfo.AddDomainEvent(domainEvent);
+        userInfo._medias.Add(media);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
         return userInfo;
+    }
+    
+    public void UpdateAvatar(Media avatar)
+    {
+        if (IsFirstUpdatedAvatar == false)
+        {
+            IsFirstUpdatedAvatar = true;
+        }
+        else
+        {
+            _medias.ForEach(media => media.UnUsed());
+        }
+        var imageUpdated = Image.Of(avatar.PublicId, avatar.PublicUrl);
+        Avatar = imageUpdated;
+        //var domainEvent = UserChangedAvatarDomainEvent.CreateChangedAvatarEvent(Id, avatar.PublicUrl);
+        //AddDomainEvent(domainEvent);
     }
     
     public static UserInfo CreateDoctor(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Doctor);
         userInfo._medias.Add(media);
-        var domainEvent = UserInfoCreatedDomainEvent.CreateDoctor(userInfo, hospitalId);
-        userInfo.AddDomainEvent(domainEvent);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreateDoctor(userInfo, hospitalId);
+        //userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     
@@ -60,8 +79,8 @@ public class UserInfo : AggregateRoot<Guid>
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.HospitalStaff);
         userInfo._medias.Add(media);
-        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
-        userInfo.AddDomainEvent(domainEvent);
+        //var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
+        //userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     

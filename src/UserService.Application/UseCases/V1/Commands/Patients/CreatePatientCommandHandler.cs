@@ -6,6 +6,7 @@ using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Settings;
 using DiagnosisInfo = UserService.Domain.ValueObjects.DiagnosisInfo;
+using MediaType = UserService.Domain.Enums.MediaType;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
@@ -44,7 +45,9 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             return FailureFromMessage(PatientErrors.ProfileExist);
 
         var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
-        var userInfo = CreateUserInfoFromCommand(command, phoneNumber,  avatar);
+        var mediaId = new UuidV7().Value;
+        var media = Media.Create(mediaId, avatar.PublicId, avatar.Url, MediaType.Image, command.UserId, command.UserId);
+        var userInfo = CreateUserInfoFromCommand(command, phoneNumber!, avatar, media);
         _userInfoRepo.Add(userInfo);
 
         var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
@@ -62,20 +65,23 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         // Bước 5: Lưu xuống Database
         _patientProfileRepo.Add(patientProfile);
+        
+        // Bước 6: Xóa cache sđt
+        await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
 
-        // Bước 6: Trả về kết quả thành công
+        // Bước 7: Trả về kết quả thành công
         return Result.Success(new Success(
             PatientMessages.CreateProfileSuccessfully.GetMessage().Code,
             PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar)
+    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar, Media media)
     {
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        return UserInfo.CreatePatient(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender);
+        return UserInfo.CreatePatient(command.UserId, null, phoneNumber, avatar, fullName, dateOfBirth, gender, media);
     }
 
     /// <summary>

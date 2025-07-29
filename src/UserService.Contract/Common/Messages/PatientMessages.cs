@@ -6,6 +6,8 @@ public enum PatientMessages
     CreateProfileSuccessfully,
     [Message("Chi tiết hồ sơ: ", "patient_02")]
     GetPatientProfileSuccessfully,
+    [Message("Thay đổi ảnh đại diện thành công", "patient_03")]
+    ChangeAvatarSuccessfully,
     
     [Message("Hồ sơ đã tồn tại.", "patient_error_01")]
     ProfileExist,
@@ -15,4 +17,6 @@ public enum PatientMessages
     HealthRecordExist,
     [Message("Số điện thoại đã tồn tại!", "patient_error_04")]
     PhoneNumberExist,
+    [Message("Thay đổi ảnh đại diện thất bại!", "patient_error_05")]
+    ChangeAvatarFailed,
 }

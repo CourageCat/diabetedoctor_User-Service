@@ -56,7 +56,7 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
     {
         RecordType = recordType;
         Period = period;
-        Subtype = subtype ?? Subtype;
+        Subtype = subtype;
     }
 
     public static CarePlanMeasurementTemplate CreateEmpty()

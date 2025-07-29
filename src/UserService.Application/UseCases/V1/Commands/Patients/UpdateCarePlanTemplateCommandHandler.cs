@@ -64,7 +64,6 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
         var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var subType = command.SubType.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
-        var carePlanTemplateId = Guid.NewGuid();
         template.Update(recordType, period, subType);
     }
     

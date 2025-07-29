@@ -17,7 +17,7 @@ public class Media : DomainEntity<Guid>
     public HospitalProfile? HospitalProfile { get; private set; } = default!;
     
 
-    public static Media Create(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy)
+    public static Media Create(Guid id, string publicId, string publicUrl, MediaType type, Guid uploadedBy, Guid? userInfoId = null)
     {
         return new Media
         {
@@ -28,6 +28,7 @@ public class Media : DomainEntity<Guid>
             UploadedBy = uploadedBy,
             IsUsed = false,
             ExpiredAt = DateTime.UtcNow.AddHours(1),
+            UserInfoId = userInfoId ?? userInfoId,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
@@ -89,5 +90,11 @@ public class Media : DomainEntity<Guid>
     {
         IsUsed = true;
         ExpiredAt = null;
+    }
+    
+    public void UnUsed()
+    {
+        IsUsed = false;
+        ExpiredAt = DateTime.UtcNow.AddHours(1);
     }
 }
