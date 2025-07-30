@@ -62,7 +62,7 @@ public class UserInfo : AggregateRoot<Guid>
         }
         var imageUpdated = Image.Of(avatar.PublicId, avatar.PublicUrl);
         Avatar = imageUpdated;
-        //var domainEvent = UserChangedAvatarDomainEvent.CreateChangedAvatarEvent(Id, avatar.PublicUrl);
+        //var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, null, avatar.PublicUrl);
         //AddDomainEvent(domainEvent);
     }
     

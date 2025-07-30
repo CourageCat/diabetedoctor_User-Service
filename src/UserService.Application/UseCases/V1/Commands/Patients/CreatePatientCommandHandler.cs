@@ -31,6 +31,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
+        // Bước 1: Kiểm tra User
         var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
         var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
         if (phoneNumber is null)
@@ -38,7 +39,6 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             return FailureFromMessage(PatientErrors.PhoneNumberExist);
         }
 
-        // Deserialize from json to string
         phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)

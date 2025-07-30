@@ -7,7 +7,7 @@ using UserService.Contract.Settings;
 namespace UserService.Application.UseCases.V1.Events;
 
 public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEvent, Guid> outboxEventRepository, IOptions<KafkaSettings> kafkaSettings, IUnitOfWork unitOfWork) 
-    : IDomainEventHandler<UserInfoCreatedDomainEvent>, IDomainEventHandler<UserChangedAvatarDomainEvent>
+    : IDomainEventHandler<UserInfoCreatedDomainEvent>, IDomainEventHandler<UserInfoUpdatedDomainEvent>
 {
     public Task Handle(UserInfoCreatedDomainEvent notification, CancellationToken cancellationToken)
     {
@@ -29,10 +29,10 @@ public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEven
         return Task.CompletedTask;
     }
 
-    public Task Handle(UserChangedAvatarDomainEvent notification, CancellationToken cancellationToken)
+    public Task Handle(UserInfoUpdatedDomainEvent notification, CancellationToken cancellationToken)
     {
         //Publish Event
-        var integrationEvent = new UserChangedAvatarIntegrationEvent
+        var integrationEvent = new UserInfoUpdatedProfileIntegrationEvent
         {
             UserId = notification.UserId,
             Avatar = notification.Avatar
