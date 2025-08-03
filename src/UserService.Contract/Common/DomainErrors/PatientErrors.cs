@@ -12,6 +12,8 @@ public static class PatientErrors
         PatientMessages.HealthRecordExist.GetMessage().Message);
     public static readonly Error PhoneNumberExist = Error.Conflict(PatientMessages.PhoneNumberExist.GetMessage().Code,
         PatientMessages.PhoneNumberExist.GetMessage().Message);
+    public static readonly Error PhoneNumberNotRegistered = Error.Conflict(PatientMessages.PhoneNumberNotRegistered.GetMessage().Code,
+        PatientMessages.PhoneNumberNotRegistered.GetMessage().Message);
     public static readonly Error ChangeAvatarFailed = Error.Conflict(PatientMessages.ChangeAvatarFailed.GetMessage().Code,
         PatientMessages.ChangeAvatarFailed.GetMessage().Message);
     

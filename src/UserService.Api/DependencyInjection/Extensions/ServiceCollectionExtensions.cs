@@ -15,7 +15,8 @@ public static class ServiceCollectionExtensions
             .Configure<AppDefaultSettings>(configuration.GetSection(AppDefaultSettings.SectionName))
             .Configure<KafkaSettings>(configuration.GetSection(KafkaSettings.SectionName))
             .Configure<RedisSettings>(configuration.GetSection(RedisSettings.SectionName))
-            .Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
+            .Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName))
+            .Configure<GeminiSettings>(configuration.GetSection(GeminiSettings.SectionName));
         return services;
     }
     

@@ -1,4 +1,6 @@
-﻿namespace UserService.Contract.Services.Patients.Queries;
+﻿using UserService.Contract.Services.Patients.Responses;
+
+namespace UserService.Contract.Services.Patients.Queries;
 
 public record GetCarePlanMeasurementQuery
-   (Guid UserId, DateTimeOffset? FromDate = null, DateTimeOffset? ToDate = null) : IQuery<Success<List<CarePlanMeasurementItemDto>>>;
+   (Guid UserId, DateTimeOffset? FromDate = null, DateTimeOffset? ToDate = null) : IQuery<Success<List<CarePlanInstanceResponse>>>;

@@ -17,6 +17,8 @@ public enum PatientMessages
     HealthRecordExist,
     [Message("Số điện thoại đã tồn tại!", "patient_error_04")]
     PhoneNumberExist,
-    [Message("Thay đổi ảnh đại diện thất bại!", "patient_error_05")]
+    [Message("Số điện thoại chưa đăng kí!", "patient_error_05")]
+    PhoneNumberNotRegistered,
+    [Message("Thay đổi ảnh đại diện thất bại!", "patient_error_06")]
     ChangeAvatarFailed,
 }

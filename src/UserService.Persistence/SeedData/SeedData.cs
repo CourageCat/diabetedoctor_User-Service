@@ -51,13 +51,13 @@ public static class SeedData
                         "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"),
                     FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
-                UserInfo.CreateForSeedData(patient1GuidId, null, "+84999999998",
+                UserInfo.CreateForSeedData(patient1GuidId, null, "0999999998",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
                     FullName.Create("Quý", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Patient),
-                UserInfo.CreateForSeedData(patient2GuidId, null, "+84999999999",
+                UserInfo.CreateForSeedData(patient2GuidId, null, "0999999999",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
@@ -68,13 +68,13 @@ public static class SeedData
 
         if (!context.PatientProfiles.Any())
         {
-            var patient1Profile = PatientProfile.Create(patient1Id, patient1GuidId, DiabetesType.Type1,
+            var patient1Profile = PatientProfile.CreateForSeedData(patient1Id, patient1GuidId, DiabetesType.Type1,
                 DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
                     InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
                     ControlLevelType.GoodControl, true,
                     new List<ComplicationType> { ComplicationType.Eye, ComplicationType.Other }, "Không có",
                     ExerciseFrequencyType.None, EatingHabitType.Normal, false));
-            var patient2Profile = PatientProfile.Create(patient2Id, patient2GuidId, DiabetesType.Type1,
+            var patient2Profile = PatientProfile.CreateForSeedData(patient2Id, patient2GuidId, DiabetesType.Type1,
                 DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
                     InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
                     ControlLevelType.GoodControl, true,
@@ -107,9 +107,9 @@ public static class SeedData
         
         if (!context.CarePlanMeasurements.Any())
         {
-            template1 = CarePlanMeasurementTemplate.Create(template1Id, patient1Id, RecordType.BloodGlucose, HealthCarePlanPeriodType.MORNING,
-                HealthCarePlanSubTypeType.FASTING, "Theo dõi mức đường huyết khi đói");
-            template2 = CarePlanMeasurementTemplate.Create(template2Id, patient1Id, RecordType.BloodPressure, HealthCarePlanPeriodType.BEFORE_SLEEP,
+            template1 = CarePlanMeasurementTemplate.Create(template1Id, patient1Id, RecordType.BloodGlucose, HealthCarePlanPeriodType.Morning,
+                HealthCarePlanSubTypeType.Fasting, "Theo dõi mức đường huyết khi đói");
+            template2 = CarePlanMeasurementTemplate.Create(template2Id, patient1Id, RecordType.BloodPressure, HealthCarePlanPeriodType.BeforeSleep,
                 null, "Kiểm tra huyết áp hàng ngày trước khi ngủ");
             context.CarePlanMeasurements.AddRange(template1, template2);
         }

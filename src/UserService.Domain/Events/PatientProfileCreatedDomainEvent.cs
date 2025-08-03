@@ -1,10 +1,12 @@
-﻿namespace UserService.Domain.Events;
+﻿using UserService.Contract.Services.Patients.Commands;
 
-public record PatientProfileCreatedDomainEvent(Guid Id, PatientProfile PatientProfile) : IDomainEvent
+namespace UserService.Domain.Events;
+
+public record PatientProfileCreatedDomainEvent(Guid Id, Guid PatientId, CreatePatientProfileCommand PatientProfile) : IDomainEvent
 {
-    public static PatientProfileCreatedDomainEvent Create(PatientProfile profile, Guid? id = null)
+    public static PatientProfileCreatedDomainEvent Create(CreatePatientProfileCommand patientProfile, Guid patientId, Guid? id = null)
     {
         var actualId = (id is null || id == Guid.Empty) ? Guid.NewGuid() : id.Value;
-        return new PatientProfileCreatedDomainEvent(actualId, profile);
+        return new PatientProfileCreatedDomainEvent(actualId, patientId, patientProfile);
     }
 }

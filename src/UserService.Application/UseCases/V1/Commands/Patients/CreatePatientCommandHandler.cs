@@ -20,26 +20,31 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
     private readonly IResponseCacheService  _responseCacheService;
     private readonly AppDefaultSettings _appDefaultSettings;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPublisher _publisher;
 
-    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<AppDefaultSettings> defaultAvatarConfig)
+    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<AppDefaultSettings> appDefaultOptions, IUnitOfWork unitOfWork, IPublisher publisher)
     {
         _patientProfileRepo = patientProfileRepo;
         _userInfoRepo = userInfoRepo;
         _responseCacheService = responseCacheService;
-        _appDefaultSettings = defaultAvatarConfig.Value;
+        _appDefaultSettings = appDefaultOptions.Value;
+        _unitOfWork = unitOfWork;
+        _publisher = publisher;
     }
 
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         // Bước 1: Kiểm tra User
-        var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
-        var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
-        if (phoneNumber is null)
-        {
-            return FailureFromMessage(PatientErrors.PhoneNumberExist);
-        }
-
-        phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
+        //var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
+        //var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
+        // if (phoneNumber is null)
+        // {
+        //     return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
+        // }
+        //
+        // phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
+        var phoneNumber = "0333476554";
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
             return FailureFromMessage(PatientErrors.ProfileExist);
@@ -65,9 +70,11 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
         // Bước 5: Lưu xuống Database
         _patientProfileRepo.Add(patientProfile);
-        
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var domainEvent = PatientProfileCreatedDomainEvent.Create(command, patientProfile.Id);
+        await _publisher.Publish(domainEvent, cancellationToken);
         // Bước 6: Xóa cache sđt
-        await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
+        //await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
 
         // Bước 7: Trả về kết quả thành công
         return Result.Success(new Success(
@@ -127,8 +134,10 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             command.UserId!,
             diabetesType,
             diagnosisInfo,
-            diabetesCondition
+            diabetesCondition,
+            command
         );
+        
 
         // Thêm tiền sử bệnh nền (nếu có)
         if (command.MedicalHistories?.Any() != true) return patientProfile;

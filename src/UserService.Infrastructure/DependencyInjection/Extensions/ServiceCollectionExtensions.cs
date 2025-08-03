@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
@@ -8,6 +9,7 @@ using UserService.Infrastructure.EventBus.Kafka;
 using UserService.Infrastructure.Idempotence;
 using UserService.Infrastructure.Outbox;
 using UserService.Infrastructure.Services;
+using UserService.Infrastructure.Services.Gemini;
 
 namespace UserService.Infrastructure.DependencyInjection.Extensions;
 
@@ -20,6 +22,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IIntegrationEventFactory, IntegrationEventFactory>();
         builder.AddKafka();
         builder.AddOutboxService();
+        builder.Services.AddGemini(builder.Configuration);
         builder.Services.AddConfigurationRedis(builder.Configuration);
         builder.Services.Scan(scan => scan
             .FromApplicationDependencies()
@@ -58,6 +61,17 @@ public static class ServiceCollectionExtensions
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
+    }
+    
+    private static void AddGemini(this IServiceCollection services, IConfiguration configuration)
+    {
+        var geminiSettings = new GeminiSettings();
+        configuration.GetSection(GeminiSettings.SectionName).Bind(geminiSettings);
+        services.AddSingleton<GeminiSettings>();
+
+        services.AddTransient<GeminiDelegatingHandler>();
+        
+        services.AddSingleton<IAiService, GeminiService>();
     }
 
     private static void AddOutboxService(this IHostApplicationBuilder builder)

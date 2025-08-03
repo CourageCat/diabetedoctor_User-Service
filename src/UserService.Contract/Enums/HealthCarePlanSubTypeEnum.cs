@@ -2,9 +2,9 @@
 
 public enum HealthCarePlanSubTypeEnum
 {
-    FASTING,
-    POST_PRANDIAL,
-    RESTING,
-    SITTING,
-    STANDING
+    Fasting,
+    PostPrandial,
+    Resting,
+    Sitting,
+    Standing
 }

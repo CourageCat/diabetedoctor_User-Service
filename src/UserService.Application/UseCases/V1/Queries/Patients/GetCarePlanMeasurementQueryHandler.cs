@@ -1,10 +1,11 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Queries;
+using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Patients;
 
 public sealed class GetCarePlanMeasurementQueryHandler
-    : IQueryHandler<GetCarePlanMeasurementQuery, Success<List<CarePlanMeasurementItemDto>>>
+    : IQueryHandler<GetCarePlanMeasurementQuery, Success<List<CarePlanInstanceResponse>>>
 {
     private readonly ApplicationDbContext _context;
 
@@ -13,7 +14,7 @@ public sealed class GetCarePlanMeasurementQueryHandler
         _context = context;
     }
 
-    public async Task<Result<Success<List<CarePlanMeasurementItemDto>>>> Handle(
+    public async Task<Result<Success<List<CarePlanInstanceResponse>>>> Handle(
         GetCarePlanMeasurementQuery query,
         CancellationToken cancellationToken)
     {
@@ -44,22 +45,22 @@ public sealed class GetCarePlanMeasurementQueryHandler
             .ToListAsync(cancellationToken);
 
         var instances = rawInstances
-            .Select(x => new CarePlanMeasurementItemDto(
-                RecordType: x.RecordType.ToEnum<RecordType, RecordEnum>(),
-                Period: x.Period.ToEnum<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
-                Subtype: x.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
-                Reason: x.Reason,
-                ScheduledAt: x.ScheduledAt,
-                MeasuredAt: x.MeasuredAt,
-                IsCompleted: x.IsCompleted
-            ))
+            .Select(x => new CarePlanInstanceResponse{
+                RecordType = x.RecordType.ToEnum<RecordType, RecordEnum>(),
+                Period = x.Period.ToEnum<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
+                Subtype = x.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
+                Reason = x.Reason,
+                ScheduledAt = x.ScheduledAt,
+                MeasuredAt = x.MeasuredAt,
+                IsCompleted = x.IsCompleted
+            })
             .ToList();
 
-        return Result.Success(new Success<List<CarePlanMeasurementItemDto>>("", "", instances));
+        return Result.Success(new Success<List<CarePlanInstanceResponse>>("", "", instances));
     }
 
-    private static Result<Success<List<CarePlanMeasurementItemDto>>> FailureFromMessage(Error error)
+    private static Result<Success<List<CarePlanInstanceResponse>>> FailureFromMessage(Error error)
     {
-        return Result.Failure<Success<List<CarePlanMeasurementItemDto>>>(error);
+        return Result.Failure<Success<List<CarePlanInstanceResponse>>>(error);
     }
 }

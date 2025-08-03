@@ -1,4 +1,7 @@
-﻿namespace UserService.Domain.Models;
+﻿using UserService.Contract.Services.Patients.Commands;
+using UserService.Domain.Events;
+
+namespace UserService.Domain.Models;
 
 /// <summary>
 /// Aggregate gốc đại diện cho hồ sơ bệnh nhân tiểu đường.
@@ -55,12 +58,24 @@ public sealed class PatientProfile : AggregateRoot<Guid>
         Guid userId,
         DiabetesType diabetesType,
         DiagnosisInfo diagnosisInfo,
-        DiabetesCondition diabetesCondition)
+        DiabetesCondition diabetesCondition, CreatePatientProfileCommand patientProfileCommand)
     {
         var patientProfile =  new PatientProfile(id, userId, diabetesType, diagnosisInfo, diabetesCondition);
         
-        //var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfile);
-        //patientProfile.AddDomainEvent(domainEvent);
+        // var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfileCommand, id);
+        // patientProfile.AddDomainEvent(domainEvent);
+        
+        return patientProfile;
+    }
+    
+    public static PatientProfile CreateForSeedData
+    (Guid id, 
+        Guid userId,
+        DiabetesType diabetesType,
+        DiagnosisInfo diagnosisInfo,
+        DiabetesCondition diabetesCondition)
+    {
+        var patientProfile =  new PatientProfile(id, userId, diabetesType, diagnosisInfo, diabetesCondition);
         return patientProfile;
     }
 

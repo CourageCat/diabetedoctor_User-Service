@@ -2,14 +2,15 @@
 
 public enum HealthCarePlanPeriodEnum
 {
-    BEFORE_BREAKFAST,
-    AFTER_BREAKFAST,
-    BEFORE_LUNCH,
-    AFTER_LUNCH,
-    BEFORE_DINNER,
-    AFTER_DINNER,
-    BEFORE_SLEEP,
-    MORNING,
-    AFTERNOON,
-    EVENING
+    BeforeBreakfast,
+    AfterBreakfast,
+    BeforeLunch,
+    AfterLunch,
+    BeforeDinner,
+    AfterDinner,
+    BeforeSleep,
+    Morning,
+    Afternoon,
+    Evening,
+    Noon,
 }
