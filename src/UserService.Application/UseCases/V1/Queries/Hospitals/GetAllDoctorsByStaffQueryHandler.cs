@@ -10,17 +10,18 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
 {
     public async Task<Result<Success<OffsetPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsByStaffQuery query, CancellationToken cancellationToken)
     {
-        var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == query.HospitalStaffId && staff.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
-        if (staffFound is null)
-        {
-            return FailureFromMessage(HospitalStaffErrors
-                .HospitalStaffNotFound);
-        }
+        // var staffFound = await context.HospitalStaffs.Where(staff => staff.UserId == query.HospitalStaffId && staff.IsDeleted == false).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+        // if (staffFound is null)
+        // {
+        //     return FailureFromMessage(HospitalStaffErrors
+        //         .HospitalStaffNotFound);
+        // }
         
         var doctorQuery = context.DoctorProfiles
             .Include(doctor => doctor.User)
             .AsSplitQuery();
-        doctorQuery = ApplyFilter(doctorQuery, query.Filter, staffFound.Id);
+        //doctorQuery = ApplyFilter(doctorQuery, query.Filter, staffFound.Id);
+        doctorQuery = ApplyFilter(doctorQuery, query.Filter, new UuidV7().Value);
         
         var totalCount = await doctorQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
@@ -45,9 +46,12 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
     private IQueryable<DoctorProfile> ApplyFilter(IQueryable<DoctorProfile> query, GetAllDoctorsByStaffFilter filter, Guid hospitalStaffId)
     {
         // Always filter out deleted doctors
+        // query = query.Where(x => 
+        //     x.HospitalStaffId == hospitalStaffId
+        //     && x.User.IsDeleted == false 
+        //     && x.IsDeleted == false);
         query = query.Where(x => 
-            x.HospitalStaffId == hospitalStaffId
-            && x.User.IsDeleted == false 
+            x.User.IsDeleted == false 
             && x.IsDeleted == false);
 
         // Search by name or introduction
