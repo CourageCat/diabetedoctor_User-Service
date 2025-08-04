@@ -45,8 +45,8 @@ public class UserInfo : AggregateRoot<Guid>
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Patient);
         userInfo._medias.Add(media);
-        //var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
-        //userInfo.AddDomainEvent(domainEvent);
+        var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
+        userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     
@@ -62,16 +62,16 @@ public class UserInfo : AggregateRoot<Guid>
         }
         var imageUpdated = Image.Of(avatar.PublicId, avatar.PublicUrl);
         Avatar = imageUpdated;
-        //var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, null, avatar.PublicUrl);
-        //AddDomainEvent(domainEvent);
+        var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, null, avatar.PublicUrl);
+        AddDomainEvent(domainEvent);
     }
     
     public static UserInfo CreateDoctor(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Doctor);
         userInfo._medias.Add(media);
-        //var domainEvent = UserInfoCreatedDomainEvent.CreateDoctor(userInfo, hospitalId);
-        //userInfo.AddDomainEvent(domainEvent);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateDoctor(userInfo, hospitalId);
+        userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     
@@ -79,8 +79,8 @@ public class UserInfo : AggregateRoot<Guid>
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.HospitalStaff);
         userInfo._medias.Add(media);
-        //var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
-        //userInfo.AddDomainEvent(domainEvent);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
+        userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     
