@@ -1,10 +1,11 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Commands;
+using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 public sealed class CreateBloodGlucoseValueCommandHandler
-    : ICommandHandler<CreateBloodGlucoseValueCommand, Success>
+    : ICommandHandler<CreateBloodGlucoseValueCommand, Success<string>>
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
@@ -19,7 +20,7 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success>> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success<string>>> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
             (p => p.UserId == command.UserId,
@@ -35,8 +36,7 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
-
-        return Result.Success(new Success("", ""));
+        return Result.Success(new Success<string>(HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Code, HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Message, healthRecord.Id.ToString()));
     }
 
     /// <summary>
@@ -47,7 +47,8 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         var measureTime = command.MeasureTime.ToEnum<BloodGlucoseMeasureTimeEnum, BloodGlucoseMeasureTimeType>();
         var value = BloodGlucoseValue.Of(command.Value, measureTime);
         var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
-        var record = HealthRecord.Create(patientId, RecordType.BloodGlucose, value, measuredAt: measurementAt, personNote: command.PersonNote);
+        var recordId = new UuidV7().Value;
+        var record = HealthRecord.Create(patientId, RecordType.BloodGlucose, value, measuredAt: measurementAt, personNote: command.PersonNote, id: recordId);
 
         return record;
     }
@@ -55,8 +56,8 @@ public sealed class CreateBloodGlucoseValueCommandHandler
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result<Success> FailureFromMessage(Error error)
+    private static Result<Success<string>> FailureFromMessage(Error error)
     {
-        return Result.Failure<Success>(error);
+        return Result.Failure<Success<string>>(error);
     }
 }

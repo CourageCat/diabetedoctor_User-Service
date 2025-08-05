@@ -4,7 +4,7 @@ using UserService.Contract.Services.Patients.Commands;
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
 public sealed class CreateHbA1cValueCommandHandler
-    : ICommandHandler<CreateHbA1cValueCommand, Success>
+    : ICommandHandler<CreateHbA1cValueCommand, Success<string>>
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepository;
     private readonly IRepositoryBase<HealthRecord, Guid> _healthRecordRepository;
@@ -19,7 +19,7 @@ public sealed class CreateHbA1cValueCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success>> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success<string>>> Handle(CreateHbA1cValueCommand command, CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
             (p => p.UserId == command.UserId,
@@ -35,7 +35,7 @@ public sealed class CreateHbA1cValueCommandHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
 
-        return Result.Success(new Success("", ""));
+        return Result.Success(new Success<string>(HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Code, HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Message, healthRecord.Id.ToString()));
     }
 
     /// <summary>
@@ -45,7 +45,8 @@ public sealed class CreateHbA1cValueCommandHandler
     {
         var value = HbA1cValue.Of(command.Value);
         var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
-        var record = HealthRecord.Create(patientId, RecordType.HbA1c, value, measuredAt: measurementAt, personNote: command.PersonNote);
+        var recordId = new UuidV7().Value;
+        var record = HealthRecord.Create(patientId, RecordType.HbA1c, value, measuredAt: measurementAt, personNote: command.PersonNote, id: recordId);
         
         return record;
     }
@@ -53,8 +54,8 @@ public sealed class CreateHbA1cValueCommandHandler
     /// <summary>
     /// Creates a failure Result from an PatientMessages enum.
     /// </summary>
-    private static Result<Success> FailureFromMessage(Error error)
+    private static Result<Success<string>> FailureFromMessage(Error error)
     {
-        return Result.Failure<Success>(error);
+        return Result.Failure<Success<string>>(error);
     }
 }

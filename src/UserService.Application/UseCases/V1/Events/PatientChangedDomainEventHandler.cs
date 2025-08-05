@@ -118,7 +118,7 @@ public sealed class PatientChangedDomainEventHandler
             PastDiseases: pastDiseases,
             Lifestyle: lifestyle ?? "Không có tập thể dục"
         );
-        var propmt = AiPromptExtension.BuildPrompt(request);
+        var propmt = AiPromptExtension.BuildPromptCarePlan(request);
         var response = await _aiService.GenerateContentAsync(propmt, cancellationToken);
         try
         {
