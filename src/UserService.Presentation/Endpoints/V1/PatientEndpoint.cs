@@ -61,6 +61,9 @@ public static class PatientEndpoint
         group.MapPatch("/patients/avatar", HandleChangeAvatarAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "Doctor", "Moderator", "SystemAdmin", "HospitalStaff"));
         
+        group.MapPatch("/patients/records/ai-note/{healthRecordId}", HandleUpdateAiNoteAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
         
         group.MapDelete("/media", HandleDeleteFilesAsync);
@@ -316,6 +319,17 @@ public static class PatientEndpoint
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
         var command = request with { UserId = userId };
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateAiNoteAsync(ISender sender, IUserContext context,
+        Guid healthRecordId)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = new UpdateAiNoteCommand { HealthRecordId = healthRecordId, UserId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

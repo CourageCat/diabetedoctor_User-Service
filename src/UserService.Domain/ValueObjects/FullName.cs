@@ -42,7 +42,7 @@ public sealed class FullName : ValueObject
     public override string ToString()
     {
         return string.Join(" ",
-            new[] { FirstName, MiddleName, LastName }
+            new[] { LastName, MiddleName, FirstName }
                 .Where(x => !string.IsNullOrWhiteSpace(x)));
     }
 }
