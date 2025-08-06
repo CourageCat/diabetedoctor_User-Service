@@ -1,4 +1,6 @@
-﻿namespace UserService.Application.Helper;
+﻿using UserService.Contract.DTOs.HealthRecord;
+
+namespace UserService.Application.Helper;
 
 public static class AiPromptExtension
 {
@@ -76,19 +78,19 @@ Respond with **only a JSON array** in this exact structure, without any extra ex
 Please generate a clinically sound and personalized measurement plan based on this information.";
     }
 
-    public static string BuildPromptAiNote(HealthRecord request)
+    public static string BuildPromptAiNote(RequestForAiNoteDto request)
     {
         return
-            @"You are a helpful digital health assistant for diabetic patients. Analyze the following health measurement and return a warm and friendly explanation in Vietnamese.
+            $@"You are a helpful digital health assistant for diabetic patients. Analyze the following health measurement and return a warm and friendly explanation in Vietnamese.
  
 ==============================
 Input
 ==============================
-Measurement Type: {measurementType}
-Value: {value}
-Time: {time}  // in 24h format, e.g., ""07:00"" or ""21:30""
-Context (optional): {context}  // e.g., ""fasting"", ""after lunch"", ""resting"", or leave empty
-Note: {note}  // Patient’s note like diet, sleep, stress, activities...
+Measurement Type: {request.MeasurementType}
+Value: {request.Value}
+Time: {request.Time}  // in 24h format, e.g., ""07:00"" or ""21:30""
+Context (optional): {request.Context}  // e.g., ""fasting"", ""after lunch"", ""resting"", or leave empty
+Note: {request.Note}  // Patient’s note like diet, sleep, stress, activities...
  
 ==============================
 Instruction

@@ -122,26 +122,11 @@ public sealed class PatientChangedDomainEventHandler
         var response = await _aiService.GenerateContentAsync(propmt, cancellationToken);
         try
         {
-            var cleanedJson = response!.Trim();
-            if (cleanedJson.StartsWith("```"))
+            var carePlanDtos = ConvertAiResponseToListCarePlans(response);
+            if (carePlanDtos == null)
             {
-                var start = cleanedJson.IndexOf('[');
-                var end = cleanedJson.LastIndexOf(']');
-                if (start >= 0 && end >= start)
-                    cleanedJson = cleanedJson.Substring(start, end - start + 1);
+                return;
             }
-
-            var options = new JsonSerializerOptions
-            {
-                Converters =
-                {
-                    new JsonStringEnumConverter(),
-                    new NullableStringEnumConverter<HealthCarePlanSubTypeEnum>()
-                }
-            };
-
-            var carePlanDtos = JsonSerializer.Deserialize<List<CarePlanMeasurementItemDto>>(cleanedJson, options);
-
             var carePlans = carePlanDtos.Select(x =>
             {
                 var templateId = new UuidV7().Value;
@@ -164,6 +149,7 @@ public sealed class PatientChangedDomainEventHandler
         }
         catch (Exception ex)
         {
+            // ignored
         }
     }
 
@@ -187,8 +173,8 @@ public sealed class PatientChangedDomainEventHandler
             
             var scheduledDateTimeUtc = DateTimeHelper.ToUtcTime(NationEnum.VietNam, scheduledDateTime);
             
-            // Nếu thời gian đo nhỏ hơn thời gian hiện tại hoặc thời gian đo chỉ hơn thời gian hiện tại dưới 1 tiếng thì không thêm lịch đo
-            if (scheduledDateTimeUtc <= now || (scheduledDateTimeUtc - now) <= TimeSpan.FromHours(1))
+            // Nếu thời gian đo nhỏ hơn thời gian hiện tại hoặc thời gian đo chỉ hơn thời gian hiện tại dưới 30 phút thì không thêm lịch đo
+            if (scheduledDateTimeUtc <= now || (scheduledDateTimeUtc - now) <= TimeSpan.FromMinutes(30))
             {
                 continue;
             }
@@ -210,10 +196,10 @@ public sealed class PatientChangedDomainEventHandler
         return period switch
         {
             // Giờ Việt Nam
-            HealthCarePlanPeriodType.Morning => new TimeOnly(6, 0),
+            HealthCarePlanPeriodType.Morning => new TimeOnly(5, 30),
             HealthCarePlanPeriodType.Noon => new TimeOnly(11, 30),
             HealthCarePlanPeriodType.Evening => new TimeOnly(17, 0),
-            HealthCarePlanPeriodType.BeforeBreakfast => new TimeOnly(6, 30),
+            HealthCarePlanPeriodType.BeforeBreakfast => new TimeOnly(7, 0),
             HealthCarePlanPeriodType.AfterBreakfast => new TimeOnly(8, 30),
             HealthCarePlanPeriodType.BeforeLunch => new TimeOnly(11, 30),
             HealthCarePlanPeriodType.AfterLunch => new TimeOnly(13, 30),
@@ -230,5 +216,27 @@ public sealed class PatientChangedDomainEventHandler
     {
         return new PatientCreatedProfileIntegrationEvent
             { UserId = patientProfile.UserId };
+    }
+
+    private List<CarePlanMeasurementItemDto>? ConvertAiResponseToListCarePlans(string? aiResponse)
+    {
+        var cleanedJson = aiResponse!.Trim();
+        if (cleanedJson.StartsWith("```"))
+        {
+            var start = cleanedJson.IndexOf('[');
+            var end = cleanedJson.LastIndexOf(']');
+            if (start >= 0 && end >= start)
+                cleanedJson = cleanedJson.Substring(start, end - start + 1);
+        }
+
+        var options = new JsonSerializerOptions
+        {
+            Converters =
+            {
+                new JsonStringEnumConverter(),
+                new NullableStringEnumConverter<HealthCarePlanSubTypeEnum>()
+            }
+        };
+        return JsonSerializer.Deserialize<List<CarePlanMeasurementItemDto>>(cleanedJson, options);
     }
 }

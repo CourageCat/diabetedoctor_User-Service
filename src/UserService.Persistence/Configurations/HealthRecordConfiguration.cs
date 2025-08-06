@@ -21,6 +21,7 @@ public class HealthRecordConfiguration
         builder
             .HasOne(u => u.CarePlanMeasurementInstance)
             .WithOne(p => p.HealthRecord)
-            .HasForeignKey<CarePlanMeasurementInstance>(p => p.HealthRecordId);
+            .HasForeignKey<CarePlanMeasurementInstance>(p => p.HealthRecordId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

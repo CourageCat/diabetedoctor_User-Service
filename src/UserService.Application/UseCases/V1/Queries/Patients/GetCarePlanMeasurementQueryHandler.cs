@@ -26,13 +26,14 @@ public sealed class GetCarePlanMeasurementQueryHandler
         if (patientId == Guid.Empty)
             return FailureFromMessage(PatientErrors.ProfileNotExist);
 
-        var from = (query.FromDate ?? DateTimeOffset.UtcNow).UtcDateTime.Date;
-        var to = (query.ToDate ?? DateTimeOffset.UtcNow).UtcDateTime.Date;
+        var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
+        var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
+        var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
 
         var rawInstances = await _context.CarePlanMeasurementInstances
             .Where(x => x.PatientProfileId == patientId &&
-                        x.ScheduledAt.Date >= from &&
-                        x.ScheduledAt.Date <= to)
+                        x.ScheduledAt.AddHours(7).Date >= fromDate &&
+                        x.ScheduledAt.AddHours(7).Date <= toDate)
             .Select(x => new {
                 x.RecordType,
                 x.Period,

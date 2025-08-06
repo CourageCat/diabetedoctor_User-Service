@@ -64,12 +64,10 @@ public sealed class HealthRecordChangedDomainEventHandler
         if (existingHealthRecord == null)
             throw new Exception("Health Record not existing");
         
-        var measuredAtUtc = healthRecord.MeasuredAt.Kind == DateTimeKind.Utc
-            ? healthRecord.MeasuredAt
-            : DateTime.SpecifyKind(healthRecord.MeasuredAt, DateTimeKind.Utc);
+        var measuredAtUtc = healthRecord.MeasuredAt;
 
-        var from = measuredAtUtc.AddHours(-1);
-        var to = measuredAtUtc.AddHours(1);
+        var from = measuredAtUtc.AddMinutes(-30);
+        var to = measuredAtUtc.AddMinutes(30);
 
         var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
             x.PatientProfileId == healthRecord.PatientProfileId &&

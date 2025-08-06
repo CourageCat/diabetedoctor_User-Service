@@ -28,19 +28,19 @@ public sealed class GetHealthRecordValuesQueryHandler
         List<RecordType>? recordTypes = null;
         if (query.RecordTypes is { Count: > 0 })
             recordTypes = query.RecordTypes.Select(r => r.ToEnum<RecordEnum, RecordType>()).ToList();
-
+        
+        var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
+        var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
+        var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
+        
         var healthRecordsQuery = _context.HealthRecords
-            .Where(hr => hr.PatientProfileId == patientId);
+            .Where(hr => hr.PatientProfileId == patientId
+                        && hr.MeasuredAt.AddHours(7).Date >= fromDate
+                        && hr.MeasuredAt.AddHours(7).Date <= toDate);
 
         if (recordTypes is not null)
             healthRecordsQuery = healthRecordsQuery.Where(hr => recordTypes.Contains(hr.RecordType));
-
-        if (query.FromDate.HasValue)
-            healthRecordsQuery = healthRecordsQuery.Where(hr => hr.MeasuredAt >= query.FromDate.Value);
-
-        if (query.ToDate.HasValue)
-            healthRecordsQuery = healthRecordsQuery.Where(hr => hr.MeasuredAt <= query.ToDate.Value);
-
+        
         if (query.Newest)
         {
             if (query.OnePerType)
@@ -73,7 +73,8 @@ public sealed class GetHealthRecordValuesQueryHandler
 
     private void AddNotFoundRecordTypeInHealthRecords(List<HealthRecordDto> healthRecords, List<RecordEnum> recordTypes)
     {
-        var listRecordTypesNotFoundFromHealthRecords = recordTypes.Where(recordType => !healthRecords.Select(hr => hr.RecordType).ToList().Contains(recordType)).ToList();
+        var listRecordTypesNotFoundFromHealthRecords = recordTypes
+            .Where(recordType => !healthRecords.Select(hr => hr.RecordType).ToList().Contains(recordType)).ToList();
         listRecordTypesNotFoundFromHealthRecords.ForEach(recordType =>
         {
             healthRecords.Add(new HealthRecordDto(null, recordType));

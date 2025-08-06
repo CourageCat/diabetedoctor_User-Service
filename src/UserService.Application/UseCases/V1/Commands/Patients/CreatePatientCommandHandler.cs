@@ -18,12 +18,14 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientProfileRepo;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
-    private readonly IResponseCacheService  _responseCacheService;
+    private readonly IResponseCacheService _responseCacheService;
     private readonly AppDefaultSettings _appDefaultSettings;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPublisher _publisher;
 
-    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo, IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService, IOptions<AppDefaultSettings> appDefaultOptions, IUnitOfWork unitOfWork, IPublisher publisher)
+    public CreatePatientCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepo,
+        IRepositoryBase<UserInfo, Guid> userInfoRepo, IResponseCacheService responseCacheService,
+        IOptions<AppDefaultSettings> appDefaultOptions, IUnitOfWork unitOfWork, IPublisher publisher)
     {
         _patientProfileRepo = patientProfileRepo;
         _userInfoRepo = userInfoRepo;
@@ -35,16 +37,15 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
 
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
-        // Bước 1: Kiểm tra User
-        //var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
-        //var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
-        // if (phoneNumber is null)
-        // {
-        //     return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
-        // }
-        //
-        // phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
-        var phoneNumber = "0333476554";
+        //Bước 1: Kiểm tra User
+        var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
+        var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
+        if (phoneNumber is null)
+        {
+            return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
+        }
+
+        phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
             return FailureFromMessage(PatientErrors.ProfileExist);
@@ -55,7 +56,8 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var userInfo = CreateUserInfoFromCommand(command, phoneNumber!, avatar, media);
         _userInfoRepo.Add(userInfo);
 
-        var existingPatientProfile = await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
+        var existingPatientProfile =
+            await _patientProfileRepo.AnyAsync(p => p.UserId == command.UserId, cancellationToken);
         if (existingPatientProfile)
             return FailureFromMessage(PatientErrors.ProfileExist);
 
@@ -82,7 +84,8 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             PatientMessages.CreateProfileSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar, Media media)
+    private UserInfo CreateUserInfoFromCommand(CreatePatientProfileCommand command, string phoneNumber, Image avatar,
+        Media media)
     {
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
@@ -96,15 +99,16 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     /// </summary>
     private PatientProfile CreatePatientProfileFromCommand(CreatePatientProfileCommand command)
     {
-
         // Chuyển đổi các enum từ command sang domain enum
         var diabetesType = command.Diabetes.ToEnum<DiabetesEnum, DiabetesType>();
         var diagnosisRecency = command.DiagnosisRecency.ToEnum<DiagnosisRecencyEnum, DiagnosisRecencyType>();
 
         var treatmentMethod = command.Type2TreatmentMethod.ToEnumNullable<TreatmentMethodEnum, TreatmentMethodType>();
         var controlLevel = command.ControlLevel.ToEnumNullable<ControlLevelEnum, ControlLevelType>();
-        var insulinFrequency = command.InsulinInjectionFrequency.ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>();
-        var exerciseFrequency = command.ExerciseFrequency.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>();
+        var insulinFrequency = command.InsulinInjectionFrequency
+            .ToEnumNullable<InsulinInjectionFrequencyEnum, InsulinInjectionFrequencyType>();
+        var exerciseFrequency =
+            command.ExerciseFrequency.ToEnumNullable<ExerciseFrequencyEnum, ExerciseFrequencyType>();
         var eatingHabit = command.EatingHabit.ToEnumNullable<EatingHabitEnum, EatingHabitType>();
 
         // Chuyển đổi danh sách biến chứng (nếu có)
@@ -137,7 +141,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
             diabetesCondition,
             command
         );
-        
+
 
         // Thêm tiền sử bệnh nền (nếu có)
         if (command.MedicalHistories?.Any() != true) return patientProfile;

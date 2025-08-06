@@ -31,26 +31,32 @@ public class UserInfoConfiguration
             .HasOne(u => u.PatientProfile)
             .WithOne(p => p.User)
             .HasForeignKey<PatientProfile>(p => p.UserId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+        
         builder
             .HasOne(u => u.AdminProfile)
             .WithOne(p => p.User)
             .HasForeignKey<AdminProfile>(p => p.UserId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
         builder
             .HasOne(u => u.ModeratorProfile)
             .WithOne(p => p.User)
             .HasForeignKey<ModeratorProfile>(p => p.UserId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
         builder
             .HasOne(u => u.HospitalStaff)
             .WithOne(p => p.User)
             .HasForeignKey<HospitalStaff>(p => p.UserId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
         builder
             .HasOne(u => u.DoctorProfile)
             .WithOne(p => p.User)
             .HasForeignKey<DoctorProfile>(p => p.UserId)
-            .IsRequired();
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

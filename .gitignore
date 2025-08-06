@@ -8,3 +8,4 @@ riderModule.iml
 .vs
 /src/UserService.Api/appsettings.Development.json
 /src/UserService.Api/appsettings.json
+/src/UserService.AppHost/appsettings.json
