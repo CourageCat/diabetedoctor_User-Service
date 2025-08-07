@@ -14,6 +14,29 @@ public sealed class GetHospitalByIdQueryHandler(ApplicationDbContext context) : 
         {
             return FailureFromMessage(HospitalErrors.HospitalNotFound);
         }
+
+        var images = new List<ImageResponseDto>(); 
+        hospitalFound.Medias.ToList().ForEach(media =>
+        {
+            if (media.IsUsed)
+            {
+                var imageResponseDto = new ImageResponseDto
+                {
+                    Id = media.Id.ToString(),
+                    ImageUrl = media.PublicUrl
+                };
+                images.Add(imageResponseDto);
+            }
+        });
+        // Remove thumbnail in Images of Hospital
+        for (var i = 0; i < images.Count; i++)
+        {
+            if (images[i].ImageUrl == hospitalFound.Thumbnail.Url)
+            {
+                images.Remove(images[i]);
+                break;
+            }
+        }
         
         var result = new HospitalResponse()
         {
@@ -26,11 +49,7 @@ public sealed class GetHospitalByIdQueryHandler(ApplicationDbContext context) : 
             Introduction = hospitalFound.Introduction,
             Thumbnail = hospitalFound.Thumbnail.Url,
             CreatedDate = hospitalFound.CreatedDate,
-            Images = hospitalFound.Medias.ToList().Select(media => new ImageResponseDto
-            {
-                Id = media.Id.ToString(),
-                ImageUrl = media.PublicUrl
-            }).ToList()
+            Images = images
         };
         
         return Result.Success(new Success<HospitalResponse>(

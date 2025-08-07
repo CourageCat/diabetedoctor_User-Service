@@ -4,9 +4,11 @@ public enum HospitalMessages
 {
     [Message("Tạo bệnh viện thành công.", "hospital_01")]
     CreateHospitalSuccessfully,
-    [Message("Danh sách bệnh viện: ", "hospital_02")]
+    [Message("Cập nhật bệnh viện thành công.", "hospital_02")]
+    UpdateHospitalSuccessfully,
+    [Message("Danh sách bệnh viện: ", "hospital_03")]
     GetAllHospitalsSuccessfully,
-    [Message("Thông tin chi tiết của bệnh viện ", "hospital_03")]
+    [Message("Thông tin chi tiết của bệnh viện ", "hospital_04")]
     GetHospitalByIdSuccessfully,
     
     [Message("Số điện thoại đã được sử dụng!", "hospital_error_01")]

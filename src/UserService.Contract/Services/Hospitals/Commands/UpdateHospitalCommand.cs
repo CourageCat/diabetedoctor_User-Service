@@ -10,5 +10,5 @@ public record UpdateHospitalCommand : ICommand<Success>
     public string? Address { get; init; } = null!;
     public string? Introduction { get; init; } = null!;
     public Guid? Thumbnail { get; init; }
-    public List<Guid>? Images { get; init; } = null!;
+    public List<Guid> Images { get; init; } = null!;
 }

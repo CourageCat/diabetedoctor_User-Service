@@ -28,7 +28,7 @@ public static class HospitalEndpoint
         
         group.MapPost("", HandleCreateHospitalAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
-        group.MapPost("{hospitalId}", HandleUpdateHospitalAsync)
+        group.MapPut("{hospitalId}", HandleUpdateHospitalAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("me", HandleGetAllHospitalsByAdminAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));

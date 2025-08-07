@@ -47,6 +47,7 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         // Bước 2: Tạo HospitalProfile
         var thumbnail = Image.Of(hospitalThumbnailFound.PublicId, hospitalThumbnailFound.PublicUrl);
         hospitalImagesFound.Add(hospitalThumbnailFound);
+        hospitalImagesFound.ForEach(image => image.Used());
         var hospitalProfile = CreateHospitalProfileFromCommand(command, adminFound.Id, thumbnail, hospitalImagesFound);
         
         // Bước 4: Lưu xuống Database
@@ -57,11 +58,11 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         _mediaRepository.Update(hospitalThumbnailFound);
         
         // Cập nhật images của hospital thành đã được sử dụng
-        var hospitalImageIds = hospitalImagesFound.Select(x => x.Id).ToList(); 
-        _mediaRepository.UpdateMany(media => hospitalImageIds.Contains(media.Id), setters => setters
-            .SetProperty(p => p.IsUsed, true)
-            .SetProperty(p => p.ExpiredAt, (DateTime?)null)
-            .SetProperty(p => p.ModifiedDate, DateTime.UtcNow));
+        // var hospitalImageIds = hospitalImagesFound.Select(x => x.Id).ToList(); 
+        // _mediaRepository.UpdateMany(media => hospitalImageIds.Contains(media.Id), setters => setters
+        //     .SetProperty(p => p.IsUsed, true)
+        //     .SetProperty(p => p.ExpiredAt, (DateTime?)null)
+        //     .SetProperty(p => p.ModifiedDate, DateTime.UtcNow));
 
         // Bước 5: Trả về kết quả thành công
         return Result.Success(new Success(

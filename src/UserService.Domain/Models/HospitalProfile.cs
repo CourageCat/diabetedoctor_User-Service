@@ -1,4 +1,5 @@
-﻿using UserService.Domain.Events;
+﻿using Confluent.Kafka;
+using UserService.Domain.Events;
 
 namespace UserService.Domain.Models;
 
@@ -71,6 +72,40 @@ public sealed class HospitalProfile : AggregateRoot<Guid>
         //var domainEvent = HospitalProfileCreatedDomainEvent.Create(hospitalProfile);
         //hospitalProfile.AddDomainEvent(domainEvent);
         return hospitalProfile;
+    }
+
+    public void Update(string? name, string? email, string? phoneNumber, string? website, string? address,
+        string? introduction, Image? thumbnail)
+    {
+        if (name != null)
+        {
+            Name = name;
+        }
+        if (email != null)
+        {
+            Email = email;
+        }
+        if (phoneNumber != null)
+        {
+            PhoneNumber = phoneNumber;
+        }
+        if (website != null)
+        {
+            Website = website;
+        }
+        if (address != null)
+        {
+            Address = address;
+        }
+        if (introduction != null)
+        {
+            Introduction = introduction;
+        }
+
+        if (thumbnail != null)
+        {
+            Thumbnail = thumbnail;
+        }
     }
     
     public static HospitalProfile CreateForSeedData
