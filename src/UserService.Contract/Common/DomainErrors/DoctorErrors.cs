@@ -8,5 +8,7 @@ public static class DoctorErrors
         DoctorMessages.PhoneNumberAlreadyExists.GetMessage().Message);
     public static readonly Error DoctorNotFound = Error.NotFound(DoctorMessages.DoctorNotFound.GetMessage().Code,
         DoctorMessages.DoctorNotFound.GetMessage().Message);
+    public static readonly Error ProfileNotExist = Error.NotFound(DoctorMessages.ProfileNotExist.GetMessage().Code,
+        DoctorMessages.ProfileNotExist.GetMessage().Message);
     
 }

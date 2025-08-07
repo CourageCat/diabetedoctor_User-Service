@@ -24,8 +24,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Services\Doctors\Commands\" />
-	  <Folder Include="Services\Doctors\Validators\" />
 	  <Folder Include="Services\HospitalStaffs\Commands\" />
 	  <Folder Include="Services\HospitalStaffs\Filters\" />
 	  <Folder Include="Services\HospitalStaffs\Queries\" />

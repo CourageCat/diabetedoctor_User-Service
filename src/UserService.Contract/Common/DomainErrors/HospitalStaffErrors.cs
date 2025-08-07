@@ -8,4 +8,6 @@ public static class HospitalStaffErrors
         HospitalStaffMessages.HospitalStaffNotFound.GetMessage().Message);
     public static readonly Error EmailAlreadyExists = Error.Conflict(HospitalStaffMessages.EmailAlreadyExists.GetMessage().Code,
         HospitalStaffMessages.EmailAlreadyExists.GetMessage().Message);
+    public static readonly Error ProfileNotExist = Error.Conflict(HospitalStaffMessages.ProfileNotExist.GetMessage().Code,
+        HospitalStaffMessages.ProfileNotExist.GetMessage().Message);
 }

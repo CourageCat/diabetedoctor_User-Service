@@ -17,13 +17,15 @@ public class CreateHospitalStaffValidator : AbstractValidator<CreateHospitalStaf
             
         RuleFor(x => x.Email)
             .NotEmpty()
-            .WithMessage("Email bệnh viện không được để trống")
+            .WithMessage("Email nhân viên không được để trống")
             .EmailAddress()
             .WithMessage("Email phải đúng định dạng!");
 
+        int minAge = 18;
         RuleFor(x => x.DateOfBirth)
             .NotEmpty()
-            .WithMessage("Ngày sinh không được để trống!");
+            .Must(dob => dob <= DateTime.Today.AddYears(-minAge))
+            .WithMessage($"Nhân viên phải từ {minAge} tuổi trở lên!");
 
         RuleFor(x => x.Gender)
             .IsInEnum()

@@ -1,6 +1,7 @@
 ﻿using UserService.Contract.Attributes;
 using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
+using UserService.Contract.Services.Doctors.Commands;
 using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
 using UserService.Presentation.Extensions;
@@ -23,6 +24,8 @@ public static class DoctorEndpoint
         group.MapGet("{doctorId}", HandleGetDoctorByIdAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "HospitalStaff", "SystemAdmin"));
         group.MapGet("profile", HandleGetDoctorProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("Doctor"));
+        group.MapPut("profile", HandleUpdateDoctorProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         return builder;
     }
@@ -67,6 +70,21 @@ public static class DoctorEndpoint
             DoctorId = userId
         };
         var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateDoctorProfileAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] UpdateDoctorProfileCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 }

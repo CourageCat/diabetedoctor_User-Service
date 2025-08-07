@@ -39,7 +39,16 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
             .AsTracking()
             .SingleOrDefaultAsync(cancellationToken);
     }
-    
+
+    public async Task<TEntity?> FindFirstAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default,
+        params Expression<Func<TEntity, object>>[] includeProperties)
+    {
+        var query = FindAll(predicate, includeProperties).AsTracking().OrderByDescending(x => EF.Property<DateTime>(x, "CreatedDate"));;
+        
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default, params Expression<Func<TEntity, object>>[] includeProperties)
     {
         IQueryable<TEntity> items = _context.Set<TEntity>().AsNoTracking();

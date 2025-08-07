@@ -44,7 +44,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         {
             return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
         }
-
+        
         phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
@@ -53,6 +53,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
         var mediaId = new UuidV7().Value;
         var media = Media.Create(mediaId, avatar.PublicId, avatar.Url, MediaType.Image, command.UserId, command.UserId);
+        media.Used();
         var userInfo = CreateUserInfoFromCommand(command, phoneNumber!, avatar, media);
         _userInfoRepo.Add(userInfo);
 
@@ -76,7 +77,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var domainEvent = PatientProfileCreatedDomainEvent.Create(command, patientProfile.Id);
         await _publisher.Publish(domainEvent, cancellationToken);
         // Bước 6: Xóa cache sđt
-        //await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
+        await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
 
         // Bước 7: Trả về kết quả thành công
         return Result.Success(new Success(

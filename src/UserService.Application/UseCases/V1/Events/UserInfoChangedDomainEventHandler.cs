@@ -35,6 +35,7 @@ public sealed class UserInfoChangedDomainEventHandler(IRepositoryBase<OutboxEven
         var integrationEvent = new UserInfoUpdatedProfileIntegrationEvent
         {
             UserId = notification.UserId,
+            FullName = notification.FullName != null ? Mapper.MapFullNameDto(notification.FullName!) : null,
             Avatar = notification.Avatar
         };
         var outboxEvent =

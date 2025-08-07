@@ -20,10 +20,13 @@ namespace UserService.Contract.Services.Hospitals.Validators
                 .WithMessage("Số điện thoại không được để trống!")
                 .Matches(@"^(0\d{9}|\+84\d{9})$")
                 .WithMessage("Số điện thoại phải có 10 chữ số và bắt đầu bằng 0 hoặc +84.");
-
+            
+            int minAge = 18;
             RuleFor(x => x.DateOfBirth)
                 .NotEmpty()
-                .WithMessage("Ngày sinh không được để trống!");
+                .Must(dob => dob <= DateTime.Today.AddYears(-minAge))
+                .WithMessage($"Bác sĩ phải từ {minAge} tuổi trở lên!");
+
 
             RuleFor(x => x.Gender)
                 .IsInEnum()
@@ -35,11 +38,13 @@ namespace UserService.Contract.Services.Hospitals.Validators
 
             RuleFor(x => x.NumberOfExperiences)
                 .NotNull()
-                .WithMessage("Số năm kinh nghiệm của bác sĩ không được để trống!");
+                .WithMessage("Số năm kinh nghiệm của bác sĩ không được để trống!")
+                .Must(x => x >= 0)
+                .WithMessage("Số năm kinh nghiệm không được nhỏ hơn 0!");
             
             RuleFor(x => x.Position)
                 .IsInEnum()
-                .WithMessage("Vị trí không được để trống!");
+                .WithMessage("Vị trí không hợp lệ!");
 
             RuleFor(x => x.Introduction)
                 .NotEmpty()

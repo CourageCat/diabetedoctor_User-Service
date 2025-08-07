@@ -26,7 +26,11 @@ public sealed class GetHospitalByIdQueryHandler(ApplicationDbContext context) : 
             Introduction = hospitalFound.Introduction,
             Thumbnail = hospitalFound.Thumbnail.Url,
             CreatedDate = hospitalFound.CreatedDate,
-            Images = hospitalFound.Medias.ToList().Select(media => media.PublicUrl).ToList()
+            Images = hospitalFound.Medias.ToList().Select(media => new ImageResponseDto
+            {
+                Id = media.Id.ToString(),
+                ImageUrl = media.PublicUrl
+            }).ToList()
         };
         
         return Result.Success(new Success<HospitalResponse>(

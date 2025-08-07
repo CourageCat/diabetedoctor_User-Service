@@ -27,6 +27,9 @@ public static class PatientEndpoint
 
         group.MapPost("/patients", HandleCreatePatientProfileAsync)
               .WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        group.MapPut("/patients/profile", HandleUpdatePatientProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
 
         group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
@@ -58,7 +61,7 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapPatch("/patients/avatar", HandleChangeAvatarAsync)
+        group.MapPatch("/avatar", HandleChangeAvatarAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "Doctor", "Moderator", "SystemAdmin", "HospitalStaff"));
         
         group.MapPatch("/patients/records/ai-note/{healthRecordId}", HandleUpdateAiNoteAsync)
@@ -75,6 +78,21 @@ public static class PatientEndpoint
        ISender sender,
        IUserContext context,
        [FromBody] CreatePatientProfileCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdatePatientProfileAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] UpdatePatientProfileCommand request)
     {
         // Sửa lại
         var userIdHeader = context.UserId;
@@ -318,7 +336,10 @@ public static class PatientEndpoint
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
-        var command = request with { UserId = userId };
+        var roleHeader = context.Role;
+        if (string.IsNullOrWhiteSpace(roleHeader))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId, Role = roleHeader };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

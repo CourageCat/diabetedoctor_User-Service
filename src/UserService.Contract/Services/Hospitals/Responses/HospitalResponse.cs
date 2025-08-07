@@ -10,6 +10,6 @@ public record HospitalResponse
     public string Address { get; init; } = null!;
     public string Introduction { get; init; } = null!;
     public string Thumbnail { get; init; } = null!;
-    public IEnumerable<string> Images { get; init; } = null!;
+    public IEnumerable<ImageResponseDto> Images { get; init; } = null!;
     public DateTime? CreatedDate  { get; init; }
 }

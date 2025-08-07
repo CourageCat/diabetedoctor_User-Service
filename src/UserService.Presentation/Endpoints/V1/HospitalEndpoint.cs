@@ -28,6 +28,8 @@ public static class HospitalEndpoint
         
         group.MapPost("", HandleCreateHospitalAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapPost("{hospitalId}", HandleUpdateHospitalAsync)
+            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("me", HandleGetAllHospitalsByAdminAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("", HandleGetAllHospitalsAsync)
@@ -37,10 +39,14 @@ public static class HospitalEndpoint
         
         group.MapPost("hospitalstaffs", HandleCreateHospitalStaffAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapPut("hospitalstaffs/profile", HandleUpdateHospitalStaffAsync)
+            .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
         group.MapGet("me/hospitalstaffs", HandleGetAllHospitalStaffsByAdminAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("hospitalstaffs/{hospitalStaffId}", HandleGetHospitalStaffByIdAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapGet("hospitalstaffs/profile", HandleGetHospitalStaffProfileAsync)
+            .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
         return builder;
     }
     
@@ -115,6 +121,20 @@ public static class HospitalEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
+    private static async Task<IResult> HandleUpdateHospitalAsync(
+        ISender sender,
+        IUserContext context,
+        Guid hospitalId,
+        [FromBody] UpdateHospitalCommand request)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { Id = hospitalId };
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
     private static async Task<IResult> HandleGetAllHospitalsByAdminAsync(ISender sender, IUserContext context, 
         [AsParameters] OffsetPaginationRequest offsetPaginationRequest,
         [AsParameters] GetAllHospitalsByAdminFilter filter)
@@ -128,6 +148,21 @@ public static class HospitalEndpoint
             Filter = filter
         };
         var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateHospitalStaffAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] UpdateHospitalStaffCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
@@ -168,6 +203,19 @@ public static class HospitalEndpoint
         var query = new GetHospitalStaffByIdQuery()
         {
             HospitalStaffId = hospitalStaffId
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetHospitalStaffProfileAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetHospitalStaffByIdQuery()
+        {
+            HospitalStaffId = userId
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

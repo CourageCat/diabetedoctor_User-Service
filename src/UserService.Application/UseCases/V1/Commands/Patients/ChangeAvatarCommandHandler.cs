@@ -8,10 +8,11 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 public sealed class ChangeAvatarCommandHandler : ICommandHandler<ChangeAvatarCommand, Success>
 {
     private readonly IMediaService _mediaService;
-    private readonly IRepositoryBase<UserInfo, Guid>  _userRepository;
+    private readonly IRepositoryBase<UserInfo, Guid> _userRepository;
     private readonly IRepositoryBase<Media, Guid> _mediaRepository;
 
-    public ChangeAvatarCommandHandler(IMediaService mediaService, IRepositoryBase<UserInfo, Guid> userRepository, IRepositoryBase<Media, Guid> mediaRepository)
+    public ChangeAvatarCommandHandler(IMediaService mediaService, IRepositoryBase<UserInfo, Guid> userRepository,
+        IRepositoryBase<Media, Guid> mediaRepository)
     {
         _mediaService = mediaService;
         _userRepository = userRepository;
@@ -23,30 +24,63 @@ public sealed class ChangeAvatarCommandHandler : ICommandHandler<ChangeAvatarCom
         var userFound = await _userRepository.FindSingleAsync(user => user.Id == command.UserId, cancellationToken);
         if (userFound is null)
         {
-            return FailureFromMessage(PatientErrors.ProfileNotExist);
+            switch (command.Role)
+            {
+                case nameof(RoleType.Patient):
+                    return FailureFromMessage(PatientErrors.ProfileNotExist);
+                case nameof(RoleType.Doctor):
+                    return FailureFromMessage(DoctorErrors.ProfileNotExist);
+                default:
+                    return FailureFromMessage(HospitalStaffErrors.ProfileNotExist);
+            }
         }
+
         var imageUploaded = await _mediaService.UploadFileAsync(command.Avatar, MediaType.Image);
         if (imageUploaded.Error != null)
         {
             return FailureFromMessage(PatientErrors.ChangeAvatarFailed);
         }
 
-        // Only delete directly image if user has updated avatar for the first time
-        if (!userFound.IsFirstUpdatedAvatar)
+        // Delete directly image in Media and do not delete in Cloudinary if User is a Patient and User first updated avatar
+        var oldAvatar = await _mediaRepository.FindFirstAsync(
+            media => media.UserInfoId == userFound.Id,
+            cancellationToken
+        );
+        var shouldDeleteDirectly = command.Role == nameof(RoleType.Patient) && !userFound.IsFirstUpdatedAvatar;
+
+        if (oldAvatar is not null)
         {
-            var oldAvatar = await _mediaRepository.FindSingleAsync(media => media.UserInfoId == userFound.Id, cancellationToken);
-            _mediaRepository.Remove(oldAvatar!);
+            if (shouldDeleteDirectly)
+            {
+                _mediaRepository.Remove(oldAvatar);
+            }
+            else
+            {
+                oldAvatar.UnUsed();
+            }
         }
 
+
         var imageId = Guid.NewGuid();
-        var imageUpdated = Domain.Models.Media.Create(imageId, imageUploaded.PublicId,
+        var imageUpdated = Media.Create(imageId, imageUploaded.PublicId,
             imageUploaded.SecureUrl.AbsoluteUri, Domain.Enums.MediaType.Image, command.UserId, command.UserId);
-        userFound.UpdateAvatar(imageUpdated); 
-        _userRepository.Update(userFound);
+        imageUpdated.Used();
+        userFound.UpdateAvatar(imageUpdated);
         _mediaRepository.Add(imageUpdated);
-        return Result.Success(new Success(PatientMessages.ChangeAvatarSuccessfully.GetMessage().Code, PatientMessages.ChangeAvatarSuccessfully.GetMessage().Message));
+        return command.Role switch
+        {
+            nameof(RoleType.Patient) => Result.Success(new Success(
+                PatientMessages.ChangeAvatarSuccessfully.GetMessage().Code,
+                PatientMessages.ChangeAvatarSuccessfully.GetMessage().Message)),
+            nameof(RoleType.Doctor) => Result.Success(new Success(
+                DoctorMessages.ChangeAvatarSuccessfully.GetMessage().Code,
+                DoctorMessages.ChangeAvatarSuccessfully.GetMessage().Message)),
+            _ => Result.Success(new Success(
+                HospitalStaffMessages.ChangeAvatarSuccessfully.GetMessage().Code,
+                HospitalStaffMessages.ChangeAvatarSuccessfully.GetMessage().Message))
+        };
     }
-    
+
     private static Result<Success> FailureFromMessage(Error error)
     {
         return Result.Failure<Success>(error);

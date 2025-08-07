@@ -1,4 +1,5 @@
-﻿using UserService.Domain.Events;
+﻿using UserService.Contract.DTOs;
+using UserService.Domain.Events;
 
 namespace UserService.Domain.Models;
 
@@ -21,9 +22,13 @@ public class UserInfo : AggregateRoot<Guid>
     public AdminProfile AdminProfile { get; private set; } = null!;
     private readonly List<Media> _medias = [];
     public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
-    private UserInfo() { }
 
-    public UserInfo(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, bool isActive, RoleType role)
+    private UserInfo()
+    {
+    }
+
+    public UserInfo(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth,
+        GenderType gender, bool isActive, RoleType role)
     {
         Id = id;
         Email = email;
@@ -41,67 +46,83 @@ public class UserInfo : AggregateRoot<Guid>
         IsDeleted = false;
     }
 
-    public static UserInfo CreatePatient(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+    public static UserInfo CreatePatient(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName,
+        DateTime dateOfBirth, GenderType gender, Media media)
     {
-        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Patient);
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.Patient);
         userInfo._medias.Add(media);
         var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
-    
+
     public void UpdateAvatar(Media avatar)
     {
         if (IsFirstUpdatedAvatar == false)
         {
             IsFirstUpdatedAvatar = true;
         }
-        else
-        {
-            _medias.ForEach(media => media.UnUsed());
-        }
         var imageUpdated = Image.Of(avatar.PublicId, avatar.PublicUrl);
         Avatar = imageUpdated;
         var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, null, avatar.PublicUrl);
         AddDomainEvent(domainEvent);
     }
-    
-    public static UserInfo CreateDoctor(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
+
+    public static UserInfo CreateDoctor(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName,
+        DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
     {
-        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.Doctor);
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.Doctor);
         userInfo._medias.Add(media);
         var domainEvent = UserInfoCreatedDomainEvent.CreateDoctor(userInfo, hospitalId);
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
-    
-    public static UserInfo CreateHospitalStaff(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+
+    public static UserInfo CreateHospitalStaff(Guid id, string? email, string? phoneNumber, Image avatar,
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
     {
-        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, RoleType.HospitalStaff);
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.HospitalStaff);
         userInfo._medias.Add(media);
         var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
-    
-    public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
+
+    public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar,
+        FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true, role);
         return userInfo;
     }
-    
+
     // Cập nhật thông tin cơ bản
     public void UpdateBasicInfo(FullName? fullName, DateTime? dateOfBirth, GenderType? gender)
     {
-        if (dateOfBirth is not null && dateOfBirth > DateTime.UtcNow)
-            throw new ArgumentException("Ngày sinh không thể ở tương lai");
-        
-        if (fullName != null)
+        if (dateOfBirth is not null)
+        {
+            DateOfBirth = dateOfBirth.Value;
+        }
+
+        if (fullName is not null)
         {
             FullName = fullName;
             DisplayName = fullName.ToString();
         }
-        DateOfBirth = dateOfBirth ?? DateOfBirth;
-        Gender = gender ?? Gender;
+
+        if (dateOfBirth is not null)
+        {
+            DateOfBirth = dateOfBirth.Value;
+        }
+
+        if (gender is not null)
+        {
+            Gender = gender.Value;
+        }
+
+        //var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, fullName, null);
+        //AddDomainEvent(domainEvent);
     }
 }

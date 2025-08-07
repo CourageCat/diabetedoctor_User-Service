@@ -4,9 +4,11 @@ public enum PatientMessages
 {
     [Message("Tạo hồ sơ thành công", "patient_01")]
     CreateProfileSuccessfully,
-    [Message("Chi tiết hồ sơ: ", "patient_02")]
+    [Message("Cập nhật hồ sơ thành công", "patient_02")]
+    UpdateProfileSuccessfully,
+    [Message("Chi tiết hồ sơ: ", "patient_03")]
     GetPatientProfileSuccessfully,
-    [Message("Thay đổi ảnh đại diện thành công", "patient_03")]
+    [Message("Thay đổi ảnh đại diện thành công", "patient_04")]
     ChangeAvatarSuccessfully,
     
     [Message("Hồ sơ đã tồn tại.", "patient_error_01")]

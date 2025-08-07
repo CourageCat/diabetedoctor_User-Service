@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.DTOs.Doctor;
 
-namespace UserService.Contract.Services.Hospitals.Queries;
+namespace UserService.Contract.Services.Hospitals.Responses;
 
 public record HospitalStaffResponse
 {

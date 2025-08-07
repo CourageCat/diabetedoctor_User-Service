@@ -1,6 +1,7 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.DTOs.Doctor;
 using UserService.Contract.Services.Hospitals.Queries;
+using UserService.Contract.Services.Hospitals.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Hospitals;
 

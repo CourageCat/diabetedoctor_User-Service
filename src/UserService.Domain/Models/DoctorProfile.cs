@@ -63,4 +63,23 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
         var doctorProfile = new DoctorProfile(id, userId, hospitalProfileId, hospitalStaffId, numberOfExperiences, position, introduction);
         return doctorProfile;
     }
+    
+    // Cập nhật thông tin cơ bản
+    public void UpdateBasicInfo(int? numberOfExperiences, DoctorPositionType? position, string? introduction)
+    {
+        if (numberOfExperiences is not null)
+        {
+            NumberOfExperiences = numberOfExperiences.Value;
+        }
+        
+        if (position is not null)
+        {
+            Position = position.Value;
+        }
+
+        if (introduction is not null)
+        {
+            Introduction = introduction;
+        }
+    }
 }
