@@ -16,7 +16,7 @@ public sealed class UpdateHospitalCommandHandler : ICommandHandler<UpdateHospita
 
     public async Task<Result<Success>> Handle(UpdateHospitalCommand command, CancellationToken cancellationToken)
     {
-        var hospitalFound = await _hospitalRepository.FindSingleAsync(x => x.Id == command.Id, cancellationToken);
+        var hospitalFound = await _hospitalRepository.FindSingleAsync(x => x.Id == command.Id , cancellationToken, includeProperties: p => p.Medias);
         if (hospitalFound is null)
         {
             return FailureFromMessage(HospitalErrors.HospitalNotFound);
