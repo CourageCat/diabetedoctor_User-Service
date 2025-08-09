@@ -23,7 +23,7 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
         var hospitalStaffQuery = context.HospitalStaffs
             .Include(hospitalStaff => hospitalStaff.User)
             .AsSplitQuery();
-        hospitalStaffQuery = ApplyFilter(hospitalStaffQuery, query.Filter, adminFound.Id);
+        hospitalStaffQuery = ApplyFilter(hospitalStaffQuery, query.Filters, adminFound.Id);
 
         var totalCount = await hospitalStaffQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
@@ -36,7 +36,7 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
                 emptyResult));
         }
 
-        hospitalStaffQuery = ApplySorting(hospitalStaffQuery, query.Filter);
+        hospitalStaffQuery = ApplySorting(hospitalStaffQuery, query.Filters);
         var hospitalStaffQueryProjection = ApplyProjection(hospitalStaffQuery);
 
         var result = await OffsetPagedResult<HospitalStaffResponse>.CreateAsync(hospitalStaffQueryProjection,

@@ -41,7 +41,7 @@ public sealed class GetAllModeratorsQueryHandler(ApplicationDbContext context) :
 
     private IQueryable<ModeratorProfile> ApplyFilter(IQueryable<ModeratorProfile> query, GetAllModeratorsFilter filter, List<string> cursorValues)
     {
-        // Always filter out deleted doctors
+        // Always filter out deleted moderators
         query = query.Where(x =>
             x.User.IsDeleted == false
             && x.IsDeleted == false);
@@ -131,7 +131,7 @@ public sealed class GetAllModeratorsQueryHandler(ApplicationDbContext context) :
             }
         }
 
-        // Search by name or introduction
+        // Search by name
         if (!string.IsNullOrEmpty(filter.Search))
         {
             query = query.Where(x =>

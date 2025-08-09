@@ -27,6 +27,7 @@ public static class SeedData
         var template2 = CarePlanMeasurementTemplate.CreateEmpty();
         var instance1Id = Guid.NewGuid();
         var instance2Id = Guid.NewGuid();
+        var packageTypeId = new UuidV7().Value;
 
         if (!context.UserInfos.Any())
         {
@@ -199,6 +200,12 @@ public static class SeedData
                     "ooking-ahead-the-outlook-for-australias-private-hospitals_x8fzws",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752342972/diabetesdoctor/ooking-ahead-the-outlook-for-australias-private-hospitals_x8fzws.jpg",
                     MediaType.Image, adminGuidId, hospitalId));
+        }
+        
+        if (!context.PackageTypes.Any())
+        {
+            context.PackageTypes.AddRange(
+                PackageType.CreateForSeedData(packageTypeId, "Gói tư vấn riêng", "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ", adminId));
         }
 
         context.SaveChanges();

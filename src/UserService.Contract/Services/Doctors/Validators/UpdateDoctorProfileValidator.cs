@@ -1,8 +1,7 @@
 ﻿using FluentValidation;
 using UserService.Contract.Services.Doctors.Commands;
-using UserService.Contract.Services.Patients.Commands;
 
-namespace UserService.Contract.Services.Patients.Validators;
+namespace UserService.Contract.Services.Doctors.Validators;
 
 public class UpdateDoctorProfileValidator : AbstractValidator<UpdateDoctorProfileCommand>
 {

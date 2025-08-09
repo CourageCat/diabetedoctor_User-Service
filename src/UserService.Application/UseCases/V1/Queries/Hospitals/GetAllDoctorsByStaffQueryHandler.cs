@@ -20,7 +20,7 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
         var doctorQuery = context.DoctorProfiles
             .Include(doctor => doctor.User)
             .AsSplitQuery();
-        doctorQuery = ApplyFilter(doctorQuery, query.Filter, staffFound.Id);
+        doctorQuery = ApplyFilter(doctorQuery, query.Filters, staffFound.Id);
         
         var totalCount = await doctorQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
@@ -32,7 +32,7 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 emptyResult));
         }
         
-        doctorQuery = ApplySorting(doctorQuery, query.Filter);
+        doctorQuery = ApplySorting(doctorQuery, query.Filters);
         var doctorQueryProjection = ApplyProjection(doctorQuery);
         
         var result = await OffsetPagedResult<DoctorResponse>.CreateAsync(doctorQueryProjection, query.Pagination.PageIndex, query.Pagination.PageSize, totalCount);

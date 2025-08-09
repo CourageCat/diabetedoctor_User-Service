@@ -19,6 +19,7 @@ public class UserInfo : AggregateRoot<Guid>
     public ModeratorProfile ModeratorProfile { get; private set; } = null!;
     public HospitalStaff HospitalStaff { get; private set; } = null!;
     public DoctorProfile DoctorProfile { get; private set; } = null!;
+    public Wallet Wallet { get; private set; } = null!;
     public AdminProfile AdminProfile { get; private set; } = null!;
     private readonly List<Media> _medias = [];
     public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();

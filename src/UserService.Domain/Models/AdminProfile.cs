@@ -9,6 +9,12 @@ public sealed class AdminProfile : AggregateRoot<Guid>
     public IReadOnlyCollection<HospitalStaff> HospitalStaffs => _hospitalStaffs.AsReadOnly();
     private readonly List<HospitalProfile> _hospitalProfiles = [];
     public IReadOnlyCollection<HospitalProfile> HospitalProfiles => _hospitalProfiles.AsReadOnly();
+    private readonly List<PackageFeature> _packageFeatures = [];
+    public IReadOnlyCollection<PackageFeature> PackageFeatures => _packageFeatures.AsReadOnly();
+    private readonly List<PackageType> _packageTypes = [];
+    public IReadOnlyCollection<PackageType> PackageTypes => _packageTypes.AsReadOnly();
+    private readonly List<ServicePackage> _servicePackages = [];
+    public IReadOnlyCollection<ServicePackage> ServicePackages => _servicePackages.AsReadOnly();
 
     private AdminProfile(
         Guid id,

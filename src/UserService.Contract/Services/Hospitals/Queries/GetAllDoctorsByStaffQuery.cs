@@ -8,5 +8,5 @@ public record GetAllDoctorsByStaffQuery : IQuery<Success<OffsetPagedResult<Docto
 {
     public Guid HospitalStaffId { get; init; }
     public OffsetPaginationRequest Pagination { get; init; } = null!;
-    public GetAllDoctorsByStaffFilter Filter { get; init; } = null!;
+    public GetAllDoctorsByStaffFilter Filters { get; init; } = null!;
 }

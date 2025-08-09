@@ -28,5 +28,11 @@ public static class MiddlewareExtensions
         
         app.NewVersionedApi(ModeratorEndpoint.ApiName)
             .MapModeratorApiV1();
+        
+        app.NewVersionedApi(PackageTypeEndpoint.ApiName)
+            .MapPackageTypeApiV1();
+        
+        app.NewVersionedApi(ServicePackageEndpoint.ApiName)
+            .MapServicePackageApiV1();
     }
 }

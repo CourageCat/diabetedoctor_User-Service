@@ -58,5 +58,11 @@ public class UserInfoConfiguration
             .HasForeignKey<DoctorProfile>(p => p.UserId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+        builder
+            .HasOne(u => u.Wallet)
+            .WithOne(p => p.User)
+            .HasForeignKey<Wallet>(p => p.UserId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

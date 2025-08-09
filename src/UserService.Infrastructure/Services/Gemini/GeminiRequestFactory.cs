@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.DTOs.Gemini;
 
-namespace UserService.Infrastructure.Factory;
+namespace UserService.Infrastructure.Services.Gemini;
 
 internal sealed class GeminiRequestFactory
 {

@@ -18,7 +18,7 @@ public sealed class GetAllHospitalsByAdminQueryHandler(ApplicationDbContext cont
         
         var hospitalQuery = context.HospitalProfiles
             .AsSplitQuery();
-        hospitalQuery = ApplyFilter(hospitalQuery, query.Filter, adminFound.Id);
+        hospitalQuery = ApplyFilter(hospitalQuery, query.Filters, adminFound.Id);
         
         var totalCount = await hospitalQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
@@ -30,7 +30,7 @@ public sealed class GetAllHospitalsByAdminQueryHandler(ApplicationDbContext cont
                 emptyResult));
         }
         
-        hospitalQuery = ApplySorting(hospitalQuery, query.Filter);
+        hospitalQuery = ApplySorting(hospitalQuery, query.Filters);
         var hospitalQueryProjection = ApplyProjection(hospitalQuery);
         
         var result = await OffsetPagedResult<HospitalResponse>.CreateAsync(hospitalQueryProjection, query.Pagination.PageIndex, query.Pagination.PageSize, totalCount);

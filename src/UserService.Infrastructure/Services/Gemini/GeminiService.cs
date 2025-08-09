@@ -5,7 +5,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using UserService.Contract.DTOs.Gemini;
 using UserService.Contract.Infrastructure;
-using UserService.Infrastructure.Factory;
 
 namespace UserService.Infrastructure.Services.Gemini;
 

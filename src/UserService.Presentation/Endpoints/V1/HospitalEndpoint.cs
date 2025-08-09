@@ -103,7 +103,7 @@ public static class HospitalEndpoint
         {
             AdminId = userId,
             Pagination = offsetPaginationRequest,
-            Filter = filter
+            Filters = filter
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -145,7 +145,7 @@ public static class HospitalEndpoint
         {
             AdminId = userId,
             Pagination = offsetPaginationRequest,
-            Filter = filter
+            Filters = filter
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
@@ -188,7 +188,7 @@ public static class HospitalEndpoint
         {
             HospitalStaffId = userId,
             Pagination = offsetPaginationRequest,
-            Filter = filter
+            Filters = filter
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
