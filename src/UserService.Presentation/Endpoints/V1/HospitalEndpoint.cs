@@ -36,13 +36,13 @@ public static class HospitalEndpoint
             .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient"));
 
         group.MapPost("hospitalstaffs", HandleCreateHospitalStaffAsync)
-            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+            .WithMetadata(new RequireRolesAttribute("HospitalAdmin"));
         group.MapPut("hospitalstaffs/profile", HandleUpdateHospitalStaffAsync)
             .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
         group.MapGet("me/hospitalstaffs", HandleGetAllHospitalStaffsByAdminAsync)
-            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+            .WithMetadata(new RequireRolesAttribute("HospitalAdmin"));
         group.MapGet("hospitalstaffs/{hospitalStaffId}", HandleGetHospitalStaffByIdAsync)
-            .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+            .WithMetadata(new RequireRolesAttribute("HospitalAdmin"));
         group.MapGet("hospitalstaffs/profile", HandleGetHospitalStaffProfileAsync)
             .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
         return builder;
