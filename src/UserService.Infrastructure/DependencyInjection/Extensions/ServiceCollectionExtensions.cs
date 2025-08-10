@@ -3,9 +3,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
+using UserService.Contract.EventBus.IntegrationEvents.UserInfo;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
 using UserService.Infrastructure.EventBus.Kafka;
+using UserService.Infrastructure.EventBus.Kafka.EventSubscribers;
 using UserService.Infrastructure.Idempotence;
 using UserService.Infrastructure.Outbox;
 using UserService.Infrastructure.Services;
@@ -61,6 +63,14 @@ public static class ServiceCollectionExtensions
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
+        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>
+        {
+            options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
+            options.Topic = kafkaSettings.UserTopic;
+            options.IntegrationEventFactory = IntegrationEventFactory.Instance;
+            options.ServiceName = nameof(UserService);
+            options.AcceptEvent = e => e.IsEvent<UserInfoAuthCreatedIntegrationEvent>();
+        }, kafkaSettings.UserConnectionName);
     }
     
     private static void AddGemini(this IServiceCollection services, IConfiguration configuration)

@@ -38,23 +38,21 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
     public async Task<Result<Success>> Handle(CreatePatientProfileCommand command, CancellationToken cancellationToken)
     {
         //Bước 1: Kiểm tra User
-        var cacheKey = $"{AuthConstants.PhoneNumberCachePrefix}{command.UserId}";
-        var phoneNumber = await _responseCacheService.GetCacheResponseAsync(cacheKey);
-        if (phoneNumber is null)
+        var patientFound = await _userInfoRepo.FindSingleAsync(u => u.Id == command.UserId, cancellationToken);
+        if (patientFound is null)
+            return FailureFromMessage(PatientErrors.ProfileNotExist);
+        if (patientFound.IsActive)
         {
-            return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
-        }
-        
-        phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
-        var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
-        if (existingUser)
             return FailureFromMessage(PatientErrors.ProfileExist);
+        }
 
+        var phoneNumber = patientFound.PhoneNumber;
         var avatar = Image.Of(_appDefaultSettings.AvatarPatientId, _appDefaultSettings.AvatarPatientUrl);
         var mediaId = new UuidV7().Value;
         var media = Media.Create(mediaId, avatar.PublicId, avatar.Url, MediaType.Image, command.UserId, command.UserId);
         media.Used();
         var userInfo = CreateUserInfoFromCommand(command, phoneNumber!, avatar, media);
+        _userInfoRepo.Remove(patientFound);
         _userInfoRepo.Add(userInfo);
 
         var existingPatientProfile =
@@ -76,8 +74,6 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var domainEvent = PatientProfileCreatedDomainEvent.Create(command, patientProfile.Id);
         await _publisher.Publish(domainEvent, cancellationToken);
-        // Bước 6: Xóa cache sđt
-        await _responseCacheService.DeleteCacheResponseAsync(cacheKey);
 
         // Bước 7: Trả về kết quả thành công
         return Result.Success(new Success(
