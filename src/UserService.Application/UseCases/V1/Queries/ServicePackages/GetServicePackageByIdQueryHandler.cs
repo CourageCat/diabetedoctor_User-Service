@@ -26,7 +26,6 @@ public sealed class GetServicePackageByIdQueryHandler(ApplicationDbContext conte
             FeatureValue = MapPackageFeatureValueToDto(sp.Type, sp.Value)!,
             CreatedDate = sp.CreatedDate!.Value,
         }).ToList();
-        AddNotFoundPackageFeatureTypeInPackageFeatures(packageFeatures);
         var response = new ServicePackageResponse()
         {
             Id = servicePackageFound.Id.ToString(),
@@ -43,20 +42,6 @@ public sealed class GetServicePackageByIdQueryHandler(ApplicationDbContext conte
             }
         };
         return Result.Success(new Success<ServicePackageResponse>(ServicePackageMessages.GetServicePackageByIdSuccessfully.GetMessage().Code, ServicePackageMessages.GetServicePackageByIdSuccessfully.GetMessage().Message, response));
-    }
-    
-    private void AddNotFoundPackageFeatureTypeInPackageFeatures(List<PackageFeatureDto> packageFeatures)
-    {
-        var featureTypes = Enum.GetValues(typeof(PackageFeatureTypeEnum)).Cast<PackageFeatureTypeEnum>();
-        var listFeatureTypesNotFoundFromPackageFeatures = featureTypes
-            .Where(featureType => !packageFeatures.Select(hr => hr.Type).ToList().Contains(featureType)).ToList();
-        listFeatureTypesNotFoundFromPackageFeatures.ForEach(featureType =>
-        {
-            packageFeatures.Add(new PackageFeatureDto
-            {
-                Type = featureType
-            });
-        });
     }
     
     private static PackageFeatureValueDto? MapPackageFeatureValueToDto(PackageFeatureTypeType featureType, PackageFeatureValue value)
