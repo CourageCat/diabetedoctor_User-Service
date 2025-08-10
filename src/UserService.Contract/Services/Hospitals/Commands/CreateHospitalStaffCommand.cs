@@ -9,6 +9,5 @@ public record CreateHospitalStaffCommand : ICommand<Success>
     public DateTime DateOfBirth { get; init; } // ISO format: "yyyy-MM-dd"
     public GenderEnum Gender { get; init; }
     public Guid AvatarId { get; init; }
-    public Guid AdminId { get; init; }
-    public Guid HospitalId { get; init; }
+    public Guid HospitalAdminId { get; init; }
 }

@@ -6,7 +6,7 @@ namespace UserService.Contract.Services.Hospitals.Queries;
 
 public record GetAllHospitalStaffsByAdminQuery : IQuery<Success<OffsetPagedResult<HospitalStaffResponse>>>
 {
-    public Guid AdminId { get; init; }
+    public Guid HospitalAdminId { get; init; }
     public OffsetPaginationRequest Pagination { get; init; } = null!;
     public GetAllHospitalStaffsByAdminFilter Filters { get; init; } = null!;
 }

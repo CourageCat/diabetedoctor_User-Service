@@ -11,10 +11,10 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
     public async Task<Result<Success<OffsetPagedResult<HospitalStaffResponse>>>> Handle(
         GetAllHospitalStaffsByAdminQuery query, CancellationToken cancellationToken)
     {
-        var adminFound = await context.AdminProfiles
-            .Where(admin => admin.UserId == query.AdminId && admin.IsDeleted == false)
+        var hospitalAdminFound = await context.HospitalAdmins
+            .Where(hospitalAdmin => hospitalAdmin.UserId == query.HospitalAdminId && hospitalAdmin.IsDeleted == false)
             .FirstOrDefaultAsync(cancellationToken: cancellationToken);
-        if (adminFound is null)
+        if (hospitalAdminFound is null)
         {
             return FailureFromMessage(AdminErrors
                 .AdminNotFound);
@@ -23,7 +23,7 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
         var hospitalStaffQuery = context.HospitalStaffs
             .Include(hospitalStaff => hospitalStaff.User)
             .AsSplitQuery();
-        hospitalStaffQuery = ApplyFilter(hospitalStaffQuery, query.Filters, adminFound.Id);
+        hospitalStaffQuery = ApplyFilter(hospitalStaffQuery, query.Filters, hospitalAdminFound.Id);
 
         var totalCount = await hospitalStaffQuery.CountAsync(cancellationToken: cancellationToken);
         if (totalCount == 0)
@@ -47,11 +47,11 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
             result));
     }
 
-        private IQueryable<HospitalStaff> ApplyFilter(IQueryable<HospitalStaff> query, GetAllHospitalStaffsByAdminFilter filter, Guid adminId)
+        private IQueryable<HospitalStaff> ApplyFilter(IQueryable<HospitalStaff> query, GetAllHospitalStaffsByAdminFilter filter, Guid hospitalAdminId)
     {
         // Always filter out deleted doctors
         query = query.Where(x =>
-            x.AdminProfileId == adminId &&
+            x.HospitalAdminId == hospitalAdminId &&
             x.User.IsDeleted == false
             && x.IsDeleted == false);
         
@@ -67,12 +67,6 @@ public sealed class GetAllHospitalStaffsByAdminQueryHandler(ApplicationDbContext
         {
             var genderFilter = filter.Gender.Value.ToEnum<GenderEnum, GenderType>();
             query = query.Where(x => x.User.Gender == genderFilter);
-        }
-
-        // Filter by HospitalId
-        if (filter.HospitalId != null)
-        {
-            query = query.Where(x => x.HospitalProfileId == filter.HospitalId);
         }
 
         return query;

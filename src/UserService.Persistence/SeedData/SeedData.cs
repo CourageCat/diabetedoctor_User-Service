@@ -13,6 +13,8 @@ public static class SeedData
         var adminId = new UuidV7().Value;
         var adminGuidId = Guid.Parse("0f51cb9e-ec33-47e0-9af1-34a1182fe56d");
         var hospitalId = new UuidV7().Value;
+        var hospitalAdminId = new UuidV7().Value;
+        var hospitalAdminGuidId = Guid.Parse("bcbc7f41-87e9-4f14-bef2-8efaac1af534");
         var hospitalStaffId = new UuidV7().Value;
         var hospitalStaffGuidId = Guid.Parse("785d54e6-92f6-4d06-9271-d2509a2c1e80");
         var doctorId = new UuidV7().Value;
@@ -35,34 +37,39 @@ public static class SeedData
                 UserInfo.CreateForSeedData(moderatorGuidId, "moderator@diabetesdoctor.com", null,
                     Image.Of("professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"),
-                    FullName.Create("viên", "trị", "Quản"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    FullName.Create("Quản", "trị", "viên"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Moderator),
                 UserInfo.CreateForSeedData(adminGuidId, "admin@diabetesdoctor.com", null,
                     Image.Of("admin_person_user_man_2839_tdcvdj",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1751550137/diabetesdoctor/admin_person_user_man_2839_tdcvdj.webp"),
-                    FullName.Create("1", "", "Admin"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    FullName.Create("Admin", "", "1"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.SystemAdmin),
+                UserInfo.CreateForSeedData(hospitalAdminGuidId, "benhvienA@diabetesdoctor.com", null,
+                    Image.Of("1_rkjwzx",
+                        "https://res.cloudinary.com/dc4eascme/image/upload/v1754859337/1_rkjwzx.jpg"),
+                    FullName.Create("Admin", "", "bệnh viện A"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    RoleType.HospitalStaff),
                 UserInfo.CreateForSeedData(hospitalStaffGuidId, "nhanvienA@diabetesdoctor.com", null,
                     Image.Of("professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"),
-                    FullName.Create("A", "viên", "Nhân"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    FullName.Create("Nhân", "viên", "A"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.HospitalStaff),
                 UserInfo.CreateForSeedData(doctorGuidId, null, "0987654321",
                     Image.Of(
                         "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"),
-                    FullName.Create("A", "sĩ", "Bác"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
+                    FullName.Create("Bác", "sĩ", "A"), DateTime.UtcNow.AddYears(-30), GenderType.Male, RoleType.Doctor),
                 UserInfo.CreateForSeedData(patient1GuidId, null, "0999999998",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
-                    FullName.Create("Quý", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    FullName.Create("Nguyễn", "Đỗ Chung", "Quý"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Patient),
                 UserInfo.CreateForSeedData(patient2GuidId, null, "0999999999",
                     Image.Of(
                         "1430453_lso7fr",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png"),
-                    FullName.Create("Quý 1", "Đỗ Chung", "Nguyễn"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
+                    FullName.Create("Nguyễn", "Đỗ Chung", "Quý 2"), DateTime.UtcNow.AddYears(-30), GenderType.Male,
                     RoleType.Patient)
             );
         }
@@ -146,11 +153,17 @@ public static class SeedData
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp"),
                     adminId));
         }
+        
+        if (!context.HospitalAdmins.Any())
+        {
+            context.HospitalAdmins.AddRange(
+                HospitalAdmin.Create(hospitalAdminId, hospitalAdminGuidId, hospitalId, adminId));
+        }
 
         if (!context.HospitalStaffs.Any())
         {
             context.HospitalStaffs.AddRange(
-                HospitalStaff.Create(hospitalStaffId, hospitalStaffGuidId, hospitalId, adminId));
+                HospitalStaff.Create(hospitalStaffId, hospitalStaffGuidId, hospitalId, hospitalAdminId));
         }
 
         if (!context.DoctorProfiles.Any())
@@ -188,6 +201,10 @@ public static class SeedData
                     "1430453_lso7fr",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png",
                     MediaType.Image, patient2GuidId, patient2GuidId),
+                Media.CreateForUserInfoForSeedData(new UuidV7().Value,
+                    "1_rkjwzx",
+                    "https://res.cloudinary.com/dc4eascme/image/upload/v1754859337/1_rkjwzx.jpg",
+                    MediaType.Image, hospitalAdminGuidId, hospitalAdminGuidId),
                 Media.CreateForHospitalForSeedData(new UuidV7().Value,
                     "1116_upfront_microhospital_BSW_n6a1ex",
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp",

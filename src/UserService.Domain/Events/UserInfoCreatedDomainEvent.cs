@@ -19,4 +19,9 @@ public record UserInfoCreatedDomainEvent(Guid Id, UserInfo UserInfo, RoleType Ro
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalStaff);
     }
+    public static UserInfoCreatedDomainEvent CreateHospitalAdmin(UserInfo userInfo)
+    {
+        var id = new UuidV7().Value;
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalAdmin);
+    }
 }

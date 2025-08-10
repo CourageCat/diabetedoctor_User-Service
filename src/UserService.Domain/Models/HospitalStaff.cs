@@ -4,12 +4,12 @@ public sealed class HospitalStaff : AggregateRoot<Guid>
 {
     public Guid UserId { get; private set; }
     public Guid HospitalProfileId { get; private set; }
-    public Guid AdminProfileId { get; private set; }
+    public Guid HospitalAdminId { get; private set; }
     public UserInfo User { get; private set; } = null!;
     
     public HospitalProfile HospitalProfile { get; private set; } = default!;
     
-    public AdminProfile AdminProfile { get; private set; } = default!;
+    public HospitalAdmin HospitalAdmin { get; private set; } = default!;
     
     private readonly List<DoctorProfile> _doctorProfiles = [];
     public IReadOnlyCollection<DoctorProfile> DoctorProfiles => _doctorProfiles.AsReadOnly();
@@ -18,12 +18,12 @@ public sealed class HospitalStaff : AggregateRoot<Guid>
         Guid id,
         Guid userId,
         Guid hospitalProfileId,
-        Guid adminProfileId)
+        Guid hospitalAdminId)
     {
         Id = id;
         UserId = userId;
         HospitalProfileId = hospitalProfileId;
-        AdminProfileId = adminProfileId;
+        HospitalAdminId = hospitalAdminId;
         IsDeleted = false;
     }
 
@@ -32,9 +32,9 @@ public sealed class HospitalStaff : AggregateRoot<Guid>
     (Guid id, 
         Guid userId,
         Guid hospitalProfileId,
-        Guid adminProfileId)
+        Guid hospitalAdminId)
     {
-        var hospitalStaff =  new HospitalStaff(id, userId, hospitalProfileId, adminProfileId);
+        var hospitalStaff =  new HospitalStaff(id, userId, hospitalProfileId, hospitalAdminId);
         return hospitalStaff;
     }
 }

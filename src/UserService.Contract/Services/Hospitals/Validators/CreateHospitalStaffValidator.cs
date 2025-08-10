@@ -34,9 +34,5 @@ public class CreateHospitalStaffValidator : AbstractValidator<CreateHospitalStaf
         RuleFor(x => x.AvatarId)
             .NotEmpty()
             .WithMessage("Ảnh đại diện không được để trống!");
-        
-        RuleFor(x => x.HospitalId)
-            .NotEmpty()
-            .WithMessage("Thiếu bệnh viện mà nhân viên này trực thuộc!");
     }
 }

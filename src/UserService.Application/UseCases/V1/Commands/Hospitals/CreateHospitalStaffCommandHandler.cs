@@ -7,15 +7,15 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
 {
     private readonly IRepositoryBase<HospitalStaff, Guid> _hospitalStaffRepository;
     private readonly IRepositoryBase<HospitalProfile, Guid> _hospitalRepository;
-    private readonly IRepositoryBase<AdminProfile, Guid> _adminRepository;
+    private readonly IRepositoryBase<HospitalAdmin, Guid> _hospitalAdminRepository;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepo;
     private readonly IRepositoryBase<Media, Guid> _mediaRepository;
 
-    public CreateHospitalStaffCommandHandler(IRepositoryBase<HospitalStaff, Guid> hospitalStaffRepository, IRepositoryBase<HospitalProfile, Guid> hospitalRepository, IRepositoryBase<AdminProfile, Guid> adminRepository, IRepositoryBase<UserInfo, Guid> userInfoRepo, IRepositoryBase<Media, Guid> mediaRepository)
+    public CreateHospitalStaffCommandHandler(IRepositoryBase<HospitalStaff, Guid> hospitalStaffRepository, IRepositoryBase<HospitalProfile, Guid> hospitalRepository, IRepositoryBase<HospitalAdmin, Guid> hospitalAdminRepository, IRepositoryBase<UserInfo, Guid> userInfoRepo, IRepositoryBase<Media, Guid> mediaRepository)
     {
         _hospitalStaffRepository = hospitalStaffRepository;
         _hospitalRepository = hospitalRepository;
-        _adminRepository = adminRepository;
+        _hospitalAdminRepository = hospitalAdminRepository;
         _userInfoRepo = userInfoRepo;
         _mediaRepository = mediaRepository;
     }
@@ -28,16 +28,16 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         if (existingEmail)
             return FailureFromMessage(HospitalStaffErrors.EmailAlreadyExists);
         
-        var adminFound =
-            await _adminRepository.FindSingleAsync(admin => admin.UserId == command.AdminId,
+        var hospitalAdminFound =
+            await _hospitalAdminRepository.FindSingleAsync(admin => admin.UserId == command.HospitalAdminId,
                 cancellationToken);
-        if (adminFound is null)
+        if (hospitalAdminFound is null)
         {
-            return FailureFromMessage(AdminErrors.AdminNotFound);
+            return FailureFromMessage(HospitalAdminErrors.HospitalAdminNotFound);
         }
         
         var hospitalFound =
-            await _hospitalRepository.FindSingleAsync(hospital => hospital.Id == command.HospitalId,
+            await _hospitalRepository.FindSingleAsync(hospital => hospital.Id == hospitalAdminFound.HospitalProfileId,
                 cancellationToken);
         if (hospitalFound is null)
         {
@@ -57,7 +57,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         _userInfoRepo.Add(userInfo);
 
         // Bước 3: Tạo Hospital Staff Profile
-        var hospitalStaffProfile = CreateHospitalStaffProfileFromCommand(command, adminFound.Id, hospitalFound.Id, userInfo.Id);
+        var hospitalStaffProfile = CreateHospitalStaffProfileFromCommand(command, hospitalAdminFound.Id, hospitalFound.Id, userInfo.Id);
 
         // Bước 4: Lưu xuống Database
         _hospitalStaffRepository.Add(hospitalStaffProfile);
@@ -85,7 +85,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
     /// <summary>
     /// Tạo hospitalStaffProfile
     /// </summary>
-    private HospitalStaff CreateHospitalStaffProfileFromCommand(CreateHospitalStaffCommand command, Guid adminId, Guid hospitalId, Guid userId)
+    private HospitalStaff CreateHospitalStaffProfileFromCommand(CreateHospitalStaffCommand command, Guid hospitalAdminId, Guid hospitalId, Guid userId)
     {
         var hospitalStaffId = new UuidV7().Value;
 
@@ -94,7 +94,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
             hospitalStaffId,
             userId,
             hospitalId,
-            adminId
+            hospitalAdminId
         );
 
         return hospitalStaffProfile;

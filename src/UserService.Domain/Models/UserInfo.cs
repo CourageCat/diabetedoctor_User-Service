@@ -114,6 +114,16 @@ public class UserInfo : AggregateRoot<Guid>
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
+    public static UserInfo CreateHospitalAdmin(Guid id, string? email, string? phoneNumber, Image avatar,
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.HospitalAdmin);
+        userInfo._medias.Add(media);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalAdmin(userInfo);
+        userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
 
     public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar,
         FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)
@@ -146,7 +156,7 @@ public class UserInfo : AggregateRoot<Guid>
             Gender = gender.Value;
         }
 
-        //var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, fullName, null);
-        //AddDomainEvent(domainEvent);
+        var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, fullName, null);
+        AddDomainEvent(domainEvent);
     }
 }
