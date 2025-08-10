@@ -11,6 +11,11 @@ public class PackageFeature : AggregateRoot<Guid>
     public AdminProfile AdminProfile { get; private set; } = null!;
     public ServicePackage ServicePackage { get; private set; } = null!;
 
+    public PackageFeature()
+    {
+        
+    }
+
     public PackageFeature(PackageFeatureTypeType type, string name, PackageFeatureValue value, string description,
         Guid adminProfileId, Guid servicePackageId)
     {

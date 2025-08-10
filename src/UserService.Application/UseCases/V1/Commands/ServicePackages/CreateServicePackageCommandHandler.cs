@@ -48,6 +48,7 @@ public sealed class CreateServicePackageCommandHandler : ICommandHandler<CreateS
         var packageFeatures = new List<PackageFeature>();
 
         var isAddedMaxConsultation = false;
+        var isAddedAdditionalNote = false;
         foreach (var pk in packageFeaturesInRequest)
         {
             switch (pk.Type)
@@ -57,18 +58,31 @@ public sealed class CreateServicePackageCommandHandler : ICommandHandler<CreateS
                     {
                         return FailureFromMessage<List<PackageFeature>>(PackageFeatureErrors.PackageFeatureDuplicated);        
                     }
-                    var isParseSuccess = int.TryParse(pk.Value.ToString(), out var requestValue);
-                    if (!isParseSuccess)
+                    if (!int.TryParse(pk.Value.ToString(), out var requestDoubleValue))
                     {
                         return FailureFromMessage<List<PackageFeature>>(PackageFeatureErrors.PackageFeatureValueNotValid);
                     }
-                    var value = MaxConsultationValue.Of(requestValue);
-                    var packageFeatureId = new UuidV7().Value;
-                    var name = $"{pk.Type.GetDescription()} có {requestValue} lượt tư vấn";
-                    var packageFeature = PackageFeature.Create(packageFeatureId, PackageFeatureTypeType.MaxConsultation,
-                        name, value, pk.Description, adminId, servicePackageId);
-                    packageFeatures.Add(packageFeature);
+                    var maxConsultationFeatureValue = MaxConsultationValue.Of(requestDoubleValue);
+                    var maxConsultationFeatureId = new UuidV7().Value;
+                    var maxConsultationFeatureName = $"{pk.Type.GetDescription()} có {requestDoubleValue} lượt tư vấn";
+                    var maxConsultationFeature = PackageFeature.Create(maxConsultationFeatureId, PackageFeatureTypeType.MaxConsultation,
+                        maxConsultationFeatureName, maxConsultationFeatureValue, pk.Description, adminId, servicePackageId);
+                    packageFeatures.Add(maxConsultationFeature);
                     isAddedMaxConsultation = true;
+                    break;
+                case PackageFeatureTypeEnum.AdditionalNotes:
+                    if (isAddedAdditionalNote)
+                    {
+                        return FailureFromMessage<List<PackageFeature>>(PackageFeatureErrors.PackageFeatureDuplicated);        
+                    }
+                    var requestStringValue = pk.Value.ToString();
+                    var additionalNotesFeatureValue = AdditionalNotesValue.Of(requestStringValue!);
+                    var additionalNotesFeatureId = new UuidV7().Value;
+                    var additionalNotesFeatureName = $"{pk.Type.GetDescription()}: {requestStringValue}";
+                    var additionalNotesFeature = PackageFeature.Create(additionalNotesFeatureId, PackageFeatureTypeType.AdditionalNotes,
+                        additionalNotesFeatureName, additionalNotesFeatureValue, pk.Description, adminId, servicePackageId);
+                    packageFeatures.Add(additionalNotesFeature);
+                    isAddedAdditionalNote = true;
                     break;
             }
         }

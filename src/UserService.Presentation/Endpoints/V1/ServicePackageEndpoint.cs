@@ -30,6 +30,10 @@ public static class ServicePackageEndpoint
             .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient", "Doctor"));
         group.MapGet("/by-admin", HandleGetAllServicePackagesByAdminAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapGet("/purchased", HandleGetAllServicePackagesPurchasedAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
+        group.MapGet("{servicePackageId}", HandleGetServicePackageByIdAsync)
+            .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient", "Doctor"));
 
         return builder;
     }
@@ -49,9 +53,6 @@ public static class ServicePackageEndpoint
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
         [AsParameters] GetAllServicePackagesFilter filters)
     {
-        var userIdHeader = context.UserId;
-        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
-            return Results.Unauthorized();
         var query = new GetAllServicePackagesQuery()
         {
             Pagination = cursorPaginationRequest,
@@ -73,6 +74,37 @@ public static class ServicePackageEndpoint
             Pagination = offsetPaginationRequest,
             Filters = filters,
             AdminId = userId
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetAllServicePackagesPurchasedAsync(ISender sender, IUserContext context,
+        [AsParameters] CursorPaginationRequest offsetPaginationRequest,
+        [AsParameters] GetAllServicePackagesPurchasedFilter filters)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetAllServicePackagesPurchasedQuery()
+        {
+            Pagination = offsetPaginationRequest,
+            Filters = filters,
+            UserId = userId
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetServicePackageByIdAsync(ISender sender, IUserContext context,
+        Guid servicePackageId)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetServicePackageByIdQuery()
+        {
+            ServicePackageId = servicePackageId
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

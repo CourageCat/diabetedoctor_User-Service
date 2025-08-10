@@ -16,5 +16,6 @@ public static class PatientErrors
         PatientMessages.PhoneNumberNotRegistered.GetMessage().Message);
     public static readonly Error ChangeAvatarFailed = Error.Conflict(PatientMessages.ChangeAvatarFailed.GetMessage().Code,
         PatientMessages.ChangeAvatarFailed.GetMessage().Message);
-    
+    public static readonly Error ConsultationSessionsNotFound = Error.Conflict(PatientMessages.ConsultationSessionsNotFound.GetMessage().Code,
+        PatientMessages.ConsultationSessionsNotFound.GetMessage().Message);
 }

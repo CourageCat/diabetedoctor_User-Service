@@ -5,5 +5,7 @@ namespace UserService.Domain.Enums;
 public enum PackageFeatureTypeType
 {
   [Description("Số lượt tư vấn")]
-  MaxConsultation
+  MaxConsultation,
+  [Description("Yêu cầu riêng")]
+  AdditionalNotes
 }

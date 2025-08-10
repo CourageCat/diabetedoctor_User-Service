@@ -10,6 +10,8 @@ public enum PatientMessages
     GetPatientProfileSuccessfully,
     [Message("Thay đổi ảnh đại diện thành công", "patient_04")]
     ChangeAvatarSuccessfully,
+    [Message("Số lượt tư vấn của bệnh nhân: ", "patient_05")]
+    GetConsultationSessionsSuccessfully,
     
     [Message("Hồ sơ đã tồn tại.", "patient_error_01")]
     ProfileExist,
@@ -23,4 +25,6 @@ public enum PatientMessages
     PhoneNumberNotRegistered,
     [Message("Thay đổi ảnh đại diện thất bại!", "patient_error_06")]
     ChangeAvatarFailed,
+    [Message("Không tìm thấy số lượt tư vấn!", "patient_error_07")]
+    ConsultationSessionsNotFound,
 }

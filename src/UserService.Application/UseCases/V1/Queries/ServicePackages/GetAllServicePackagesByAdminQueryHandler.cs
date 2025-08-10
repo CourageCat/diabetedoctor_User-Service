@@ -62,7 +62,7 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
         {
             query = query.Where(x =>
                 x.Name.ToLower().Contains(filter.Search.ToLower()) 
-                || x.Description.Contains(filter.Search));
+                || x.Description.Contains(filter.Search.ToLower()));
         }
         
         return query;
@@ -95,6 +95,7 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
                 Id = servicePackage.Id.ToString(),
                 Name = servicePackage.Name,
                 Price =  servicePackage.Price,
+                IsActive = servicePackage.IsActive,
                 CreatedDate = servicePackage.CreatedDate!.Value,
                 Type = new PackageTypeDto()
                 {

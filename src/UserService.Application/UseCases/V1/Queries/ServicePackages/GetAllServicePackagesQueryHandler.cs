@@ -7,12 +7,15 @@ using UserService.Contract.Services.ServicePackages.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.ServicePackages;
 
-public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext context) :  IQueryHandler<GetAllServicePackagesQuery, Success<CursorPagedResult<ServicePackageResponse>>>
+public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext context)
+    : IQueryHandler<GetAllServicePackagesQuery, Success<CursorPagedResult<ServicePackageResponse>>>
 {
-    public async Task<Result<Success<CursorPagedResult<ServicePackageResponse>>>> Handle(GetAllServicePackagesQuery query, CancellationToken cancellationToken)
+    public async Task<Result<Success<CursorPagedResult<ServicePackageResponse>>>> Handle(
+        GetAllServicePackagesQuery query, CancellationToken cancellationToken)
     {
         var servicePackagesQuery = context.ServicePackages
-            .Include(sp => sp.PackageType)
+            .Include(x => x.PackageType)
+            .Include(x => x.PackageFeatures)
             .AsSplitQuery();
         var cursorValues = new List<string>();
         if (query.Pagination.Cursor != null)
@@ -23,24 +26,30 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
 
         servicePackagesQuery = ApplyFilter(servicePackagesQuery, query.Filters, cursorValues);
         servicePackagesQuery = ApplySorting(servicePackagesQuery, query.Filters);
-        var servicePackagesFoundAfterPagination = await servicePackagesQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
+        var servicePackagesFoundAfterPagination =
+            await servicePackagesQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = servicePackagesFoundAfterPagination.Count > query.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
-            servicePackagesFoundAfterPagination.RemoveRange(query.Pagination.PageSize, servicePackagesFoundAfterPagination.Count - query.Pagination.PageSize);
-            var lastDoctor = servicePackagesFoundAfterPagination.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, query.Filters.SortBy)}|{lastDoctor.Id}"));
+            servicePackagesFoundAfterPagination.RemoveRange(query.Pagination.PageSize,
+                servicePackagesFoundAfterPagination.Count - query.Pagination.PageSize);
+            var lastServicePackage = servicePackagesFoundAfterPagination.ToList()[^1];
+            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes(
+                $"{GetSortCursorValue(lastServicePackage, query.Filters.SortBy)}|{lastServicePackage.Id}"));
         }
+
         var servicePackagesProjection = ApplyProjection(servicePackagesFoundAfterPagination).ToList();
-        var result = CursorPagedResult<ServicePackageResponse>.Create(servicePackagesProjection, query.Pagination.PageSize, nextCursor, hasNext);
+        var result = CursorPagedResult<ServicePackageResponse>.Create(servicePackagesProjection,
+            query.Pagination.PageSize, nextCursor, hasNext);
         return Result.Success(new Success<CursorPagedResult<ServicePackageResponse>>(
             ServicePackageMessages.GetAllServicePackagesSuccessfully.GetMessage().Code,
             ServicePackageMessages.GetAllServicePackagesSuccessfully.GetMessage().Message,
             result));
     }
 
-    private IQueryable<ServicePackage> ApplyFilter(IQueryable<ServicePackage> query, GetAllServicePackagesFilter filter, List<string> cursorValues)
+    private IQueryable<ServicePackage> ApplyFilter(IQueryable<ServicePackage> query, GetAllServicePackagesFilter filter,
+        List<string> cursorValues)
     {
         // Always filter out deleted servicePackagess
         query = query.Where(x =>
@@ -73,6 +82,7 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                         }
                     }
                 }
+
                 if (filter.SortBy.ToLower().Equals("createdDate"))
                 {
                     var isParseFirstCursorValueSuccess =
@@ -110,7 +120,7 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                 }
             }
         }
-        
+
         // Search by PackageTypeId
         if (filter.PackageTypeId != null)
         {
@@ -122,13 +132,15 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
         if (!string.IsNullOrEmpty(filter.Search))
         {
             query = query.Where(x =>
-                x.Name.ToLower().Contains(filter.Search.ToLower()) || x.Description.ToLower().Contains(filter.Search.ToLower()));
+                x.Name.ToLower().Contains(filter.Search.ToLower()) ||
+                x.Description.ToLower().Contains(filter.Search.ToLower()));
         }
-        
+
         return query;
     }
 
-    private IQueryable<ServicePackage> ApplySorting(IQueryable<ServicePackage> query, GetAllServicePackagesFilter filter)
+    private IQueryable<ServicePackage> ApplySorting(IQueryable<ServicePackage> query,
+        GetAllServicePackagesFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
         query = filter.SortBy switch
@@ -150,21 +162,35 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
     private IEnumerable<ServicePackageResponse> ApplyProjection(IEnumerable<ServicePackage> servicePackages)
     {
         return servicePackages
-            .Select(servicePackage => new ServicePackageResponse
-            {
-                Id = servicePackage.Id.ToString(),
-                Name = servicePackage.Name,
-                Price =  servicePackage.Price,
-                CreatedDate = servicePackage.CreatedDate!.Value,
-                Type = new PackageTypeDto()
+            .Select(servicePackage =>
                 {
-                    Id = servicePackage.PackageType.Id.ToString(),
-                    Name = servicePackage.PackageType.Name,
-                    CreatedDate = servicePackage.PackageType.CreatedDate!.Value,
+                    var packageFeatures = servicePackage.PackageFeatures.Select(sp => new PackageFeatureDto()
+                    {
+                        Id = sp.Id,
+                        Name = sp.Name,
+                        Type = sp.Type.ToEnum<PackageFeatureTypeType, PackageFeatureTypeEnum>(),
+                        FeatureValue = MapPackageFeatureValueToDto(sp.Type, sp.Value)!,
+                        CreatedDate = sp.CreatedDate!.Value,
+                    }).ToList();
+                    AddNotFoundPackageFeatureTypeInPackageFeatures(packageFeatures);
+                    return new ServicePackageResponse
+                    {
+                        Id = servicePackage.Id.ToString(),
+                        Name = servicePackage.Name,
+                        Price = servicePackage.Price,
+                        CreatedDate = servicePackage.CreatedDate!.Value,
+                        Features = packageFeatures,
+                        Type = new PackageTypeDto()
+                        {
+                            Id = servicePackage.PackageType.Id.ToString(),
+                            Name = servicePackage.PackageType.Name,
+                            CreatedDate = servicePackage.PackageType.CreatedDate!.Value,
+                        }
+                    };
                 }
-            });
+            );
     }
-    
+
     private string GetSortCursorValue(ServicePackage servicePackage, string sortBy)
     {
         var result = sortBy switch
@@ -175,9 +201,33 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
         };
         return result;
     }
-    
-    private static Result<Success<CursorPagedResult<ServicePackageResponse>>> FailureFromMessage(Error error)
+
+    private void AddNotFoundPackageFeatureTypeInPackageFeatures(List<PackageFeatureDto> packageFeatures)
     {
-        return Result.Failure<Success<CursorPagedResult<ServicePackageResponse>>>(error);
+        var featureTypes = Enum.GetValues(typeof(PackageFeatureTypeEnum)).Cast<PackageFeatureTypeEnum>();
+        var listFeatureTypesNotFoundFromPackageFeatures = featureTypes
+            .Where(featureType => !packageFeatures.Select(hr => hr.Type).ToList().Contains(featureType)).ToList();
+        listFeatureTypesNotFoundFromPackageFeatures.ForEach(featureType =>
+        {
+            packageFeatures.Add(new PackageFeatureDto
+            {
+                Type = featureType
+            });
+        });
+    }
+
+    private static PackageFeatureValueDto? MapPackageFeatureValueToDto(PackageFeatureTypeType featureType,
+        PackageFeatureValue value)
+    {
+        return featureType switch
+        {
+            PackageFeatureTypeType.MaxConsultation when value is MaxConsultationValue maxConsultation =>
+                new MaxConsultationDto("max_consultaion", maxConsultation.Value),
+
+            PackageFeatureTypeType.AdditionalNotes when value is AdditionalNotesValue additionalNotes =>
+                new AdditionalNotesDto("additional_notes", additionalNotes.Value),
+
+            _ => null
+        };
     }
 }

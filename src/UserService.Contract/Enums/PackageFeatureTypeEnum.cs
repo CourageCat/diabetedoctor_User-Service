@@ -3,5 +3,7 @@
 public enum PackageFeatureTypeEnum
 {
   [Description("Số lượt tư vấn")]
-  MaxConsultation
+  MaxConsultation,
+  [Description("Yêu cầu riêng")]
+  AdditionalNotes
 }
