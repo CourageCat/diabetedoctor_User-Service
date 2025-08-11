@@ -30,6 +30,17 @@ public static class SeedData
         var instance1Id = Guid.NewGuid();
         var instance2Id = Guid.NewGuid();
         var packageTypeId = new UuidV7().Value;
+        var servicePackage1Id = new UuidV7().Value;
+        var servicePackage2Id = new UuidV7().Value;
+        var servicePackage3Id = new UuidV7().Value;
+        var featureSp1Id = new UuidV7().Value;
+        var featureSp2Id = new UuidV7().Value;
+        var featureSp3Id = new UuidV7().Value;
+        var feature2Sp3Id = new UuidV7().Value;
+        var featureSp1Value = 40;
+        var featureSp2Value = 20;
+        var featureSp3Value = 10;
+        var feature2Sp3Value = "Tư vấn kĩ về bệnh tiểu đường tuýp 2";
 
         if (!context.UserInfos.Any())
         {
@@ -100,33 +111,38 @@ public static class SeedData
                 patient1Profile.AddMedicalHistory(medicalHistory);
                 patient2Profile.AddMedicalHistory(medicalHistory);
             }
-            
+
             context.PatientProfiles.AddRange(patient1Profile, patient2Profile);
         }
 
         if (!context.HealthRecords.Any())
         {
             context.HealthRecords.AddRange(
-                HealthRecord.Create(patient1Id, RecordType.Weight, WeightValue.Of(60, "kg"), DateTime.UtcNow.AddDays(-3)),
+                HealthRecord.Create(patient1Id, RecordType.Weight, WeightValue.Of(60, "kg"),
+                    DateTime.UtcNow.AddDays(-3)),
                 HealthRecord.Create(patient1Id, RecordType.Weight, WeightValue.Of(61, "kg"), DateTime.UtcNow),
                 HealthRecord.Create(patient1Id, RecordType.Height, HeightValue.Of(172.5, "cm"), DateTime.UtcNow)
             );
         }
-        
+
         if (!context.CarePlanMeasurements.Any())
         {
-            template1 = CarePlanMeasurementTemplate.Create(template1Id, patient1Id, RecordType.BloodGlucose, HealthCarePlanPeriodType.Morning,
+            template1 = CarePlanMeasurementTemplate.Create(template1Id, patient1Id, RecordType.BloodGlucose,
+                HealthCarePlanPeriodType.Morning,
                 HealthCarePlanSubTypeType.Fasting, "Theo dõi mức đường huyết khi đói");
-            template2 = CarePlanMeasurementTemplate.Create(template2Id, patient1Id, RecordType.BloodPressure, HealthCarePlanPeriodType.BeforeSleep,
+            template2 = CarePlanMeasurementTemplate.Create(template2Id, patient1Id, RecordType.BloodPressure,
+                HealthCarePlanPeriodType.BeforeSleep,
                 null, "Kiểm tra huyết áp hàng ngày trước khi ngủ");
             context.CarePlanMeasurements.AddRange(template1, template2);
         }
-        
+
         if (!context.CarePlanMeasurementInstances.Any())
         {
             context.CarePlanMeasurementInstances.AddRange(
-                CarePlanMeasurementInstance.Create(instance1Id, patient1Id, template1, DateTime.UtcNow.Date.AddHours(1)),
-                CarePlanMeasurementInstance.Create(instance2Id, patient1Id, template2, DateTime.UtcNow.Date.AddHours(15))
+                CarePlanMeasurementInstance.Create(instance1Id, patient1Id, template1,
+                    DateTime.UtcNow.Date.AddHours(1)),
+                CarePlanMeasurementInstance.Create(instance2Id, patient1Id, template2,
+                    DateTime.UtcNow.Date.AddHours(15))
             );
         }
 
@@ -146,14 +162,15 @@ public static class SeedData
         if (!context.HospitalProfiles.Any())
         {
             context.HospitalProfiles.AddRange(
-                HospitalProfile.CreateForSeedData(hospitalId, "Bệnh viện A", "benhvienA@diabetesdoctor.com", "0123123456",
+                HospitalProfile.CreateForSeedData(hospitalId, "Bệnh viện A", "benhvienA@diabetesdoctor.com",
+                    "0123123456",
                     "https://benhvienA.com", "Thu Duc District, Ho Chi Minh City",
                     "Bệnh viện A là cơ sở y tế hiện đại với đội ngũ y bác sĩ chuyên môn cao.",
                     Image.Of("1116_upfront_microhospital_BSW_n6a1ex",
                         "https://res.cloudinary.com/dc4eascme/image/upload/v1752342971/diabetesdoctor/1116_upfront_microhospital_BSW_n6a1ex.webp"),
                     adminId));
         }
-        
+
         if (!context.HospitalAdmins.Any())
         {
             context.HospitalAdmins.AddRange(
@@ -218,13 +235,41 @@ public static class SeedData
                     "https://res.cloudinary.com/dc4eascme/image/upload/v1752342972/diabetesdoctor/ooking-ahead-the-outlook-for-australias-private-hospitals_x8fzws.jpg",
                     MediaType.Image, adminGuidId, hospitalId));
         }
-        
+
         if (!context.PackageTypes.Any())
         {
             context.PackageTypes.AddRange(
-                PackageType.CreateForSeedData(packageTypeId, "Gói tư vấn riêng", "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ", adminId));
+                PackageType.CreateForSeedData(packageTypeId, "Gói tư vấn riêng",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ", adminId));
         }
-
+        if (!context.ServicePackages.Any())
+        {
+            var featureSp1 =
+                PackageFeature.Create(featureSp1Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp1Value} lượt tư vấn", new MaxConsultationValue(featureSp1Value), "Gói tư vấn riêng với 40 lượt", adminId, servicePackage1Id);
+            var servicePackage1 = 
+                ServicePackage.Create(servicePackage1Id, "Gói tư vấn riêng với 40 lượt giá 600 nghìn VNĐ",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 40 lượt tư vấn và có giá 600 nghìn VNĐ", 600000, packageTypeId, adminId, new List<PackageFeature> { featureSp1 });
+            
+            var featureSp2 =
+                PackageFeature.Create(featureSp2Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp2Value} lượt tư vấn", new MaxConsultationValue(featureSp2Value), "Gói tư vấn riêng với 20 lượt", adminId, servicePackage2Id);
+            var servicePackage2 = 
+                ServicePackage.Create(servicePackage2Id, "Gói tư vấn riêng với 20 lượt giá 400 nghìn VNĐ",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 20 lượt tư vấn và có giá 400 nghìn VNĐ", 400000, packageTypeId, adminId, new List<PackageFeature> { featureSp2 });
+            
+            var feature1Sp3 =
+                PackageFeature.Create(featureSp3Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp1Value} lượt tư vấn", new MaxConsultationValue(featureSp3Value), "Gói tư vấn riêng với 10 lượt", adminId, servicePackage3Id);
+            var feature2Sp3 =
+                PackageFeature.Create(feature2Sp3Id, PackageFeatureTypeType.AdditionalNotes, $"{PackageFeatureTypeType.AdditionalNotes.GetDescription()}: {feature2Sp3Value}", new AdditionalNotesValue(feature2Sp3Value), "Gói tư vấn riêng với yêu cầu được tư vấn kĩ về bệnh tiểu đường tuýp 2", adminId, servicePackage3Id);
+            var servicePackage3 = 
+                ServicePackage.Create(servicePackage3Id, "Gói tư vấn riêng với 10 lượt giá 250 nghìn VNĐ và yêu cầu được tư vấn kĩ bệnh tiểu đường loại 2",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 10 lượt tư vấn, yêu cầu được tư vấn kĩ về bệnh tiểu đường loại 2 và có giá 250 nghìn VNĐ", 250000, packageTypeId, adminId, new List<PackageFeature> { feature1Sp3, feature2Sp3 });
+            context.ServicePackages.AddRange(new List<ServicePackage>()
+            {
+                servicePackage1,
+                servicePackage2,
+                servicePackage3
+            });
+        }
         context.SaveChanges();
     }
 }
