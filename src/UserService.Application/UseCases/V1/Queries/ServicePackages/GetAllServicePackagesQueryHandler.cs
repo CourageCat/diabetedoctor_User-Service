@@ -169,6 +169,7 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                         Id = sp.Id,
                         Name = sp.Name,
                         Type = sp.Type.ToEnum<PackageFeatureTypeType, PackageFeatureTypeEnum>(),
+                        FeatureValue = MapPackageFeatureValueToDto(sp.Type, sp.Value)!,
                         CreatedDate = sp.CreatedDate!.Value,
                     }).ToList();
                     return new ServicePackageResponse
@@ -198,5 +199,20 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
             _ => servicePackage.Name,
         };
         return result;
+    }
+
+    private static PackageFeatureValueDto? MapPackageFeatureValueToDto(PackageFeatureTypeType featureType,
+        PackageFeatureValue value)
+    {
+        return featureType switch
+        {
+            PackageFeatureTypeType.MaxConsultation when value is MaxConsultationValue maxConsultation =>
+                new MaxConsultationDto("max_consultaion", maxConsultation.Value),
+
+            PackageFeatureTypeType.AdditionalNotes when value is AdditionalNotesValue additionalNotes =>
+                new AdditionalNotesDto("additional_notes", additionalNotes.Value),
+
+            _ => null
+        };
     }
 }
