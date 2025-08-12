@@ -12,6 +12,8 @@ public enum PatientMessages
     ChangeAvatarSuccessfully,
     [Message("Số lượt tư vấn của bệnh nhân: ", "patient_05")]
     GetConsultationSessionsSuccessfully,
+    [Message("Sử dụng lượt tư vấn thành công", "patient_05")]
+    UseConsultationSessionsSuccessfully,
     
     [Message("Hồ sơ đã tồn tại.", "patient_error_01")]
     ProfileExist,
@@ -27,4 +29,6 @@ public enum PatientMessages
     ChangeAvatarFailed,
     [Message("Không tìm thấy số lượt tư vấn!", "patient_error_07")]
     ConsultationSessionsNotFound,
+    [Message("Không đủ số lượng lượt tư vấn!", "patient_error_08")]
+    ConsultationSessionsNotEnough,
 }

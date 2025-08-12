@@ -21,6 +21,7 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.12" />
 		<PackageReference Include="Scrutor" Version="6.1.0" />
 		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.8" />
+		<PackageReference Include="payOS" Version="1.0.9" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -31,5 +32,6 @@
 	  <Folder Include="Services\HospitalStaffs\Validators\" />
 	  <Folder Include="Services\Moderators\Commands\" />
 	  <Folder Include="Services\Moderators\Validators\" />
+	  <Folder Include="Services\Payments\Queries\" />
 	</ItemGroup>
 </Project>

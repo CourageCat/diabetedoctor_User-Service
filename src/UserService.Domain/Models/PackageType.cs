@@ -21,6 +21,10 @@ public class PackageType : AggregateRoot<Guid>
         Description = description;
         AdminProfileId = adminId;
     }
+    public static PackageType Create(Guid id, string name, string description, Guid adminId)
+    {
+        return new PackageType(id, name, description, adminId);
+    }
     public static PackageType CreateForSeedData(Guid id, string name, string description, Guid adminId)
     {
         return new PackageType(id, name, description, adminId);

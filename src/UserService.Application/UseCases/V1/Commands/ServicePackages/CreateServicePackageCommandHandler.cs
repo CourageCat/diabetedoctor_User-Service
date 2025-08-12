@@ -40,7 +40,7 @@ public sealed class CreateServicePackageCommandHandler : ICommandHandler<CreateS
         }
         var servicePackageAdded = ServicePackage.Create(servicePackageId, command.Name, command.Description, command.Price, command.PackageTypeId, adminFound.Id, packageFeaturesCreated.Value);
         _servicePackageRepository.Add(servicePackageAdded);        
-        return Result.Success(new Success(PackageFeatureMessages.CreatePackageFeatureSuccessfully.GetMessage().Code, PackageFeatureMessages.CreatePackageFeatureSuccessfully.GetMessage().Message));
+        return Result.Success(new Success(ServicePackageMessages.CreateServicePackageSuccessfully.GetMessage().Code, ServicePackageMessages.CreateServicePackageSuccessfully.GetMessage().Message));
     }
     
     private Result<List<PackageFeature>> CreatePackageFeatures(Guid adminId, List<PackageFeatureRequestDto> packageFeaturesInRequest, Guid servicePackageId)

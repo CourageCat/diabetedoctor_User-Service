@@ -21,6 +21,8 @@ public class UserInfo : AggregateRoot<Guid>
     public DoctorProfile DoctorProfile { get; private set; } = null!;
     public Wallet Wallet { get; private set; } = null!;
     public AdminProfile AdminProfile { get; private set; } = null!;
+    private readonly List<PaymentHistory> _paymentHistories = [];
+    public IReadOnlyCollection<PaymentHistory> PaymentHistory => _paymentHistories.AsReadOnly();
     private readonly List<Media> _medias = [];
     public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
 

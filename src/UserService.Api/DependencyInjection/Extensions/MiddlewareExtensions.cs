@@ -34,5 +34,8 @@ public static class MiddlewareExtensions
         
         app.NewVersionedApi(ServicePackageEndpoint.ApiName)
             .MapServicePackageApiV1();
+        
+        app.NewVersionedApi(PaymentEndpoint.ApiName)
+            .MapPaymentApiV1();
     }
 }

@@ -12,8 +12,8 @@ public class ServicePackage : AggregateRoot<Guid>
     public Guid AdminProfileId { get; private set; }
     public PackageType PackageType { get; private set; } = null!;
     public AdminProfile AdminProfile { get; private set; } = null!;
-    private readonly List<UserPackage> _userPackages = [];
-    public IReadOnlyCollection<UserPackage> UserPackages => _userPackages.AsReadOnly();
+    private readonly List<PaymentHistory> _paymentHistories = [];
+    public IReadOnlyCollection<PaymentHistory> PaymentHistory => _paymentHistories.AsReadOnly();
     private readonly List<PackageFeature> _packageFeatures = [];
     public IReadOnlyCollection<PackageFeature> PackageFeatures => _packageFeatures.AsReadOnly();
 

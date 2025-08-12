@@ -20,6 +20,7 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
         }
         
         var servicePackageQuery = context.ServicePackages
+            .Include(x => x.PackageType)
             .AsSplitQuery();
         servicePackageQuery = ApplyFilter(servicePackageQuery, query.Filters, adminFound.Id);
         

@@ -70,6 +70,9 @@ public static class PatientEndpoint
         group.MapGet("/patients/consultation-sessions", HandleGetConsultationSessionsAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
+        group.MapPatch("/patients/consultation-sessions/use", HandleUseConsultationSessionsAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
         
         group.MapDelete("/media", HandleDeleteFilesAsync);
@@ -368,4 +371,13 @@ public static class PatientEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
+    private static async Task<IResult> HandleUseConsultationSessionsAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = new UseConsultationSessionCommand { UserId = userId };
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
 }

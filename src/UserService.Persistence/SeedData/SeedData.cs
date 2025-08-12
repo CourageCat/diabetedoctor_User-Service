@@ -88,13 +88,13 @@ public static class SeedData
         if (!context.PatientProfiles.Any())
         {
             var patient1Profile = PatientProfile.CreateForSeedData(patient1Id, patient1GuidId, DiabetesType.Type1,
-                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
+                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 2022), DiabetesCondition.Of(DiabetesType.Type1,
                     InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
                     ControlLevelType.GoodControl, true,
                     new List<ComplicationType> { ComplicationType.Eye, ComplicationType.Other }, "Không có",
                     ExerciseFrequencyType.None, EatingHabitType.Normal, false));
             var patient2Profile = PatientProfile.CreateForSeedData(patient2Id, patient2GuidId, DiabetesType.Type1,
-                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 10), DiabetesCondition.Of(DiabetesType.Type1,
+                DiagnosisInfo.Of(DiagnosisRecencyType.OVER_1_YEAR, 2015), DiabetesCondition.Of(DiabetesType.Type1,
                     InsulinInjectionFrequencyType.OncePerDay, TreatmentMethodType.InsulinInjection,
                     ControlLevelType.GoodControl, true,
                     new List<ComplicationType> { ComplicationType.Eye, ComplicationType.Other }, "Không có",

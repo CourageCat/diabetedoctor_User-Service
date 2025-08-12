@@ -43,7 +43,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<PackageFeature> PackageFeatures { get; set; }
     public DbSet<PackageType> PackageTypes { get; set; }
     public DbSet<ServicePackage> ServicePackages { get; set; }
-    public DbSet<UserPackage> UserPackages { get; set; }
+    public DbSet<PaymentHistory> PaymentHistories { get; set; }
     public DbSet<Wallet> Wallets { get; set; }
     public DbSet<OutboxEvent> OutboxEvents { get; set; }
     public DbSet<OutboxEventConsumer> OutboxEventConsumers { get; set; }

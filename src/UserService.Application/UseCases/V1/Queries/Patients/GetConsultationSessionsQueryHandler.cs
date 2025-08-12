@@ -13,11 +13,7 @@ public sealed class GetConsultationSessionsQueryHandler(ApplicationDbContext con
             return Result.Failure<Success<int>>(PatientErrors.ProfileNotExist);
         }
         var walletFound = await context.Wallets.FirstOrDefaultAsync(wallet => wallet.UserId == request.UserId, cancellationToken);
-        if (walletFound is null)
-        {
-            return Result.Failure<Success<int>>(PatientErrors.ConsultationSessionsNotFound);
-        }
-        var response = walletFound.RemainingSessions;
+        var response = walletFound is not null ? walletFound.RemainingSessions : 0;
         return Result.Success(new Success<int>(PatientMessages.GetConsultationSessionsSuccessfully.GetMessage().Code, PatientMessages.GetConsultationSessionsSuccessfully.GetMessage().Message, response!.Value));
     }
 }

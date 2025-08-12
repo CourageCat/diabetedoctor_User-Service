@@ -18,4 +18,6 @@ public static class PatientErrors
         PatientMessages.ChangeAvatarFailed.GetMessage().Message);
     public static readonly Error ConsultationSessionsNotFound = Error.Conflict(PatientMessages.ConsultationSessionsNotFound.GetMessage().Code,
         PatientMessages.ConsultationSessionsNotFound.GetMessage().Message);
+    public static readonly Error ConsultationSessionsNotEnough = Error.Conflict(PatientMessages.ConsultationSessionsNotEnough.GetMessage().Code,
+        PatientMessages.ConsultationSessionsNotEnough.GetMessage().Message);
 }

@@ -13,10 +13,31 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
     public async Task<Result<Success<CursorPagedResult<ServicePackagePurchasedResponse>>>> Handle(
         GetAllServicePackagesPurchasedQuery query, CancellationToken cancellationToken)
     {
-        var servicePackagePurchasedQuery = context.UserPackages
-            .Include(up => up.ServicePackage)
-            .ThenInclude(sp => sp.PackageType)
-            .AsSplitQuery();
+        // Base query without Include — projecting directly into DTO
+        var baseQuery = context.PaymentHistories
+            .Where(x => x.UserId == query.UserId && !x.IsDeleted)
+            .Select(ph => new ServicePackagePurchasedResponse
+            {
+                Id = ph.Id.ToString(),
+                Information = ph.Information,
+                PriceAtPurchased = ph.PriceAtPurchased,
+                PurchasedDate = ph.CreatedDate!.Value,
+                ServicePackage = new ServicePackageDto
+                {
+                    Id = ph.ServicePackage.Id.ToString(),
+                    Name = ph.ServicePackage.Name,
+                    Price = ph.ServicePackage.Price,
+                    CreatedDate = ph.ServicePackage.CreatedDate!.Value,
+                    Type = new PackageTypeDto
+                    {
+                        Id = ph.ServicePackage.PackageType.Id.ToString(),
+                        Name = ph.ServicePackage.PackageType.Name,
+                        CreatedDate = ph.ServicePackage.PackageType.CreatedDate!.Value
+                    }
+                }
+            });
+
+        // Decode cursor if any
         var cursorValues = new List<string>();
         if (query.Pagination.Cursor != null)
         {
@@ -24,190 +45,135 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
 
-        servicePackagePurchasedQuery =
-            ApplyFilter(servicePackagePurchasedQuery, query.Filters, cursorValues, query.UserId);
-        servicePackagePurchasedQuery = ApplySorting(servicePackagePurchasedQuery, query.Filters);
-        var servicePackagePurchasedFoundAfterPagination =
-            await servicePackagePurchasedQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
-        var hasNext = servicePackagePurchasedFoundAfterPagination.Count > query.Pagination.PageSize;
+        // Apply filters (to the projection)
+        baseQuery = ApplyFilter(baseQuery, query.Filters, cursorValues);
+
+        // Apply sorting
+        baseQuery = ApplySorting(baseQuery, query.Filters);
+
+        // Pagination logic
+        var list = await baseQuery
+            .Take(query.Pagination.PageSize + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasNext = list.Count > query.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
-            servicePackagePurchasedFoundAfterPagination.RemoveRange(query.Pagination.PageSize,
-                servicePackagePurchasedFoundAfterPagination.Count - query.Pagination.PageSize);
-            var lastUserPackage = servicePackagePurchasedFoundAfterPagination.ToList()[^1];
-            nextCursor =
-                Convert.ToBase64String(
-                    Encoding.UTF8.GetBytes(
-                        $"{GetSortCursorValue(lastUserPackage, query.Filters.SortBy)}|{lastUserPackage.Id}"));
+            list.RemoveRange(query.Pagination.PageSize, list.Count - query.Pagination.PageSize);
+            var lastItem = list[^1];
+            nextCursor = Convert.ToBase64String(
+                Encoding.UTF8.GetBytes(
+                    $"{GetSortCursorValue(lastItem, query.Filters.SortBy)}|{lastItem.Id}"
+                )
+            );
         }
 
-        var servicePackagePurchasedProjection = ApplyProjection(servicePackagePurchasedFoundAfterPagination).ToList();
-        var result = CursorPagedResult<ServicePackagePurchasedResponse>.Create(servicePackagePurchasedProjection,
-            query.Pagination.PageSize, nextCursor, hasNext);
+        var result = CursorPagedResult<ServicePackagePurchasedResponse>.Create(
+            list,
+            query.Pagination.PageSize,
+            nextCursor,
+            hasNext
+        );
+
         return Result.Success(new Success<CursorPagedResult<ServicePackagePurchasedResponse>>(
             ServicePackageMessages.GetAllServicePackagesPurchasedSuccessfully.GetMessage().Code,
             ServicePackageMessages.GetAllServicePackagesPurchasedSuccessfully.GetMessage().Message,
             result));
     }
 
-    private IQueryable<UserPackage> ApplyFilter(IQueryable<UserPackage> query,
+    private IQueryable<ServicePackagePurchasedResponse> ApplyFilter(
+        IQueryable<ServicePackagePurchasedResponse> query,
         GetAllServicePackagesPurchasedFilter filter,
-        List<string> cursorValues, Guid userId)
+        List<string> cursorValues)
     {
-        // Always filter out deleted userPackages
-        query = query.Where(x =>
-            x.UserId == userId &&
-            x.IsDeleted == false);
-
-        // Filter Cursor
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        if (cursorValues.Count != 0)
+
+        // Cursor pagination filter
+        if (cursorValues.Count == 2 && Guid.TryParse(cursorValues[1], out var idInCursor))
         {
-            var isParseSecondCursorValueSuccess = Guid.TryParse(cursorValues[1], out Guid idInCursor);
-            if (isParseSecondCursorValueSuccess)
+            var firstValue = cursorValues[0];
+
+            if (filter.SortBy.Equals("price", StringComparison.OrdinalIgnoreCase) &&
+                double.TryParse(firstValue, out var priceInCursor))
             {
-                if (filter.SortBy.ToLower().Equals("price"))
-                {
-                    var isParseFirstCursorValueSuccess =
-                        double.TryParse(cursorValues[0], out double priceInCursor);
-                    if (isParseFirstCursorValueSuccess)
-                    {
-                        if (isAsc)
-                        {
-                            query = query.Where(x =>
-                                x.ServicePackage.Price > priceInCursor ||
-                                (x.ServicePackage.Price == priceInCursor && x.Id > idInCursor));
-                        }
-                        else
-                        {
-                            query = query.Where(x =>
-                                x.ServicePackage.Price < priceInCursor ||
-                                (x.ServicePackage.Price == priceInCursor && x.Id < idInCursor));
-                        }
-                    }
-                }
-
-                if (filter.SortBy.ToLower().Equals("priceAtPurchased"))
-                {
-                    var isParseFirstCursorValueSuccess =
-                        double.TryParse(cursorValues[0], out double priceAtPurchasedInCursor);
-                    if (isParseFirstCursorValueSuccess)
-                    {
-                        if (isAsc)
-                        {
-                            query = query.Where(x =>
-                                x.PriceAtPurchased > priceAtPurchasedInCursor ||
-                                (x.PriceAtPurchased == priceAtPurchasedInCursor && x.Id > idInCursor));
-                        }
-                        else
-                        {
-                            query = query.Where(x =>
-                                x.PriceAtPurchased < priceAtPurchasedInCursor ||
-                                (x.PriceAtPurchased == priceAtPurchasedInCursor && x.Id < idInCursor));
-                        }
-                    }
-                }
-
-                if (filter.SortBy.ToLower().Equals("purchasedDate"))
-                {
-                    var isParseFirstCursorValueSuccess =
-                        DateTime.TryParse(cursorValues[0], out DateTime purchasedDateInCursor);
-                    if (isParseFirstCursorValueSuccess)
-                    {
-                        if (isAsc)
-                        {
-                            query = query.Where(x =>
-                                x.CreatedDate > purchasedDateInCursor ||
-                                (x.CreatedDate == purchasedDateInCursor && x.Id > idInCursor));
-                        }
-                        else
-                        {
-                            query = query.Where(x =>
-                                x.CreatedDate < purchasedDateInCursor ||
-                                (x.CreatedDate == purchasedDateInCursor && x.Id < idInCursor));
-                        }
-                    }
-                }
-
-                if (filter.SortBy.ToLower().Equals("createdDate"))
-                {
-                    var isParseFirstCursorValueSuccess =
-                        DateTime.TryParse(cursorValues[0], out DateTime createdDateInCursor);
-                    if (isParseFirstCursorValueSuccess)
-                    {
-                        if (isAsc)
-                        {
-                            query = query.Where(x =>
-                                x.CreatedDate > createdDateInCursor ||
-                                (x.CreatedDate == createdDateInCursor && x.Id > idInCursor));
-                        }
-                        else
-                        {
-                            query = query.Where(x =>
-                                x.CreatedDate < createdDateInCursor ||
-                                (x.CreatedDate == createdDateInCursor && x.Id < idInCursor));
-                        }
-                    }
-                }
-
-                if (filter.SortBy.ToLower().Equals("information"))
-                {
-                    if (isAsc)
-                    {
-                        query = query.Where(x =>
-                            x.Information.CompareTo(cursorValues[0]) > 0 ||
-                            (x.Information.Equals(cursorValues[0]) && x.Id > idInCursor));
-                    }
-                    else
-                    {
-                        query = query.Where(x =>
-                            x.Information.CompareTo(cursorValues[0]) < 0 ||
-                            (x.Information.Equals(cursorValues[0]) && x.Id > idInCursor));
-                    }
-                }
-                else
-                {
-                    if (isAsc)
-                    {
-                        query = query.Where(x =>
-                            x.ServicePackage.Name.CompareTo(cursorValues[0]) > 0 ||
-                            (x.ServicePackage.Name.Equals(cursorValues[0]) && x.Id > idInCursor));
-                    }
-                    else
-                    {
-                        query = query.Where(x =>
-                            x.ServicePackage.Name.CompareTo(cursorValues[0]) < 0 ||
-                            (x.ServicePackage.Name.Equals(cursorValues[0]) && x.Id > idInCursor));
-                    }
-                }
+                query = isAsc
+                    ? query.Where(x => x.ServicePackage.Price > priceInCursor ||
+                                       (x.ServicePackage.Price == priceInCursor && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => x.ServicePackage.Price < priceInCursor ||
+                                       (x.ServicePackage.Price == priceInCursor && Guid.Parse(x.Id) < idInCursor));
+            }
+            else if (filter.SortBy.Equals("priceAtPurchased", StringComparison.OrdinalIgnoreCase) &&
+                     double.TryParse(firstValue, out var priceAtPurchasedInCursor))
+            {
+                query = isAsc
+                    ? query.Where(x => x.PriceAtPurchased > priceAtPurchasedInCursor ||
+                                       (x.PriceAtPurchased == priceAtPurchasedInCursor && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => x.PriceAtPurchased < priceAtPurchasedInCursor ||
+                                       (x.PriceAtPurchased == priceAtPurchasedInCursor && Guid.Parse(x.Id) < idInCursor));
+            }
+            else if (filter.SortBy.Equals("purchasedDate", StringComparison.OrdinalIgnoreCase) &&
+                     DateTime.TryParse(firstValue, out var purchasedDateInCursor))
+            {
+                query = isAsc
+                    ? query.Where(x => x.PurchasedDate > purchasedDateInCursor ||
+                                       (x.PurchasedDate == purchasedDateInCursor && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => x.PurchasedDate < purchasedDateInCursor ||
+                                       (x.PurchasedDate == purchasedDateInCursor && Guid.Parse(x.Id) < idInCursor));
+            }
+            else if (filter.SortBy.Equals("createdDate", StringComparison.OrdinalIgnoreCase) &&
+                     DateTime.TryParse(firstValue, out var createdDateInCursor))
+            {
+                query = isAsc
+                    ? query.Where(x => x.ServicePackage.CreatedDate > createdDateInCursor ||
+                                       (x.ServicePackage.CreatedDate == createdDateInCursor && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => x.ServicePackage.CreatedDate < createdDateInCursor ||
+                                       (x.ServicePackage.CreatedDate == createdDateInCursor && Guid.Parse(x.Id) < idInCursor));
+            }
+            else if (filter.SortBy.Equals("information", StringComparison.OrdinalIgnoreCase))
+            {
+                query = isAsc
+                    ? query.Where(x => string.Compare(x.Information, firstValue, StringComparison.Ordinal) > 0 ||
+                                       (x.Information == firstValue && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => string.Compare(x.Information, firstValue, StringComparison.Ordinal) < 0 ||
+                                       (x.Information == firstValue && Guid.Parse(x.Id) < idInCursor));
+            }
+            else
+            {
+                // Default sort by name
+                query = isAsc
+                    ? query.Where(x => string.Compare(x.ServicePackage.Name, firstValue, StringComparison.Ordinal) > 0 ||
+                                       (x.ServicePackage.Name == firstValue && Guid.Parse(x.Id) > idInCursor))
+                    : query.Where(x => string.Compare(x.ServicePackage.Name, firstValue, StringComparison.Ordinal) < 0 ||
+                                       (x.ServicePackage.Name == firstValue && Guid.Parse(x.Id) < idInCursor));
             }
         }
 
         // Search by PackageTypeId
         if (filter.PackageTypeId != null)
         {
-            query = query.Where(x =>
-                x.ServicePackage.PackageTypeId == filter.PackageTypeId);
+            query = query.Where(x => Guid.Parse(x.ServicePackage.Type.Id) == filter.PackageTypeId);
         }
 
-        // Search by information or name or introduction
+        // Search keyword
         if (!string.IsNullOrEmpty(filter.Search))
         {
+            var searchLower = filter.Search.ToLower();
             query = query.Where(x =>
-                x.Information.ToLower().Contains(filter.Search.ToLower()) ||
-                x.ServicePackage.Name.ToLower().Contains(filter.Search.ToLower()) ||
-                x.ServicePackage.Description.ToLower().Contains(filter.Search.ToLower()));
+                x.Information.ToLower().Contains(searchLower) ||
+                x.ServicePackage.Name.ToLower().Contains(searchLower) ||
+                x.ServicePackage.CreatedDate.ToString().ToLower().Contains(searchLower));
         }
 
         return query;
     }
 
-    private IQueryable<UserPackage> ApplySorting(IQueryable<UserPackage> query,
+    private IQueryable<ServicePackagePurchasedResponse> ApplySorting(
+        IQueryable<ServicePackagePurchasedResponse> query,
         GetAllServicePackagesPurchasedFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
-        query = filter.SortBy switch
+        return filter.SortBy switch
         {
             "price" => isAsc
                 ? query.OrderBy(x => x.ServicePackage.Price).ThenByDescending(x => x.Id)
@@ -216,8 +182,8 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
                 ? query.OrderBy(x => x.PriceAtPurchased).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.PriceAtPurchased).ThenByDescending(x => x.Id),
             "purchasedDate" => isAsc
-                ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id)
-                : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
+                ? query.OrderBy(x => x.PurchasedDate).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.PurchasedDate).ThenByDescending(x => x.Id),
             "createdDate" => isAsc
                 ? query.OrderBy(x => x.ServicePackage.CreatedDate).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.ServicePackage.CreatedDate).ThenByDescending(x => x.Id),
@@ -228,47 +194,18 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
                 ? query.OrderBy(x => x.ServicePackage.Name).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.ServicePackage.Name).ThenByDescending(x => x.Id),
         };
-        return query;
     }
 
-    private IEnumerable<ServicePackagePurchasedResponse> ApplyProjection(IEnumerable<UserPackage> servicePackages)
+    private string GetSortCursorValue(ServicePackagePurchasedResponse response, string sortBy)
     {
-        return servicePackages.Select(userPackage => new ServicePackagePurchasedResponse
+        return sortBy switch
         {
-            Id = userPackage.Id.ToString(), Information = userPackage.Information,
-            PriceAtPurchased = userPackage.PriceAtPurchased,
-            PurchasedDate = userPackage.CreatedDate!.Value,
-            ServicePackage = new ServicePackageDto()
-            {
-                Id = userPackage.ServicePackage.Id.ToString(), Name = userPackage.ServicePackage.Name,
-                Price = userPackage.ServicePackage.Price, 
-                CreatedDate = userPackage.ServicePackage.CreatedDate!.Value,
-                Type = new PackageTypeDto()
-                {
-                    Id = userPackage.ServicePackage.PackageType.Id.ToString(),
-                    Name = userPackage.ServicePackage.PackageType.Name,
-                    CreatedDate = userPackage.ServicePackage.PackageType.CreatedDate!.Value,
-                }
-            }
-        });
-    }
-
-    private string GetSortCursorValue(UserPackage userPackage, string sortBy)
-    {
-        var result = sortBy switch
-        {
-            "price" => userPackage.ServicePackage.Price.ToString(),
-            "priceAtPurchased" => userPackage.PriceAtPurchased.ToString()!,
-            "purchasedDate" => userPackage.CreatedDate.ToString()!,
-            "createdDate" => userPackage.ServicePackage.CreatedDate.ToString()!,
-            "information" => userPackage.Information!,
-            _ => userPackage.ServicePackage.Name,
+            "price" => response.ServicePackage.Price.ToString(),
+            "priceAtPurchased" => response.PriceAtPurchased.ToString(),
+            "purchasedDate" => response.PurchasedDate.ToString(),
+            "createdDate" => response.ServicePackage.CreatedDate.ToString(),
+            "information" => response.Information,
+            _ => response.ServicePackage.Name
         };
-        return result;
-    }
-
-    private static Result<Success<OffsetPagedResult<ServicePackagePurchasedResponse>>> FailureFromMessage(Error error)
-    {
-        return Result.Failure<Success<OffsetPagedResult<ServicePackagePurchasedResponse>>>(error);
     }
 }

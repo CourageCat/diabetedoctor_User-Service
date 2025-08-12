@@ -37,7 +37,7 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
         builder.Services.AddSingleton<IMediaService, CloudinaryService>();
-        
+        builder.Services.AddSingleton<IPaymentService, PayOSService>();
     }
     
     public static void AddConfigurationRedis
