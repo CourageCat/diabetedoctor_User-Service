@@ -73,7 +73,7 @@ public static class PatientEndpoint
         group.MapPatch("/patients/consultation-sessions/use", HandleUseConsultationSessionsAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
-        group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff"));
+        group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
         
         group.MapDelete("/media", HandleDeleteFilesAsync);
 
