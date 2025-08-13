@@ -26,20 +26,7 @@ builder.WebHost.ConfigureKestrel(options =>
         // Chạy trên Azure App Service
         options.ListenAnyIP(int.Parse(portEnv), listenOptions =>
         {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
-    }
-    else
-    {
-        // Chạy local: HTTP/2 trên 5000, HTTPS + HTTP/2 trên 5001
-        options.ListenAnyIP(5000, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
-
-        options.ListenAnyIP(5001, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
             listenOptions.UseHttps();
         });
     }
