@@ -1,10 +1,13 @@
-﻿namespace UserService.Api.DependencyInjection.Extensions;
+﻿using UserService.Presentation.Protos.Server.Wallet;
+
+namespace UserService.Api.DependencyInjection.Extensions;
 
 public static class MiddlewareExtensions
 {
     public static void ConfigureMiddleware(this WebApplication app)
     {
         app.ConfigureSwagger();
+        app.MapGrpcService<WalletProtoService>();
 
         app.UseHttpsRedirection();
 

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.IdentityModel.Tokens;
 using UserService.Contract.Settings;
+using UserService.Domain.Models;
+using Wallet = UserService.Presentation.Protos.Server.Wallet.Wallet;
 
 namespace UserService.Api.DependencyInjection.Extensions;
 
@@ -33,6 +35,7 @@ public static class ServiceCollectionExtensions
 
     public static void ConfigureApiService(this IHostApplicationBuilder builder)
     {
+        builder.AddConfigureGrpcServices();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddConfigurationAppSetting(builder.Configuration);
 
@@ -60,5 +63,13 @@ public static class ServiceCollectionExtensions
         {
             options.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
+    }
+    
+    private static void AddConfigureGrpcServices(this IHostApplicationBuilder builder)
+    {
+        // Client
+        
+        // Server
+        builder.Services.AddGrpc();
     }
 }
