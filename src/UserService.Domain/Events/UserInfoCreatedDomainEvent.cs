@@ -14,12 +14,12 @@ public record UserInfoCreatedDomainEvent(Guid Id, UserInfo UserInfo, RoleType Ro
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.Doctor, hospitalId);
     }
-    public static UserInfoCreatedDomainEvent CreateHospitalStaff(UserInfo userInfo)
+    public static UserInfoCreatedDomainEvent CreateHospitalStaff(UserInfo userInfo, Guid hospitalId)
     {
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalStaff);
     }
-    public static UserInfoCreatedDomainEvent CreateHospitalAdmin(UserInfo userInfo)
+    public static UserInfoCreatedDomainEvent CreateHospitalAdmin(UserInfo userInfo, Guid hospitalId)
     {
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalAdmin);

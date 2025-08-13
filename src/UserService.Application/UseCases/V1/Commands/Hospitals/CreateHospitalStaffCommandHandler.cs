@@ -53,7 +53,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         
         // Bước 2: Tạo UserInfo
         var avatar = Image.Of(hospitalStaffAvatarFound.PublicId, hospitalStaffAvatarFound.PublicUrl);
-        var userInfo = CreateUserInfoFromCommand(command, command.Email, avatar, hospitalStaffAvatarFound);
+        var userInfo = CreateUserInfoFromCommand(command, command.Email, avatar, hospitalStaffAvatarFound, hospitalFound.Id);
         _userInfoRepo.Add(userInfo);
 
         // Bước 3: Tạo Hospital Staff Profile
@@ -72,14 +72,14 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
             HospitalStaffMessages.CreateHospitalStaffSuccessfully.GetMessage().Message));
     }
 
-    private UserInfo CreateUserInfoFromCommand(CreateHospitalStaffCommand command, string email, Image avatar, Media media)
+    private UserInfo CreateUserInfoFromCommand(CreateHospitalStaffCommand command, string email, Image avatar, Media media, Guid hospitalId)
     {
         var userId = new UuidV7().Value;
         var dateOfBirth = DateTime.SpecifyKind(command.DateOfBirth, DateTimeKind.Utc);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = command.Gender.ToEnum<GenderEnum, GenderType>();
         var fullName = FullName.Create(command.LastName, command.MiddleName, command.FirstName);
-        return UserInfo.CreateHospitalStaff(userId, email, null, avatar, fullName, dateOfBirth, gender, media);
+        return UserInfo.CreateHospitalStaff(userId, email, null, avatar, fullName, dateOfBirth, gender, media, hospitalId);
     }
 
     /// <summary>

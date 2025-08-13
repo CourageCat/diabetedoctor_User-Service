@@ -1,4 +1,5 @@
 using UserService.Api.DependencyInjection.Extensions;
+using UserService.Api.Protos.Wallet;
 using UserService.Application.DependencyInjection.Extensions;
 using UserService.Infrastructure.DependencyInjection.Extensions;
 using UserService.Persistence;
@@ -14,11 +15,13 @@ builder.ConfigureApiService();
 builder.ConfigureApplicationService();
 builder.ConfigurePersistenceServices();
 builder.ConfigureInfrastructureService();
+//builder.Services.AddGrpc();
+
 
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
-
+//app.MapGrpcService<WalletProtoService>();
 
 if (app.Environment.IsDevelopment())
 {

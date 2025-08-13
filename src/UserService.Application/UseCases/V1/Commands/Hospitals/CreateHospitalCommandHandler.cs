@@ -64,7 +64,7 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         var mediaId = new UuidV7().Value;
         var media = Media.Create(mediaId, avatar.PublicId, avatar.Url, MediaType.Image, command.AdminId, adminFound.Id);
         media.Used();
-        var userInfo = CreateUserInfoFromCommand(command, avatar, media);
+        var userInfo = CreateUserInfoFromCommand(command, avatar, media, hospitalProfile.Id);
         _userInfoRepository.Add(userInfo);
 
         // Bước 3: Tạo Hospital Admin Profile
@@ -76,13 +76,6 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         // Cập nhật avatar của hospital thành đã được sử dụng
         hospitalThumbnailFound.Used();
         _mediaRepository.Update(hospitalThumbnailFound);
-        
-        // Cập nhật images của hospital thành đã được sử dụng
-        // var hospitalImageIds = hospitalImagesFound.Select(x => x.Id).ToList(); 
-        // _mediaRepository.UpdateMany(media => hospitalImageIds.Contains(media.Id), setters => setters
-        //     .SetProperty(p => p.IsUsed, true)
-        //     .SetProperty(p => p.ExpiredAt, (DateTime?)null)
-        //     .SetProperty(p => p.ModifiedDate, DateTime.UtcNow));
 
         // Bước 5: Trả về kết quả thành công
         return Result.Success(new Success(
@@ -111,14 +104,14 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         return doctorProfile;
     }
     
-    private UserInfo CreateUserInfoFromCommand(CreateHospitalCommand command, Image avatar, Media media)
+    private UserInfo CreateUserInfoFromCommand(CreateHospitalCommand command, Image avatar, Media media, Guid hospitalId)
     {
         var userId = new UuidV7().Value;
         var dateOfBirth = DateTime.UtcNow.AddYears(-20);
         // Chuyển đổi các enum từ command sang domain enum
         var gender = GenderType.Male;
         var fullName = FullName.Create("Admin ", "", command.Name);
-        return UserInfo.CreateHospitalAdmin(userId, command.Email, null, avatar, fullName, dateOfBirth, gender, media);
+        return UserInfo.CreateHospitalAdmin(userId, command.Email, null, avatar, fullName, dateOfBirth, gender, media, hospitalId);
     }
     
     private HospitalAdmin CreateHospitalAdminFromCommand(Guid adminId, Guid hospitalId, Guid userId)

@@ -20,8 +20,8 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     public HealthRecord? HealthRecord { get; private set; }
 
     // Template gốc
-    public Guid CarePlanMeasurementTemplateId { get; private set; }
-    public CarePlanMeasurementTemplate CarePlanMeasurementTemplate { get; private set; } = default!;
+    public Guid? CarePlanMeasurementTemplateId { get; private set; }
+    public CarePlanMeasurementTemplate? CarePlanMeasurementTemplate { get; private set; } = default!;
 
     // Snapshot lại các trường quan trọng của Template gốc
     public RecordType RecordType { get; private set; }
@@ -29,7 +29,9 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     public HealthCarePlanSubTypeType? Subtype { get; private set; }
     public string? Reason { get; private set; }
 
-    private CarePlanMeasurementInstance() { }
+    private CarePlanMeasurementInstance()
+    {
+    }
 
     public static CarePlanMeasurementInstance Create(
         Guid id,
@@ -47,8 +49,23 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
             Subtype = template.Subtype,
             Reason = template.Reason,
             ScheduledAt = scheduledAt,
-            IsCompleted = false
+            IsCompleted = false,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false
         };
+    }
+
+    public void Update(
+        RecordType recordType, HealthCarePlanPeriodType period, HealthCarePlanSubTypeType? subtype,
+        DateTime scheduledAt)
+    {
+        RecordType = recordType;
+        Period = period;
+        Subtype = subtype;
+        ScheduledAt = scheduledAt;
+        Reason = null;
+        ModifiedDate = DateTime.UtcNow;
     }
 
     public void MarkCompleted(DateTime measuredAt, Guid healthRecordId)

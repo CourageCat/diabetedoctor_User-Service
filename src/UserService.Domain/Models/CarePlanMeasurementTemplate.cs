@@ -29,6 +29,9 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Period = period;
         Subtype = subtype;
         Reason = reason;
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
     }
 
     public static CarePlanMeasurementTemplate Create(
@@ -57,6 +60,8 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         RecordType = recordType;
         Period = period;
         Subtype = subtype;
+        ModifiedDate = DateTime.UtcNow;
+        Reason = null;
     }
 
     public static CarePlanMeasurementTemplate CreateEmpty()

@@ -107,22 +107,22 @@ public class UserInfo : AggregateRoot<Guid>
     }
 
     public static UserInfo CreateHospitalStaff(Guid id, string? email, string? phoneNumber, Image avatar,
-        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
             RoleType.HospitalStaff);
         userInfo._medias.Add(media);
-        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalStaff(userInfo, hospitalId);
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
     public static UserInfo CreateHospitalAdmin(Guid id, string? email, string? phoneNumber, Image avatar,
-        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media)
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
     {
         var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
             RoleType.HospitalAdmin);
         userInfo._medias.Add(media);
-        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalAdmin(userInfo);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateHospitalAdmin(userInfo,  hospitalId);
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }

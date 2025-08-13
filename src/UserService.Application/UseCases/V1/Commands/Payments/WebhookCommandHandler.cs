@@ -102,6 +102,7 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
                     }
                     else
                     {
+                        consultationSessionsAdded += walletFound.RemainingSessions!.Value;
                         walletFound.Update(null, consultationSessionsAdded);
                     }
                     var paymentHistory =

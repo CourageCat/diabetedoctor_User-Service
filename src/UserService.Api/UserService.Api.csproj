@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -12,6 +12,7 @@
 		<PackageReference Include="Swashbuckle.AspNetCore.Newtonsoft" Version="7.1.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.12" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.12" />
+		<PackageReference Include="Grpc.AspNetCore" Version="2.71.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -21,6 +22,10 @@
 		<ProjectReference Include="..\UserService.Infrastructure\UserService.Infrastructure.csproj" />
 		<ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
 		<ProjectReference Include="..\UserService.ServiceDefaults\UserService.ServiceDefaults.csproj" />
+	</ItemGroup>
+	
+	<ItemGroup>
+		<Protobuf Include="Protos\Wallet\wallet.proto" GrpcServices="Both" />
 	</ItemGroup>
 
 </Project>
