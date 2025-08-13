@@ -1,5 +1,4 @@
 using UserService.Api.DependencyInjection.Extensions;
-using UserService.Api.Protos.Wallet;
 using UserService.Application.DependencyInjection.Extensions;
 using UserService.Infrastructure.DependencyInjection.Extensions;
 using UserService.Persistence;
