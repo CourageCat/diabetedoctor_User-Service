@@ -4,9 +4,6 @@
 name: Build and deploy ASP.Net Core app to Azure Web App - user-doctor
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
 
 jobs:
@@ -62,4 +59,5 @@ jobs:
           app-name: 'user-doctor'
           slot-name: 'Production'
           package: .
+
           
