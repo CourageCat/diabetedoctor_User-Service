@@ -23,9 +23,5 @@
 		<ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
 		<ProjectReference Include="..\UserService.ServiceDefaults\UserService.ServiceDefaults.csproj" />
 	</ItemGroup>
-	
-	<ItemGroup>
-		<Protobuf Include="Protos\Wallet\wallet.proto" GrpcServices="Both" />
-	</ItemGroup>
 
 </Project>
