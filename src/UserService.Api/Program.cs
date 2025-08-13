@@ -15,22 +15,6 @@ builder.ConfigureApiService();
 builder.ConfigureApplicationService();
 builder.ConfigurePersistenceServices();
 builder.ConfigureInfrastructureService();
-// Cấu hình Kestrel hỗ trợ HTTP/2
-builder.WebHost.ConfigureKestrel(options =>
-{
-    // Lấy cổng từ biến môi trường (Azure sẽ cung cấp)
-    var portEnv = Environment.GetEnvironmentVariable("PORT");
-
-    if (!string.IsNullOrEmpty(portEnv))
-    {
-        // Chạy trên Azure App Service
-        options.ListenAnyIP(int.Parse(portEnv), listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-            listenOptions.UseHttps();
-        });
-    }
-});
 
 var app = builder.Build();
 
