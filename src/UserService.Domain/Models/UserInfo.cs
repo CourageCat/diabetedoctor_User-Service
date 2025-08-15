@@ -30,23 +30,6 @@ public class UserInfo : AggregateRoot<Guid>
     {
     }
 
-    public UserInfo(Guid id, string phoneNumber, RoleType role)
-    {
-        Id = id;
-        PhoneNumber = phoneNumber;
-        Avatar = Image.Of("user_id", "https://res.cloudinary.com/dc4eascme/image/upload/v1752100066/diabetesdoctor/1430453_lso7fr.png");
-        FullName = FullName.Create("user_last_name", "user_middle_name", "user_first_name");
-        DisplayName = FullName.ToString();
-        DateOfBirth = DateTime.UtcNow;
-        Gender = GenderType.Male;
-        Role = role;
-        IsActive = false;
-        IsFirstUpdatedAvatar = false;
-        CreatedDate = DateTime.UtcNow;
-        ModifiedDate = DateTime.UtcNow;
-        IsDeleted = false;
-    }
-
     public UserInfo(Guid id, string? email, string? phoneNumber, Image avatar, FullName fullName, DateTime dateOfBirth,
         GenderType gender, bool isActive, RoleType role)
     {
@@ -74,12 +57,6 @@ public class UserInfo : AggregateRoot<Guid>
         userInfo._medias.Add(media);
         var domainEvent = UserInfoCreatedDomainEvent.CreatePatient(userInfo);
         userInfo.AddDomainEvent(domainEvent);
-        return userInfo;
-    }
-    
-    public static UserInfo CreateAuthPatient(Guid id, string phoneNumber)
-    {
-        var userInfo = new UserInfo(id, phoneNumber, RoleType.Patient);
         return userInfo;
     }
 

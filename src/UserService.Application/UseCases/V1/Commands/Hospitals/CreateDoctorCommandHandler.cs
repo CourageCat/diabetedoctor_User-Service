@@ -8,7 +8,7 @@ namespace UserService.Application.UseCases.V1.Commands.Hospitals;
 /// Xử lý việc tạo hồ sơ bệnh nhân từ lệnh đầu vào, bao gồm tạo thông tin bệnh nhân, tình trạng tiểu đường,
 /// tiền sử bệnh nền, ghi chú sức khỏe và lưu trữ vào cơ sở dữ liệu.
 /// </summary>
-public sealed class CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCommand, Success>
+public sealed class  CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCommand, Success>
 {
     private readonly IRepositoryBase<HospitalStaff, Guid> _hospitalStaffRepository;
     private readonly IRepositoryBase<DoctorProfile, Guid> _doctorProfileRepo;

@@ -17,11 +17,11 @@ public record UserInfoCreatedDomainEvent(Guid Id, UserInfo UserInfo, RoleType Ro
     public static UserInfoCreatedDomainEvent CreateHospitalStaff(UserInfo userInfo, Guid hospitalId)
     {
         var id = new UuidV7().Value;
-        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalStaff);
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalStaff, hospitalId);
     }
     public static UserInfoCreatedDomainEvent CreateHospitalAdmin(UserInfo userInfo, Guid hospitalId)
     {
         var id = new UuidV7().Value;
-        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalAdmin);
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalAdmin, hospitalId);
     }
 }

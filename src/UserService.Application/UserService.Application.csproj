@@ -14,5 +14,6 @@
 
 	<ItemGroup>
 	  <Folder Include="UseCases\V1\Commands\Users\" />
+	  <Folder Include="UseCases\V1\IntegrationEvents\" />
 	</ItemGroup>
 </Project>

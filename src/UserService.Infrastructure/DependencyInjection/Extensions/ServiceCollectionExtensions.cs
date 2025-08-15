@@ -63,14 +63,6 @@ public static class ServiceCollectionExtensions
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
-        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>
-        {
-            options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
-            options.Topic = kafkaSettings.UserTopic;
-            options.IntegrationEventFactory = IntegrationEventFactory.Instance;
-            options.ServiceName = nameof(UserService);
-            options.AcceptEvent = e => e.IsEvent<UserInfoAuthCreatedIntegrationEvent>();
-        }, kafkaSettings.UserConnectionName);
     }
     
     private static void AddGemini(this IServiceCollection services, IConfiguration configuration)
