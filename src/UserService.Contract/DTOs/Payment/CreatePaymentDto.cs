@@ -1,6 +1,4 @@
-﻿using EduSource.Contract.DTOs.PaymentDTOs;
-
-namespace UserService.Contract.DTOs.Payment;
+﻿namespace UserService.Contract.DTOs.Payment;
 
 public sealed class CreatePaymentDto
 {

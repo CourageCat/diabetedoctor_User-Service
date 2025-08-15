@@ -19,7 +19,7 @@ public sealed class UserInfoChangedDomainEventHandler(
         {
             UserId = notification.UserInfo.Id,
             FullName = Mapper.MapFullNameDto(notification.UserInfo.FullName),
-            Avatar = notification.UserInfo.Avatar.ToString(),
+            Avatar = notification.UserInfo.Avatar.Url,
             PhoneNumber = notification.UserInfo.PhoneNumber,
             Email = notification.UserInfo.Email,
             HospitalId = notification.HospitalId,

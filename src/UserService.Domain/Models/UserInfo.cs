@@ -103,6 +103,26 @@ public class UserInfo : AggregateRoot<Guid>
         userInfo.AddDomainEvent(domainEvent);
         return userInfo;
     }
+    public static UserInfo CreateSystemAdmin(Guid id, string? email, string? phoneNumber, Image avatar,
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.SystemAdmin);
+        userInfo._medias.Add(media);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateSystemAdmin(userInfo);
+        userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
+    public static UserInfo CreateModerator(Guid id, string? email, string? phoneNumber, Image avatar,
+        FullName fullName, DateTime dateOfBirth, GenderType gender, Media media, Guid hospitalId)
+    {
+        var userInfo = new UserInfo(id, email, phoneNumber, avatar, fullName, dateOfBirth, gender, true,
+            RoleType.Moderator);
+        userInfo._medias.Add(media);
+        var domainEvent = UserInfoCreatedDomainEvent.CreateModerator(userInfo);
+        userInfo.AddDomainEvent(domainEvent);
+        return userInfo;
+    }
 
     public static UserInfo CreateForSeedData(Guid id, string? email, string? phoneNumber, Image avatar,
         FullName fullName, DateTime dateOfBirth, GenderType gender, RoleType role)

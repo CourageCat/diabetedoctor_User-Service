@@ -24,4 +24,14 @@ public record UserInfoCreatedDomainEvent(Guid Id, UserInfo UserInfo, RoleType Ro
         var id = new UuidV7().Value;
         return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.HospitalAdmin, hospitalId);
     }
+    public static UserInfoCreatedDomainEvent CreateSystemAdmin(UserInfo userInfo)
+    {
+        var id = new UuidV7().Value;
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.SystemAdmin);
+    }
+    public static UserInfoCreatedDomainEvent CreateModerator(UserInfo userInfo)
+    {
+        var id = new UuidV7().Value;
+        return new UserInfoCreatedDomainEvent(id, userInfo, RoleType.Moderator);
+    }
 }

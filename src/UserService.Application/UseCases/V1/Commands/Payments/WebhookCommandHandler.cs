@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using EduSource.Contract.DTOs.PaymentDTOs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.payOS.Types;
