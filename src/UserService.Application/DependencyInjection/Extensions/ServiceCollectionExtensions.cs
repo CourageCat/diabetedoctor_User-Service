@@ -16,5 +16,6 @@ public static class ServiceCollectionExtensions
     public static void ConfigureApplicationService(this IHostApplicationBuilder builder)
     {
         builder.Services.AddConfigureMediatR();
+        builder.Services.AddQuartzJobs();
     }
 }

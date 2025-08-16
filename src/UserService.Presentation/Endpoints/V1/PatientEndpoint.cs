@@ -4,8 +4,6 @@ using UserService.Contract.Common.Pagination;
 using UserService.Contract.DTOs;
 using UserService.Contract.Enums;
 using UserService.Contract.Infrastructure;
-using UserService.Contract.Services.Hospitals.Filteres;
-using UserService.Contract.Services.Hospitals.Queries;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Filters;
 using UserService.Contract.Services.Patients.Queries;
@@ -46,8 +44,7 @@ public static class PatientEndpoint
         group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
 
-        group.MapGet("/patients/records", HandleGetHealthRecordsAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
 
         group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
@@ -197,7 +194,6 @@ public static class PatientEndpoint
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
-
 
         var fromDateParse = ParseDateTimeOffset(fromDate);
         var toDateParse = ParseDateTimeOffset(toDate);
