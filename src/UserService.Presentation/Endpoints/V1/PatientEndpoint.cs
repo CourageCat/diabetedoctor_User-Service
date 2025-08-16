@@ -46,7 +46,8 @@ public static class PatientEndpoint
         group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
 
-        group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/records", HandleGetHealthRecordsAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
 
         group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
@@ -196,6 +197,7 @@ public static class PatientEndpoint
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
+
 
         var fromDateParse = ParseDateTimeOffset(fromDate);
         var toDateParse = ParseDateTimeOffset(toDate);

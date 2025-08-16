@@ -6,4 +6,4 @@ public record GetHealthRecordValuesQuery
     bool Newest = true,
     DateTimeOffset? FromDate = null,
     DateTimeOffset? ToDate = null,
-    bool OnePerType = true) : IQuery<Success<List<HealthRecordDto>>>;
+    bool OnePerType = true) : IQuery<Success<GetHealthRecordResponse>>;

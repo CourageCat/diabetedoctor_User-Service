@@ -1,10 +1,12 @@
-﻿using UserService.Contract.Common.DomainErrors;
+﻿using Humanizer;
+using UserService.Contract.Common.DomainErrors;
+using UserService.Contract.DTOs;
 using UserService.Contract.Services.Patients.Queries;
 
 namespace UserService.Application.UseCases.V1.Queries.Patients;
 
 public sealed class GetHealthRecordValuesQueryHandler
-    : IQueryHandler<GetHealthRecordValuesQuery, Success<List<HealthRecordDto>>>
+    : IQueryHandler<GetHealthRecordValuesQuery, Success<GetHealthRecordResponse>>
 {
     private readonly ApplicationDbContext _context;
 
@@ -13,7 +15,7 @@ public sealed class GetHealthRecordValuesQueryHandler
         _context = context;
     }
 
-    public async Task<Result<Success<List<HealthRecordDto>>>> Handle(
+    public async Task<Result<Success<GetHealthRecordResponse>>> Handle(
         GetHealthRecordValuesQuery query,
         CancellationToken cancellationToken)
     {
@@ -68,7 +70,37 @@ public sealed class GetHealthRecordValuesQueryHandler
         )).ToList();
         // Generate Response with null value for not found Record Type
         AddNotFoundRecordTypeInHealthRecords(dtos, query.RecordTypes);
-        return Result.Success(new Success<List<HealthRecordDto>>("", "", dtos));
+
+        (double? min, double? max) min_max = (null, null);
+        if (recordTypes?.Count == 1)
+        {
+            var recordType = recordTypes.First();
+
+            var values = await healthRecordsQuery
+                .Where(hr => hr.RecordType == recordType)
+                .ToListAsync(cancellationToken);
+
+            if (values.Any())
+            {
+                var extractedValues = values.Select(hr => recordType switch
+                {
+                    RecordType.Weight => ((WeightValue)hr.RecordValue).Value,
+                    RecordType.Height => ((HeightValue)hr.RecordValue).Value,
+                    RecordType.BloodGlucose => ((BloodGlucoseValue)hr.RecordValue).Value,
+                    RecordType.BloodPressure => ((BloodPressureValue)hr.RecordValue).Systolic,
+                    RecordType.HbA1c => ((HbA1cValue)hr.RecordValue).Value,
+                    _ => 0
+                }).Where(v => v > 0);
+
+                if (extractedValues.Any())
+                {
+                    min_max = (extractedValues.Min(), extractedValues.Max());
+                }
+            }
+        }
+        var minmax = recordTypes?.Count == 1 ? new MinMax(min_max.max ?? 0, min_max.min ?? 0) : null;
+        var response = new GetHealthRecordResponse(HealthRecords: dtos, MinMax: minmax);
+        return Result.Success(new Success<GetHealthRecordResponse>("", "", response));
     }
 
     private void AddNotFoundRecordTypeInHealthRecords(List<HealthRecordDto> healthRecords, List<RecordEnum> recordTypes)
@@ -106,8 +138,18 @@ public sealed class GetHealthRecordValuesQueryHandler
         };
     }
 
-    private static Result<Success<List<HealthRecordDto>>> FailureFromMessage(Error error)
+    private static double GetValueByType(HealthRecord hr, RecordType type) => type switch
     {
-        return Result.Failure<Success<List<HealthRecordDto>>>(error);
+        RecordType.Weight => ((WeightValue)hr.RecordValue).Value,
+        RecordType.Height => ((HeightValue)hr.RecordValue).Value,
+        RecordType.BloodGlucose => ((BloodGlucoseValue)hr.RecordValue).Value,
+        RecordType.BloodPressure => ((BloodPressureValue)hr.RecordValue).Systolic,
+        RecordType.HbA1c => ((HbA1cValue)hr.RecordValue).Value,
+        _ => 0
+    };
+
+    private static Result<Success<GetHealthRecordResponse>> FailureFromMessage(Error error)
+    {
+        return Result.Failure<Success<GetHealthRecordResponse>> (error);
     }
 }
