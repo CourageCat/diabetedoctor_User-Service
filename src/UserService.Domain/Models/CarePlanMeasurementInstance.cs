@@ -21,11 +21,11 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
 
     // Template gốc
     public Guid? CarePlanMeasurementTemplateId { get; private set; }
-    public CarePlanMeasurementTemplate? CarePlanMeasurementTemplate { get; private set; } = default!;
+    public CarePlanMeasurementTemplate? CarePlanMeasurementTemplate { get; private set; }
 
     // Snapshot lại các trường quan trọng của Template gốc
     public RecordType RecordType { get; private set; }
-    public HealthCarePlanPeriodType Period { get; private set; } = default!;
+    public HealthCarePlanPeriodType? Period { get; private set; }
     public HealthCarePlanSubTypeType? Subtype { get; private set; }
     public string? Reason { get; private set; }
 
@@ -33,7 +33,7 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     {
     }
 
-    public static CarePlanMeasurementInstance Create(
+    public static CarePlanMeasurementInstance CreateFromTemplate(
         Guid id,
         Guid patientProfileId,
         CarePlanMeasurementTemplate template,
@@ -55,13 +55,34 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
             IsDeleted = false
         };
     }
+    
+    public static CarePlanMeasurementInstance Create(
+        Guid id,
+        Guid patientProfileId,
+        RecordType recordType,
+        HealthCarePlanSubTypeType? subtype,
+        DateTime scheduledAt)
+    {
+        return new CarePlanMeasurementInstance
+        {
+            Id = id,
+            PatientProfileId = patientProfileId,
+            RecordType = recordType,
+            Subtype = subtype,
+            ScheduledAt = scheduledAt,
+            IsCompleted = false,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false
+        };
+    }
 
     public void Update(
-        RecordType recordType, HealthCarePlanPeriodType period, HealthCarePlanSubTypeType? subtype,
+        RecordType recordType, HealthCarePlanSubTypeType? subtype,
         DateTime scheduledAt)
     {
         RecordType = recordType;
-        Period = period;
+        Period = null;
         Subtype = subtype;
         ScheduledAt = scheduledAt;
         Reason = null;

@@ -15,7 +15,7 @@ public class GenerateCareplanJob : IJob
 
     public async Task Execute(IJobExecutionContext context)
     {
-        _logger.LogInformation("🚀 GenerateCareplanJob chạy lúc: {Time}", DateTime.Now);
+        _logger.LogInformation("GenerateCareplanJob chạy lúc: {Time}", DateTime.Now);
 
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -61,7 +61,7 @@ public class GenerateCareplanJob : IJob
                 continue;
 
             var instanceId = new UuidV7().Value;
-            instances.Add(CarePlanMeasurementInstance.Create(
+            instances.Add(CarePlanMeasurementInstance.CreateFromTemplate(
                 instanceId,
                 template: measurement,
                 patientProfileId: measurement.PatientProfileId,

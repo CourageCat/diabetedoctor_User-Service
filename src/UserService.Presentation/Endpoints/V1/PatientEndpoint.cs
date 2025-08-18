@@ -22,54 +22,59 @@ public static class PatientEndpoint
         
         group.DisableAntiforgery();
 
-
+        // Profile
         group.MapPost("/patients", HandleCreatePatientProfileAsync)
               .WithMetadata(new RequireRolesAttribute("Patient"));
-        
         group.MapPut("/patients/profile", HandleUpdatePatientProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapPost("/patients/records/height", HandleCreateHeightValueAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapPost("/patients/records/blood-pressure", HandleCreateBloodPressureValueAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
-
-        group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
-            .WithMetadata(new RequireRolesAttribute("Patient"));
-        
         group.MapGet("/patients/profile", HandleGetPatientProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        // Health Record
+        group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/records/height", HandleCreateHeightValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/records/blood-pressure", HandleCreateBloodPressureValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        // Care Plan Template
         group.MapPost("/patients/template", HandleCreateCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapPut("/patients/template/{carePlanTemplateId}", HandleUpdateCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapDelete("/patients/template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapGet("/patients/template", HandleGetAllCarePlanTemplatesAsync)
+        
+        // Care Plan Instance
+        group.MapPost("/patients/careplan", HandleCreateCarePlanInstanceAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/careplan", HandleGetCarePlanMeasurementSchedulesAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPut("/patients/careplan/{carePlanTemplateId}", HandleUpdateCarePlanInstanceAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapDelete("/patients/careplan/{carePlanTemplateId}", HandleDeleteCarePlanInstanceAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        
+        // Avatar
         group.MapPatch("/avatar", HandleChangeAvatarAsync)
             .WithMetadata(new RequireRolesAttribute("Patient", "Doctor", "Moderator", "SystemAdmin", "HospitalStaff"));
-        
         group.MapPatch("/patients/records/ai-note/{healthRecordId}", HandleUpdateAiNoteAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
+        // Consultation
         group.MapGet("/patients/consultation-sessions", HandleGetConsultationSessionsAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         
+        // Media
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
-        
         group.MapDelete("/media", HandleDeleteFilesAsync);
 
         return builder;
@@ -293,6 +298,50 @@ public static class PatientEndpoint
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();        
         var command = new DeleteCarePlanTemplateCommand { PatientId = userId, Id = carePlanTemplateId};
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleCreateCarePlanInstanceAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] CreateCarePlanInstanceCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId };
+
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateCarePlanInstanceAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId,
+        [FromBody] UpdateCarePlanInstanceCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId, Id = carePlanTemplateId};
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleDeleteCarePlanInstanceAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = new DeleteCarePlanInstanceCommand { PatientId = userId, Id = carePlanTemplateId};
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

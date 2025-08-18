@@ -4,7 +4,7 @@ public record CarePlanInstanceResponse
 {
     public string Id { get; init; } = null!;
     public RecordEnum RecordType { get; init; }
-    public HealthCarePlanPeriodEnum Period { get; init; }
+    public HealthCarePlanPeriodEnum? Period { get; init; }
     public HealthCarePlanSubTypeEnum? Subtype { get; init; }
     public string? Reason { get; init; }
     public DateTime? ScheduledAt { get; init; }

@@ -180,7 +180,7 @@ public sealed class PatientChangedDomainEventHandler
             }
             
             var instanceId = new UuidV7().Value;
-            instances.Add(CarePlanMeasurementInstance.Create(
+            instances.Add(CarePlanMeasurementInstance.CreateFromTemplate(
                 instanceId,
                 template: measurement,
                 patientProfileId: measurement.PatientProfileId,

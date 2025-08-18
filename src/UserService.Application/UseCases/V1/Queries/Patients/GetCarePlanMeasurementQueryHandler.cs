@@ -35,6 +35,7 @@ public sealed class GetCarePlanMeasurementQueryHandler
                         x.ScheduledAt.AddHours(7).Date >= fromDate &&
                         x.ScheduledAt.AddHours(7).Date <= toDate)
             .Select(x => new {
+                x.Id,
                 x.RecordType,
                 x.Period,
                 x.Subtype,
@@ -47,8 +48,9 @@ public sealed class GetCarePlanMeasurementQueryHandler
 
         var instances = rawInstances
             .Select(x => new CarePlanInstanceResponse{
+                Id = x.Id.ToString(),
                 RecordType = x.RecordType.ToEnum<RecordType, RecordEnum>(),
-                Period = x.Period.ToEnum<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
+                Period = x.Period.ToEnumNullable<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
                 Subtype = x.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
                 Reason = x.Reason,
                 ScheduledAt = x.ScheduledAt,

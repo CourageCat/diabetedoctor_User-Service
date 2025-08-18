@@ -59,7 +59,8 @@ Respond with **only a JSON array** in this exact structure, without any extra ex
 ]
 
 🚫 Do NOT include any explanation before or after the JSON array.
-
+🚫 RULE: Do NOT allow duplicate combinations of `recordType` and `period`.  
+Each `recordType` with a specific `period` can appear only once in the entire array.
 ---
 
 🧑‍⚕️ PATIENT PROFILE:

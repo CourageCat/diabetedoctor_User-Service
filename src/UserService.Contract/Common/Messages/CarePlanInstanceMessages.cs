@@ -1,0 +1,18 @@
+namespace UserService.Contract.Common.Messages;
+
+public enum CarePlanInstanceMessages
+{
+    [Message("Tạo lịch nhắc nhở uống thuốc thành công.", "care_plan_instance_01")]
+    CreateCarePlanInstanceSuccessfully,
+    [Message("Cập nhật lịch nhắc nhở uống thuốc thành công.", "care_plan_instance_02")]
+    UpdateCarePlanInstanceSuccessfully,
+    [Message("Xóa lịch nhắc nhở uống thuốc thành công.", "care_plan_instance_03")]
+    DeleteCarePlanInstanceSuccessfully,
+    
+    [Message("Lịch đo với chỉ số và thời điểm này đã bị trùng!", "care_plan_instance_error_01")]
+    DuplicatedCarePlanInstance,
+    [Message("Lịch đo không tồn tại!", "care_plan_instance_error_02")]
+    CarePlanInstanceNotExist,
+    [Message("Lịch đo không thuộc về bệnh nhân này!", "care_plan_instance_error_03")]
+    CarePlanInstanceNotBelongToPatient,
+}
