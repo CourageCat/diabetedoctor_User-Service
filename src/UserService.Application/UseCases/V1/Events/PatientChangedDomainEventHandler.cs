@@ -127,19 +127,23 @@ public sealed class PatientChangedDomainEventHandler
             {
                 return;
             }
-            var carePlans = carePlanDtos.Select(x =>
-            {
-                var templateId = new UuidV7().Value;
-                return CarePlanMeasurementTemplate.Create(
-                    templateId,
-                    patientProfileId: patientId,
-                    recordType: x.RecordType.ToEnum<RecordEnum, RecordType>(),
-                    period: x.Period.ToEnum<HealthCarePlanPeriodEnum, HealthCarePlanPeriodType>(),
-                    subtype: x.Subtype is not null
-                        ? x.Subtype.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>()
-                        : null,
-                    reason: x.Reason.IsNullOrEmpty() == false ? x.Reason : null);
-            }).ToList();
+            var carePlans = carePlanDtos
+                .GroupBy(x => new { x.RecordType, x.Period })
+                .Select(g => g.First())
+                .Select(x =>
+                {
+                    var templateId = new UuidV7().Value;
+                    return CarePlanMeasurementTemplate.Create(
+                        templateId,
+                        patientProfileId: patientId,
+                        recordType: x.RecordType.ToEnum<RecordEnum, RecordType>(),
+                        period: x.Period.ToEnum<HealthCarePlanPeriodEnum, HealthCarePlanPeriodType>(),
+                        subtype: x.Subtype is not null
+                            ? x.Subtype.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>()
+                            : null,
+                        reason: x.Reason.IsNullOrEmpty() == false ? x.Reason : null);
+                }).ToList();
+
 
             var carePlanInstances = GenerateMeasurementInstancesForPatient(carePlans);
 
