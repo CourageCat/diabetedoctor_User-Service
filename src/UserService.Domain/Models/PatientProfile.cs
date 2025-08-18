@@ -62,8 +62,8 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     {
         var patientProfile =  new PatientProfile(id, userId, diabetesType, diagnosisInfo, diabetesCondition);
         
-         var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfileCommand, id);
-         patientProfile.AddDomainEvent(domainEvent);
+         //var domainEvent = PatientProfileCreatedDomainEvent.Create(patientProfileCommand, id);
+         //patientProfile.AddDomainEvent(domainEvent);
         
         return patientProfile;
     }
