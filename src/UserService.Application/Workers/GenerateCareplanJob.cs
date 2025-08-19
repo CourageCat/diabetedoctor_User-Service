@@ -22,6 +22,7 @@ public class GenerateCareplanJob : IJob
 
         // Lấy tất cả template
         var templates = await db.CarePlanMeasurements
+            .Include(x => x.CarePlanMeasurementInstances)
             .ToListAsync();
 
         // Sinh instance hợp lệ
