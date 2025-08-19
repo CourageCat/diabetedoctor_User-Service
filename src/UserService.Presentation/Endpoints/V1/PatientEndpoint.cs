@@ -29,6 +29,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/profile", HandleGetPatientProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/profile/{patientId}", HandleGetPatientProfileByDoctorAsync)
+            .WithMetadata(new RequireRolesAttribute("Doctor"));
         
         // Health Record
         group.MapPost("/patients/records/weight", HandleCreateWeightValueAsync)
@@ -42,6 +44,7 @@ public static class PatientEndpoint
         group.MapPost("/patients/records/hbA1c", HandleCreateHbA1cGlucoseAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/records", HandleGetHealthRecordsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/records/{patientId}", HandleGetHealthRecordsByDoctorAsync).WithMetadata(new RequireRolesAttribute("Doctor"));
         
         // Care Plan Template
         group.MapPost("/patients/template", HandleCreateCarePlanTemplateAsync)
@@ -215,6 +218,32 @@ public static class PatientEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
+    private static async Task<IResult> HandleGetHealthRecordsByDoctorAsync(
+        ISender sender,
+        IUserContext context,
+        Guid patientId,
+        [FromQuery] string recordTypes,
+        [FromQuery] bool newest = true,
+        [FromQuery] string? fromDate = null,
+        [FromQuery] string? toDate = null,
+        [FromQuery] bool onePerType = true
+    )
+    {
+        var fromDateParse = ParseDateTimeOffset(fromDate);
+        var toDateParse = ParseDateTimeOffset(toDate);
+
+        var parsedRecordTypes = recordTypes
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(rt => rt.Trim())
+            .Select(rt => Enum.TryParse<RecordEnum>(rt, true, out var result) ? (RecordEnum?)result : null)
+            .Where(rt => rt != null)
+            .Select(rt => rt.Value)
+            .ToList();
+
+        var result = await sender.Send(new GetHealthRecordValuesQuery(patientId, parsedRecordTypes, newest, fromDateParse, toDateParse, onePerType));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
     private static async Task<IResult> HandleGetPatientProfileAsync(
         ISender sender,
         IUserContext context)
@@ -225,6 +254,15 @@ public static class PatientEndpoint
             return Results.Unauthorized();
         
         var result = await sender.Send(new GetPatientProfileQuery(userId));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetPatientProfileByDoctorAsync(
+        ISender sender,
+        IUserContext context,
+        Guid patientId)
+    {
+        var result = await sender.Send(new GetPatientProfileQuery(patientId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
