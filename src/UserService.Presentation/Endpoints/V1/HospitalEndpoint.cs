@@ -1,6 +1,5 @@
 ﻿using UserService.Contract.Attributes;
 using UserService.Contract.Common.Pagination;
-using UserService.Contract.Helpers;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Hospitals.Commands;
 using UserService.Contract.Services.Hospitals.Filteres;
@@ -36,8 +35,8 @@ public static class HospitalEndpoint
         group.MapGet("{hospitalId}", HandleGetHospitalByIdAsync)
             .WithMetadata(new RequireRolesAttribute("SystemAdmin", "Patient"));
 
-        group.MapPost("hospitalstaffs", HandleCreateHospitalStaffAsync);
-            // .WithMetadata(new RequireRolesAttribute("HospitalAdmin"));
+        group.MapPost("hospitalstaffs", HandleCreateHospitalStaffAsync)
+            .WithMetadata(new RequireRolesAttribute("HospitalAdmin"));
         group.MapPut("hospitalstaffs/profile", HandleUpdateHospitalStaffAsync)
             .WithMetadata(new RequireRolesAttribute("HospitalStaff"));
         group.MapGet("me/hospitalstaffs", HandleGetAllHospitalStaffsByAdminAsync)
@@ -84,10 +83,10 @@ public static class HospitalEndpoint
         IUserContext context,
         [FromBody] CreateHospitalStaffCommand request)
     {
-        // var userIdHeader = context.UserId;
-        // if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
-        //     return Results.Unauthorized();
-        var command = request with { HospitalAdminId = new UuidV7().Value };
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { HospitalAdminId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
