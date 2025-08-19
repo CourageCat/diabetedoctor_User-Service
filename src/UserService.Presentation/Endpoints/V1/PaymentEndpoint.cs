@@ -19,7 +19,7 @@ namespace UserService.Presentation.Endpoints.V1;
 public static class PaymentEndpoint
 {
     public const string ApiName = "payments";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/user-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapPaymentApiV1(this IVersionedEndpointRouteBuilder builder)
     {

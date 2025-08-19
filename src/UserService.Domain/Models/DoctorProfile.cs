@@ -6,6 +6,8 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
     public int NumberOfExperiences { get; private set; }
     public DoctorPositionType Position { get; private set; }
     public string Introduction { get; private set; } = null!;
+    public double Rating { get; private set; } = 0;
+    public int NumberOfRating  { get; private set; }
     
     public Guid HospitalProfileId { get; private set; }
     public Guid HospitalStaffId { get; private set; }
@@ -32,6 +34,8 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
         NumberOfExperiences = numberOfExperiences;
         Position = position;
         Introduction = introduction;
+        Rating = 0;
+        NumberOfRating = 0;
         HospitalProfileId = hospitalProfileId;
         HospitalStaffId = hospitalStaffId;
         CreatedDate = DateTime.UtcNow;

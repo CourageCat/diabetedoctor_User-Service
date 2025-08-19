@@ -1,4 +1,4 @@
-﻿namespace UserService.Domain.Models;
+﻿﻿namespace UserService.Domain.Models;
 
 public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
 {

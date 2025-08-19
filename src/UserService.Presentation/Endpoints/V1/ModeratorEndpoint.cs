@@ -12,7 +12,7 @@ namespace UserService.Presentation.Endpoints.V1;
 public static class ModeratorEndpoint
 {
     public const string ApiName = "moderators";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/user-service/api/v{{version:apiVersion}}/{ApiName}";
     
     public static IVersionedEndpointRouteBuilder MapModeratorApiV1(this IVersionedEndpointRouteBuilder builder)
     {

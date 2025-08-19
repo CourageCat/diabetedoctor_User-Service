@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
+using UserService.Contract.EventBus.IntegrationEvents.Consultation;
 using UserService.Contract.EventBus.IntegrationEvents.UserInfo;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
@@ -63,6 +64,14 @@ public static class ServiceCollectionExtensions
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
+        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>
+        {
+            options.KafkaGroupId = kafkaSettings.ConsultationTopicConsumerGroup;
+            options.Topic = kafkaSettings.ConsultationTopic;
+            options.IntegrationEventFactory = IntegrationEventFactory.Instance;
+            options.ServiceName = nameof(UserService);
+            options.AcceptEvent = e => e.IsEvent<ConsultationBookedIntegrationEvent>();
+        }, kafkaSettings.ConsultationConnectionName);
     }
     
     private static void AddGemini(this IServiceCollection services, IConfiguration configuration)

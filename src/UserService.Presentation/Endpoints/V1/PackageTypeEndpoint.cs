@@ -15,7 +15,7 @@ namespace UserService.Presentation.Endpoints.V1;
 public static class PackageTypeEndpoint
 {
     public const string ApiName = "package_types";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/user-service/api/v{{version:apiVersion}}/{ApiName}";
     
     public static IVersionedEndpointRouteBuilder MapPackageTypeApiV1(this IVersionedEndpointRouteBuilder builder)
     {

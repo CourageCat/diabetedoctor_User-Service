@@ -13,7 +13,7 @@ public class ServicePackageConfiguration
 
         builder
             .HasMany<PaymentHistory>("_paymentHistories") // use the field name, not the property
-            .WithOne()
+            .WithOne(ph => ph.ServicePackage)
             .HasForeignKey(ph => ph.ServicePackageId)
             .OnDelete(DeleteBehavior.Cascade);
     }

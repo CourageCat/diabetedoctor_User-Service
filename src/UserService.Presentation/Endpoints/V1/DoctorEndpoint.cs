@@ -11,7 +11,7 @@ namespace UserService.Presentation.Endpoints.V1;
 public static class DoctorEndpoint
 {
     public const string ApiName = "doctors";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/user-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapDoctorApiV1(this IVersionedEndpointRouteBuilder builder)
     {

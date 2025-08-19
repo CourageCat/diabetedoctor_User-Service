@@ -7,15 +7,15 @@ package wallet;
 // The greeting service definition.
 service Wallet {
   // Sends a greeting
-  rpc DecreaseSession (DecreaseSessionRequest) returns (DecreaseSessionResponse);
+  rpc CheckSessionRemaining (CheckSessionRemainingRequest) returns (CheckSessionRemainingResponse);
 }
 
 // The request message containing the user's name.
-message DecreaseSessionRequest {
+message CheckSessionRemainingRequest {
   string userId = 1;
 }
 
 // The response message containing the greetings.
-message DecreaseSessionResponse {
+message CheckSessionRemainingResponse {
   bool isSuccess = 1;
 }
