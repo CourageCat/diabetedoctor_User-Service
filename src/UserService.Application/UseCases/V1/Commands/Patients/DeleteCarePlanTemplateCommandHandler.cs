@@ -16,14 +16,14 @@ public sealed class DeleteCarePlanTemplateCommandHandler : ICommandHandler<Delet
     public async Task<Result<Success>> Handle(DeleteCarePlanTemplateCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, cancellationToken);
+            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, true, cancellationToken);
         if (patientFound is null)
         {
             return FailureFromMessage(PatientErrors.ProfileNotExist);
         }
         
         var templateFound =
-            await _carePlanMeasurementRepository.FindSingleAsync(template => template.Id == command.Id, cancellationToken);
+            await _carePlanMeasurementRepository.FindSingleAsync(template => template.Id == command.Id, true, cancellationToken);
         if (templateFound is null)
         {
             return FailureFromMessage(CarePlanTemplateErrors.CarePlanTemplateNotExist);

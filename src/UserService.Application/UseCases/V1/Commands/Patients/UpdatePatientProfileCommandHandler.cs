@@ -14,7 +14,7 @@ public sealed class UpdatePatientProfileCommandHandler : ICommandHandler<UpdateP
     
     public async Task<Result<Success>> Handle(UpdatePatientProfileCommand command, CancellationToken cancellationToken)
     {
-        var patientFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, cancellationToken);
+        var patientFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, true, cancellationToken);
         if (patientFound is null)
         {
             return FailureFromMessage(PatientErrors.ProfileNotExist);

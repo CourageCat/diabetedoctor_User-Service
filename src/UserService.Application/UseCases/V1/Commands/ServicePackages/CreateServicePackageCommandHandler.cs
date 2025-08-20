@@ -16,7 +16,7 @@ public sealed class CreateServicePackageCommandHandler : ICommandHandler<CreateS
 
     public async Task<Result<Success>> Handle(CreateServicePackageCommand command, CancellationToken cancellationToken)
     {
-        var adminFound = await _adminProfileRepository.FindSingleAsync(admin => admin.UserId == command.AdminId,  cancellationToken);
+        var adminFound = await _adminProfileRepository.FindSingleAsync(admin => admin.UserId == command.AdminId, true, cancellationToken);
         if (adminFound is null)
         {
             return Result.Failure<Success>(AdminErrors.AdminNotFound);

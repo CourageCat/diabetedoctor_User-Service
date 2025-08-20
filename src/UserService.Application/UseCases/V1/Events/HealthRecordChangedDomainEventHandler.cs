@@ -59,7 +59,7 @@ public sealed class HealthRecordChangedDomainEventHandler
         CancellationToken cancellationToken)
     {
         var existingHealthRecord =
-            await healthRecordRepo.FindSingleAsync(p => p.Id == healthRecord.Id, cancellationToken);
+            await healthRecordRepo.FindSingleAsync(p => p.Id == healthRecord.Id, true, cancellationToken);
 
         if (existingHealthRecord == null)
             throw new Exception("Health Record not existing");
@@ -74,7 +74,7 @@ public sealed class HealthRecordChangedDomainEventHandler
             x.RecordType == healthRecord.RecordType &&
             x.ScheduledAt >= from &&
             x.ScheduledAt <= to &&
-            !x.IsCompleted, cancellationToken);
+            !x.IsCompleted, true, cancellationToken);
 
         if (carePlanInstance != null)
         {

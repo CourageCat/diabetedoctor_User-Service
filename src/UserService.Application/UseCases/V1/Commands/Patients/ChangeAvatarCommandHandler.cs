@@ -21,7 +21,7 @@ public sealed class ChangeAvatarCommandHandler : ICommandHandler<ChangeAvatarCom
 
     public async Task<Result<Success>> Handle(ChangeAvatarCommand command, CancellationToken cancellationToken)
     {
-        var userFound = await _userRepository.FindSingleAsync(user => user.Id == command.UserId, cancellationToken);
+        var userFound = await _userRepository.FindSingleAsync(user => user.Id == command.UserId, true, cancellationToken);
         if (userFound is null)
         {
             switch (command.Role)

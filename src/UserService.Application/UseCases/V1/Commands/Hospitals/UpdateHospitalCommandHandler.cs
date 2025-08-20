@@ -16,7 +16,7 @@ public sealed class UpdateHospitalCommandHandler : ICommandHandler<UpdateHospita
 
     public async Task<Result<Success>> Handle(UpdateHospitalCommand command, CancellationToken cancellationToken)
     {
-        var hospitalFound = await _hospitalRepository.FindSingleAsync(x => x.Id == command.Id , cancellationToken, includeProperties: p => p.Medias);
+        var hospitalFound = await _hospitalRepository.FindSingleAsync(x => x.Id == command.Id, true, cancellationToken, includeProperties: p => p.Medias);
         if (hospitalFound is null)
         {
             return FailureFromMessage(HospitalErrors.HospitalNotFound);
@@ -35,7 +35,7 @@ public sealed class UpdateHospitalCommandHandler : ICommandHandler<UpdateHospita
         if (command.Thumbnail != null)
         {
             requestImages.Add(command.Thumbnail.Value);
-            var thumbnailFound = await _mediaRepository.FindSingleAsync(x => x.Id == command.Thumbnail.Value, cancellationToken);
+            var thumbnailFound = await _mediaRepository.FindSingleAsync(x => x.Id == command.Thumbnail.Value, true, cancellationToken);
             if (thumbnailFound is null)
             {
                 return FailureFromMessage(MediaErrors.ImageNotFound);
@@ -44,7 +44,7 @@ public sealed class UpdateHospitalCommandHandler : ICommandHandler<UpdateHospita
         }
         else
         {
-            var oldThumbnail = await _mediaRepository.FindSingleAsync(m => m.PublicUrl == hospitalFound.Thumbnail.Url, cancellationToken);
+            var oldThumbnail = await _mediaRepository.FindSingleAsync(m => m.PublicUrl == hospitalFound.Thumbnail.Url, true, cancellationToken);
             if (oldThumbnail is not null)
             {
                 requestImages.Add(oldThumbnail.Id);

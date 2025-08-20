@@ -33,7 +33,7 @@ public sealed class CreatePaymentBankingCommandHandler : ICommandHandler<CreateP
         }
 
         var servicePackageFound =
-            await _servicePackageRepository.FindSingleAsync(package => package.Id == command.ServicePackageId, cancellationToken);
+            await _servicePackageRepository.FindSingleAsync(package => package.Id == command.ServicePackageId, true, cancellationToken);
         if (servicePackageFound is null)
         {
             return Result.Failure<Success<CreatePaymentResponseDto>>(ServicePackageErrors.ServicePackageNotFound);

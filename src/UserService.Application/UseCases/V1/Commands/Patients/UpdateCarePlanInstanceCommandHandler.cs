@@ -17,14 +17,14 @@ public sealed class UpdateCarePlanInstanceCommandHandler : ICommandHandler<Updat
     public async Task<Result<Success>> Handle(UpdateCarePlanInstanceCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, cancellationToken);
+            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, true, cancellationToken);
         if (patientFound is null)
         {
             return Result.Failure<Success>(PatientErrors.ProfileNotExist);
         }
         
         var instanceFound =
-            await _carePlanMeasurementInstanceRepository.FindSingleAsync(instance => instance.Id == command.Id, cancellationToken);
+            await _carePlanMeasurementInstanceRepository.FindSingleAsync(instance => instance.Id == command.Id, true, cancellationToken);
         if (instanceFound is null)
         {
             return Result.Failure<Success>(CarePlanInstanceErrors.CarePlanInstanceNotExist);
@@ -38,7 +38,7 @@ public sealed class UpdateCarePlanInstanceCommandHandler : ICommandHandler<Updat
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
         var duplicatedInstance = await _carePlanMeasurementInstanceRepository.FindSingleAsync(
             instance => instance.PatientProfileId == patientFound.Id && instance.RecordType == recordType &&
-                        instance.ScheduledAt == command.ScheduledAt, cancellationToken);
+                        instance.ScheduledAt == command.ScheduledAt, true, cancellationToken);
         var isNewInstanceLikeOldInstance = false;
         // Check if the index update is duplicated but the duplicated index is different from the index in instance found 
         if (duplicatedInstance is not null)

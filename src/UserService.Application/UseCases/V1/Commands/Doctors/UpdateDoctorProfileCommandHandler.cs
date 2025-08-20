@@ -18,12 +18,12 @@ public sealed class UpdateDoctorProfileCommandHandler : ICommandHandler<UpdateDo
     public async Task<Result<Success>> Handle(UpdateDoctorProfileCommand command, CancellationToken cancellationToken)
     {
         // Update UserInfo
-        var userFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, cancellationToken);
+        var userFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, true, cancellationToken);
         if (userFound is null)
         {
             return FailureFromMessage(DoctorErrors.ProfileNotExist);
         }
-        var doctorFound = await _doctorProfileRepository.FindSingleAsync(u => u.UserId == command.UserId, cancellationToken);
+        var doctorFound = await _doctorProfileRepository.FindSingleAsync(u => u.UserId == command.UserId, true, cancellationToken);
         if (doctorFound is null)
         {
             return FailureFromMessage(DoctorErrors.ProfileNotExist);

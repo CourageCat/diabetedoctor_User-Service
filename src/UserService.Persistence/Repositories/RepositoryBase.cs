@@ -32,12 +32,22 @@ public class RepositoryBase<TEntity, TKey> : IRepositoryBase<TEntity, TKey>
 
     public async Task<TEntity?> FindSingleAsync(
     Expression<Func<TEntity, bool>>? predicate = null,
+    bool isTracking = true,
     CancellationToken cancellationToken = default,
     params Expression<Func<TEntity, object>>[] includeProperties)
     {
-        return await FindAll(predicate, includeProperties)
-            .AsTracking()
-            .SingleOrDefaultAsync(cancellationToken);
+        if (isTracking)
+        {
+            return await FindAll(predicate, includeProperties)
+                .AsTracking()
+                .SingleOrDefaultAsync(cancellationToken);
+        }
+        else
+        {
+            return await FindAll(predicate, includeProperties)
+                .AsNoTracking()
+                .SingleOrDefaultAsync(cancellationToken);
+        }
     }
 
     public async Task<TEntity?> FindFirstAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default,

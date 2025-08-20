@@ -35,4 +35,9 @@ public class UserPackage : AggregateRoot<Guid>
     {
         RemainingSessions--;
     }
+    
+    public void IncreaseSession()
+    {
+        RemainingSessions++;
+    }
 }

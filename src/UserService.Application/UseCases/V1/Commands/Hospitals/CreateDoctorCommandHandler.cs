@@ -34,7 +34,7 @@ public sealed class  CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCo
         if (existingPhoneNumber)
             return FailureFromMessage(DoctorErrors.PhoneNumberAlreadyExists);
         var hospitalStaffFound =
-            await _hospitalStaffRepository.FindSingleAsync(staff => staff.UserId == command.HospitalStaffId,
+            await _hospitalStaffRepository.FindSingleAsync(staff => staff.UserId == command.HospitalStaffId, true,
                 cancellationToken);
         if (hospitalStaffFound is null)
         {
@@ -42,7 +42,7 @@ public sealed class  CreateDoctorCommandHandler : ICommandHandler<CreateDoctorCo
         }
 
         var doctorAvatarFound =
-            await _mediaRepository.FindSingleAsync(image => image.Id == command.AvatarId, cancellationToken);
+            await _mediaRepository.FindSingleAsync(image => image.Id == command.AvatarId, true, cancellationToken);
         if (doctorAvatarFound is null)
         {
             return FailureFromMessage(MediaErrors.ImageNotFound);

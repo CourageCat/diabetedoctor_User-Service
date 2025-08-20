@@ -29,7 +29,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
             return FailureFromMessage(HospitalStaffErrors.EmailAlreadyExists);
         
         var hospitalAdminFound =
-            await _hospitalAdminRepository.FindSingleAsync(admin => admin.UserId == command.HospitalAdminId,
+            await _hospitalAdminRepository.FindSingleAsync(admin => admin.UserId == command.HospitalAdminId, true,
                 cancellationToken);
         if (hospitalAdminFound is null)
         {
@@ -37,7 +37,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         }
         
         var hospitalFound =
-            await _hospitalRepository.FindSingleAsync(hospital => hospital.Id == hospitalAdminFound.HospitalProfileId,
+            await _hospitalRepository.FindSingleAsync(hospital => hospital.Id == hospitalAdminFound.HospitalProfileId, true,
                 cancellationToken);
         if (hospitalFound is null)
         {
@@ -45,7 +45,7 @@ public sealed class CreateHospitalStaffCommandHandler : ICommandHandler<CreateHo
         }
 
         var hospitalStaffAvatarFound =
-            await _mediaRepository.FindSingleAsync(image => image.Id == command.AvatarId, cancellationToken);
+            await _mediaRepository.FindSingleAsync(image => image.Id == command.AvatarId, true, cancellationToken);
         if (hospitalStaffAvatarFound is null)
         {
             return FailureFromMessage(MediaErrors.ImageNotFound);

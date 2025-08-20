@@ -21,7 +21,7 @@ public sealed class CreateBloodPressureValueCommandHandler
 
     public async Task<Result<Success<string>>> Handle(CreateBloodPressureValueCommand command, CancellationToken cancellationToken)
     {
-        var patientProfile = await _patientProfileRepository.FindSingleAsync(p => p.UserId == command.UserId, cancellationToken);
+        var patientProfile = await _patientProfileRepository.FindSingleAsync(p => p.UserId == command.UserId, true, cancellationToken);
         if (patientProfile == null)
             return FailureFromMessage(PatientErrors.ProfileNotExist);
 

@@ -20,14 +20,14 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
     public async Task<Result<Success>> Handle(UpdateCarePlanTemplateCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, cancellationToken);
+            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, true, cancellationToken);
         if (patientFound is null)
         {
             return FailureFromMessage(PatientErrors.ProfileNotExist);
         }
         
         var templateFound =
-            await _carePlanMeasurementRepository.FindSingleAsync(template => template.Id == command.Id, cancellationToken);
+            await _carePlanMeasurementRepository.FindSingleAsync(template => template.Id == command.Id, true, cancellationToken);
         if (templateFound is null)
         {
             return FailureFromMessage(CarePlanTemplateErrors.CarePlanTemplateNotExist);
@@ -42,7 +42,7 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
         var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var duplicatedTemplate = await _carePlanMeasurementRepository.FindSingleAsync(
             template => template.PatientProfileId == patientFound.Id && template.RecordType == recordType &&
-                        template.Period == period, cancellationToken);
+                        template.Period == period, true, cancellationToken);
         // Check if the index update is duplicated but the duplicated index is different from the index in template found 
         if (duplicatedTemplate is not null)
         {

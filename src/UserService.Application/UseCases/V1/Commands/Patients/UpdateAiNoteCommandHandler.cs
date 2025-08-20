@@ -23,14 +23,14 @@ public sealed class UpdateAiNoteCommandHandler : ICommandHandler<UpdateAiNoteCom
     public async Task<Result<Success>> Handle(UpdateAiNoteCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientProfileRepository.FindSingleAsync(p => p.UserId == command.UserId, cancellationToken);
+            await _patientProfileRepository.FindSingleAsync(p => p.UserId == command.UserId, true, cancellationToken);
         if (patientFound is null)
         {
             return FailureFromMessage(PatientErrors.ProfileNotExist);
         }
 
         var healthRecordFound =
-            await _healthRecordRepository.FindSingleAsync(hr => hr.Id == command.HealthRecordId, cancellationToken);
+            await _healthRecordRepository.FindSingleAsync(hr => hr.Id == command.HealthRecordId, true, cancellationToken);
         if (healthRecordFound is null)
         {
             return FailureFromMessage(HealthRecordErrors.HealthRecordNotFound);

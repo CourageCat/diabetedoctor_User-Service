@@ -14,7 +14,7 @@ public sealed class UpdateHospitalStaffCommandHandler : ICommandHandler<UpdateHo
     
     public async Task<Result<Success>> Handle(UpdateHospitalStaffCommand command, CancellationToken cancellationToken)
     {
-        var hospitalStaffFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, cancellationToken);
+        var hospitalStaffFound = await _userInfoRepository.FindSingleAsync(u => u.Id == command.UserId, true, cancellationToken);
         if (hospitalStaffFound is null)
         {
             return FailureFromMessage(HospitalStaffErrors.ProfileNotExist);

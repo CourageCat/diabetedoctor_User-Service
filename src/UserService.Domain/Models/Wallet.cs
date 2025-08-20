@@ -20,4 +20,9 @@ public class Wallet : AggregateRoot<Guid>
     {
         return new Wallet(revenue, userId);
     }
+    
+    public void Update(double revenue)
+    {
+        Revenue += revenue;
+    }
 }

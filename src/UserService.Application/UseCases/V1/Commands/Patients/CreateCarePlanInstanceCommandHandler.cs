@@ -17,7 +17,7 @@ public sealed class CreateCarePlanInstanceCommandHandler : ICommandHandler<Creat
     public async Task<Result<Success>> Handle(CreateCarePlanInstanceCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
-            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, cancellationToken);
+            await _patientRepository.FindSingleAsync(patient => patient.UserId == command.PatientId, true, cancellationToken);
         if (patientFound is null)
         {
             return Result.Failure<Success>(PatientErrors.ProfileNotExist);

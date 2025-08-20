@@ -38,12 +38,12 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         {
             return FailureFromMessage(HospitalErrors.PhoneNumberAlreadyExists);
         }
-        var adminFound = await _adminRepository.FindSingleAsync(admin => admin.UserId == command.AdminId, cancellationToken);
+        var adminFound = await _adminRepository.FindSingleAsync(admin => admin.UserId == command.AdminId, true, cancellationToken);
         if (adminFound is null)
         {
             return FailureFromMessage(AdminErrors.AdminNotFound);
         }
-        var hospitalThumbnailFound = await _mediaRepository.FindSingleAsync(media => media.Id == command.Thumbnail,  cancellationToken);
+        var hospitalThumbnailFound = await _mediaRepository.FindSingleAsync(media => media.Id == command.Thumbnail, true, cancellationToken);
         if (hospitalThumbnailFound is null)
         {
             return FailureFromMessage(MediaErrors.ImageNotFound);
