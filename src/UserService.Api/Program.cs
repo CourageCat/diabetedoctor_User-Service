@@ -1,10 +1,7 @@
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using UserService.Api.DependencyInjection.Extensions;
 using UserService.Application.DependencyInjection.Extensions;
 using UserService.Infrastructure.DependencyInjection.Extensions;
-using UserService.Persistence;
 using UserService.Persistence.DependencyInjection.Extensions;
-using UserService.Persistence.SeedData;
 using UserService.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);

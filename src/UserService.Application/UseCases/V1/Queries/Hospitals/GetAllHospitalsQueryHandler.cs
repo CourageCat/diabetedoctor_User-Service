@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using UserService.Contract.Services.Doctors.Responses;
 using UserService.Contract.Services.Hospitals.Filteres;
 using UserService.Contract.Services.Hospitals.Queries;
 using UserService.Contract.Services.Hospitals.Responses;

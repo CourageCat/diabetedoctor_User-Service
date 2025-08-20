@@ -1,10 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using UserService.Contract.EventBus.IntegrationEvents.Consultation;
-using UserService.Contract.EventBus.IntegrationEvents.UserInfo;
 using UserService.Contract.Infrastructure;
 using UserService.Infrastructure.EventBus;
 using UserService.Infrastructure.EventBus.Kafka;

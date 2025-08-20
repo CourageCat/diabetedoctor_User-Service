@@ -88,7 +88,7 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
         var hospitalId = new UuidV7().Value;
 
         // Tạo HospitalProfile aggregate root
-        var doctorProfile = HospitalProfile.Create(
+        var hospitalProfile = HospitalProfile.Create(
             hospitalId,
             command.Name,
             command.Email,
@@ -101,7 +101,7 @@ public sealed class CreateHospitalCommandHandler :ICommandHandler<CreateHospital
             medias
         );
 
-        return doctorProfile;
+        return hospitalProfile;
     }
     
     private UserInfo CreateUserInfoFromCommand(CreateHospitalCommand command, Image avatar, Media media, Guid hospitalId)

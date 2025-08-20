@@ -1,10 +1,5 @@
-﻿using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Http.Json;
-using Microsoft.IdentityModel.Tokens;
+﻿using Microsoft.AspNetCore.Http.Json;
 using UserService.Contract.Settings;
-using UserService.Domain.Models;
-using Wallet = UserService.Presentation.Protos.Server.Wallet.Wallet;
 
 namespace UserService.Api.DependencyInjection.Extensions;
 

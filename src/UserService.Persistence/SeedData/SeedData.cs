@@ -27,18 +27,10 @@ public static class SeedData
         // var template2 = CarePlanMeasurementTemplate.CreateEmpty();
         // var instance1Id = Guid.NewGuid();
         // var instance2Id = Guid.NewGuid();
-        var packageTypeId = new UuidV7().Value;
         var servicePackage1Id = new UuidV7().Value;
         var servicePackage2Id = new UuidV7().Value;
         var servicePackage3Id = new UuidV7().Value;
-        var featureSp1Id = new UuidV7().Value;
-        var featureSp2Id = new UuidV7().Value;
-        var featureSp3Id = new UuidV7().Value;
-        var feature2Sp3Id = new UuidV7().Value;
-        var featureSp1Value = 5;
-        var featureSp2Value = 20;
-        var featureSp3Value = 10;
-        var feature2Sp3Value = "Tư vấn kĩ về bệnh tiểu đường tuýp 2";
+        
 
         if (!context.UserInfos.Any())
         {
@@ -217,34 +209,20 @@ public static class SeedData
                 //     MediaType.Image, adminGuidId, hospitalId)
             );
         }
-
-        if (!context.PackageTypes.Any())
-        {
-            context.PackageTypes.AddRange(
-                PackageType.CreateForSeedData(packageTypeId, "Gói tư vấn riêng",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ", adminId));
-        }
         if (!context.ServicePackages.Any())
         {
-            var featureSp1 =
-                PackageFeature.Create(featureSp1Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp1Value} lượt tư vấn", new MaxConsultationValue(featureSp1Value), "Gói tư vấn riêng với 5 lượt", adminId, servicePackage1Id);
-            var servicePackage1 = 
-                ServicePackage.Create(servicePackage1Id, "Gói tư vấn riêng với 5 lượt giá 10 nghìn VNĐ",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 5 lượt tư vấn và có giá 10 nghìn VNĐ", 10000, packageTypeId, adminId, new List<PackageFeature> { featureSp1 });
+            var servicePackage1 =
+                ServicePackage.Create(servicePackage1Id, "Gói tư vấn riêng với 5 lượt có thời hạn 1 tháng",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 5 lượt tư vấn, có giá 10 nghìn VNĐ và có thời hạn 1 tháng",
+                    10000, 5, 1, adminId);
             
-            var featureSp2 =
-                PackageFeature.Create(featureSp2Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp2Value} lượt tư vấn", new MaxConsultationValue(featureSp2Value), "Gói tư vấn riêng với 20 lượt", adminId, servicePackage2Id);
             var servicePackage2 = 
-                ServicePackage.Create(servicePackage2Id, "Gói tư vấn riêng với 20 lượt giá 400 nghìn VNĐ",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 20 lượt tư vấn và có giá 400 nghìn VNĐ", 400000, packageTypeId, adminId, new List<PackageFeature> { featureSp2 });
+                ServicePackage.Create(servicePackage2Id, "Gói tư vấn riêng với 20 lượt có thời hạn 3 tháng",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 20 lượt tư vấn, có giá 400 nghìn VNĐ và có thời hạn 3 tháng", 400000, 20, 3, adminId);
             
-            var feature1Sp3 =
-                PackageFeature.Create(featureSp3Id, PackageFeatureTypeType.MaxConsultation, $"{PackageFeatureTypeType.MaxConsultation.GetDescription()} có {featureSp1Value} lượt tư vấn", new MaxConsultationValue(featureSp3Value), "Gói tư vấn riêng với 10 lượt", adminId, servicePackage3Id);
-            var feature2Sp3 =
-                PackageFeature.Create(feature2Sp3Id, PackageFeatureTypeType.AdditionalNotes, $"{PackageFeatureTypeType.AdditionalNotes.GetDescription()}: {feature2Sp3Value}", new AdditionalNotesValue(feature2Sp3Value), "Gói tư vấn riêng với yêu cầu được tư vấn kĩ về bệnh tiểu đường tuýp 2", adminId, servicePackage3Id);
             var servicePackage3 = 
-                ServicePackage.Create(servicePackage3Id, "Gói tư vấn riêng với 10 lượt giá 250 nghìn VNĐ và yêu cầu được tư vấn kĩ bệnh tiểu đường loại 2",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 10 lượt tư vấn, yêu cầu được tư vấn kĩ về bệnh tiểu đường loại 2 và có giá 250 nghìn VNĐ", 250000, packageTypeId, adminId, new List<PackageFeature> { feature1Sp3, feature2Sp3 });
+                ServicePackage.Create(servicePackage3Id, "Gói tư vấn riêng với 10 lượt có thời hạn 2 tháng",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 10 lượt tư vấn, có giá 250 nghìn VNĐ và có thời hạn 2 tháng", 250000, 10, 2, adminId);
             context.ServicePackages.AddRange(new List<ServicePackage>()
             {
                 servicePackage1,

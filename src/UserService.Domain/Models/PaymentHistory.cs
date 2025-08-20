@@ -2,25 +2,24 @@
 
 public class PaymentHistory : AggregateRoot<Guid>
 {
-    public string Information { get; private set; } = null!;
-    public double PriceAtPurchased { get; private set; }
-    public long OrderId { get; private set; }
+    public double Amount { get; private set; }
+    public long OrderCode { get; private set; }
     public Guid UserId { get; private set; }
-    public Guid ServicePackageId { get; private set; }
+    public Guid UserPackageId { get; private set; }
     public UserInfo User { get; private set; } = null!;
-    public ServicePackage ServicePackage { get; private set; } = null!;
+    public UserPackage UserPackage { get; private set; } = null!;
 
-    public PaymentHistory(string information, double priceAtPurchased, Guid userId, Guid servicePackageId, long orderId)
+    public PaymentHistory(Guid id, double amount, long orderCode, Guid userId, Guid userPackageId)
     {
-        Information = information;
-        PriceAtPurchased = priceAtPurchased;
+        Id = id;
+        Amount = amount;
+        OrderCode = orderCode;
         UserId = userId;
-        ServicePackageId = servicePackageId;
-        OrderId = orderId;
+        UserPackageId = userPackageId;
     }
 
-    public static PaymentHistory Create(string information, double priceAtPurchased, Guid userId, Guid servicePackageId, long orderId)
+    public static PaymentHistory Create(Guid id, double amount, long orderCode, Guid userId, Guid userPackageId)
     {
-        return new PaymentHistory(information, priceAtPurchased, userId, servicePackageId, orderId);
+        return new PaymentHistory(id, amount, orderCode, userId, userPackageId);
     }
 }

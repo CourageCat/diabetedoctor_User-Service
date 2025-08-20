@@ -1,6 +1,5 @@
 ﻿using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.Services.Patients.Commands;
-using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 

@@ -1,5 +1,4 @@
 ﻿using UserService.Contract.Common.Pagination;
-using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Moderators.Filters;
 using UserService.Contract.Services.Moderators.Responses;
 

@@ -1,8 +1,6 @@
 ﻿using UserService.Contract.Attributes;
 using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
-using UserService.Contract.Services.Doctors.Filters;
-using UserService.Contract.Services.Doctors.Queries;
 using UserService.Contract.Services.Moderators.Filters;
 using UserService.Contract.Services.Moderators.Queries;
 using UserService.Presentation.Extensions;

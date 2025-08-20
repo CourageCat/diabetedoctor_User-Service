@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using UserService.Contract.Services.Doctors.Responses;
 using UserService.Contract.Services.Moderators.Filters;
 using UserService.Contract.Services.Moderators.Queries;
 using UserService.Contract.Services.Moderators.Responses;

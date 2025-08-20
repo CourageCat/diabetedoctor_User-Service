@@ -1,5 +1,4 @@
-﻿using UserService.Contract.DTOs;
-using UserService.Contract.Helpers;
+﻿using UserService.Contract.Helpers;
 
 namespace UserService.Domain.Events;
 

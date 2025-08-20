@@ -1,7 +1,3 @@
-using System.Text.Json;
-using UserService.Domain.ValueObjects;
-using UserService.Persistence.DependencyInjection.Extensions;
-
 namespace UserService.Persistence.Configurations;
 
 public class ServicePackageConfiguration
@@ -10,11 +6,10 @@ public class ServicePackageConfiguration
     public void Configure(EntityTypeBuilder<ServicePackage> builder)
     {
         builder.HasKey(h => h.Id);
-
         builder
-            .HasMany<PaymentHistory>("_paymentHistories") // use the field name, not the property
-            .WithOne(ph => ph.ServicePackage)
-            .HasForeignKey(ph => ph.ServicePackageId)
+            .HasMany(p => p.UserPackage)
+            .WithOne(c => c.ServicePackage)
+            .HasForeignKey(c => c.ServicePackageId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-using UserService.Domain.ValueObjects;
 
 namespace UserService.Persistence.DependencyInjection.Extensions;
 

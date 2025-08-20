@@ -23,7 +23,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Protobuf Include="Protos\Server\Wallet\wallet.proto">
+		<Protobuf Include="Protos\Server\UserPackage\userPackage.proto">
 			<GrpcServices>Both</GrpcServices>
 		</Protobuf>
 	</ItemGroup>

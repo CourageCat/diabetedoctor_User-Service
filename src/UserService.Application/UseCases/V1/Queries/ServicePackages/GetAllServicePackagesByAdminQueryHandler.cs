@@ -1,7 +1,4 @@
 ﻿using UserService.Contract.Common.DomainErrors;
-using UserService.Contract.DTOs.ServicePackage;
-using UserService.Contract.Services.Hospitals.Filteres;
-using UserService.Contract.Services.Hospitals.Responses;
 using UserService.Contract.Services.ServicePackages.Filters;
 using UserService.Contract.Services.ServicePackages.Queries;
 using UserService.Contract.Services.ServicePackages.Responses;
@@ -20,7 +17,6 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
         }
         
         var servicePackageQuery = context.ServicePackages
-            .Include(x => x.PackageType)
             .AsSplitQuery();
         servicePackageQuery = ApplyFilter(servicePackageQuery, query.Filters, adminFound.Id);
         
@@ -50,20 +46,19 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
         query = query.Where(x => 
             x.AdminProfileId == adminId
             && x.IsDeleted == false);
-        
-        // Search by PackageTypeId
-        if (filter.PackageTypeId != null)
-        {
-            query = query.Where(x =>
-                x.PackageTypeId == filter.PackageTypeId);
-        }
 
-        // Search by name or introduction
+        // Search by name or description
         if (!string.IsNullOrEmpty(filter.Search))
         {
             query = query.Where(x =>
                 x.Name.ToLower().Contains(filter.Search.ToLower()) 
                 || x.Description.Contains(filter.Search.ToLower()));
+        }
+        
+        // Filter by IsActive
+        if (filter.IsActive != null)
+        {
+            query = query.Where(x => x.IsActive == filter.IsActive);
         }
         
         return query;
@@ -77,6 +72,12 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
             "price" => isAsc
                 ? query.OrderBy(x => x.Price).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Price).ThenByDescending(x => x.Id),
+            "sessions" => isAsc
+                ? query.OrderBy(x => x.Sessions).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.Sessions).ThenByDescending(x => x.Id),
+            "durationInMonths" => isAsc
+                ? query.OrderBy(x => x.DurationInMonths).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.DurationInMonths).ThenByDescending(x => x.Id),
             "createdDate" => isAsc
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
@@ -96,14 +97,10 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
                 Id = servicePackage.Id.ToString(),
                 Name = servicePackage.Name,
                 Price =  servicePackage.Price,
+                Sessions = servicePackage.Sessions,
+                DurationInMonths = servicePackage.DurationInMonths,
                 IsActive = servicePackage.IsActive,
                 CreatedDate = servicePackage.CreatedDate!.Value,
-                Type = new PackageTypeDto()
-                {
-                    Id = servicePackage.PackageType.Id.ToString(),
-                    Name = servicePackage.PackageType.Name,
-                    CreatedDate = servicePackage.PackageType.CreatedDate!.Value,
-                }
             });
     }
     

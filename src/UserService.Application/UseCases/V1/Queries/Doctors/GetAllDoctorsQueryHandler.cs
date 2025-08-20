@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using UserService.Contract.Common.Pagination;
 using UserService.Contract.DTOs.Doctor;
 using UserService.Contract.Enums.Doctor;
 using UserService.Contract.Services.Doctors.Filters;

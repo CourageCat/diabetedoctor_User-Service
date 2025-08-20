@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.DTOs.Payment;

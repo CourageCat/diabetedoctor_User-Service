@@ -1,17 +1,7 @@
 using Net.payOS.Types;
 using UserService.Contract.Attributes;
-using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
-using UserService.Contract.Services.Doctors.Filters;
-using UserService.Contract.Services.Doctors.Queries;
-using UserService.Contract.Services.Moderators.Filters;
-using UserService.Contract.Services.Moderators.Queries;
-using UserService.Contract.Services.PackageTypes.Filters;
-using UserService.Contract.Services.PackageTypes.Queries;
 using UserService.Contract.Services.Payments.Commands;
-using UserService.Contract.Services.ServicePackages.Commands;
-using UserService.Contract.Services.ServicePackages.Filters;
-using UserService.Contract.Services.ServicePackages.Queries;
 using UserService.Presentation.Extensions;
 
 namespace UserService.Presentation.Endpoints.V1;

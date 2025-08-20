@@ -1,5 +1,4 @@
 ﻿using UserService.Contract.Services.Patients.Commands;
-using UserService.Domain.Events;
 
 namespace UserService.Domain.Models;
 

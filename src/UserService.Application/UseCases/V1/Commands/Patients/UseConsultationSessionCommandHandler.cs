@@ -6,27 +6,27 @@ namespace UserService.Application.UseCases.V1.Commands.Patients;
 public sealed class UseConsultationSessionCommandHandler : ICommandHandler<UseConsultationSessionCommand, Success>
 {
     private readonly IRepositoryBase<UserInfo, Guid>  _userRepository;
-    private readonly IRepositoryBase<Wallet, Guid> _walletRepository;
+    private readonly IUserPackageRepository _userPackageRepository;
 
-    public UseConsultationSessionCommandHandler(IRepositoryBase<UserInfo, Guid> userRepository, IRepositoryBase<Wallet, Guid> walletRepository)
+    public UseConsultationSessionCommandHandler(IRepositoryBase<UserInfo, Guid> userRepository, IUserPackageRepository userPackageRepository)
     {
         _userRepository = userRepository;
-        _walletRepository = walletRepository;
+        _userPackageRepository = userPackageRepository;
     }
-    
-    public async Task<Result<Success>> Handle(UseConsultationSessionCommand request, CancellationToken cancellationToken)
+
+    public async Task<Result<Success>> Handle(UseConsultationSessionCommand command, CancellationToken cancellationToken)
     {
-        var userFound = await _userRepository.AnyAsync(user => user.Id == request.UserId, cancellationToken);
+        var userFound = await _userRepository.AnyAsync(user => user.Id == command.UserId, cancellationToken);
         if (!userFound)
         {
-            return Result.Failure<Success>(PatientErrors.ProfileNotExist);
+            throw new Exception("Không tìm thấy người dùng này!");
         }
-        var walletFound = await _walletRepository.FindSingleAsync(wallet => wallet.UserId == request.UserId, cancellationToken);
-        if (walletFound == null || walletFound.RemainingSessions == 0)
+        var activePackage = await _userPackageRepository.GetFirstActivePackageAsync(command.UserId, cancellationToken);
+        if (activePackage is null)
         {
-            return Result.Failure<Success>(PatientErrors.ConsultationSessionsNotEnough);
+            throw new Exception("Số lượt tư vấn không đủ!");
         }
-        walletFound.UseConsultation();
-        return Result.Success(new Success(PatientMessages.UseConsultationSessionsSuccessfully.GetMessage().Code, PatientMessages.UseConsultationSessionsSuccessfully.GetMessage().Message));
+        activePackage.ReduceSession();
+        return Result.Success(new Success("",""));
     }
 }

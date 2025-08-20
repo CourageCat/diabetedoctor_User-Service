@@ -22,6 +22,8 @@ public static class ServiceCollectionExtensions
         builder.Services
             .AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork))
             .AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>))
-            .AddScoped(typeof(IOutboxEventConsumerRepository), typeof(OutboxEventConsumerRepository));
+            .AddScoped(typeof(IOutboxEventConsumerRepository), typeof(OutboxEventConsumerRepository))
+            .AddScoped(typeof(IServicePackageRepository), typeof(ServicePackageRepository))
+            .AddScoped(typeof(IUserPackageRepository), typeof(UserPackageRepository));
     }
 }

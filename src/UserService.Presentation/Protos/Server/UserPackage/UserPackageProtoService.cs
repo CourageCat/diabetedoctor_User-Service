@@ -1,10 +1,8 @@
 ﻿using Grpc.Core;
-using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Queries;
-using UserService.Presentation.Protos.Server.Wallet;
 
-namespace UserService.Presentation.Protos.Server.Wallet;
-public class WalletProtoService(ISender sender) : Wallet.WalletBase
+namespace UserService.Presentation.Protos.Server.UserPackage;
+public class UserPackageProtoService(ISender sender) : UserPackage.UserPackageBase
 {
     public override async Task<CheckSessionRemainingResponse> CheckSessionRemaining(CheckSessionRemainingRequest request, ServerCallContext context)
     {
@@ -14,15 +12,20 @@ public class WalletProtoService(ISender sender) : Wallet.WalletBase
             {
                 IsSuccess = false
             });
-        var command = new CheckSessionRemainingQuery()
+        var query = new CheckSessionRemainingQuery()
         {
             UserId = userId
         };
-        var result = await sender.Send(command);
+        var result = await sender.Send(query);
         var response = new CheckSessionRemainingResponse
         {
-            IsSuccess = result.IsSuccess,
+            IsSuccess = result.IsSuccess
         };
+        if (result.IsSuccess)
+        {
+            response.Price = result.Value.Data!.Price;
+            response.UserPackageId = result.Value.Data.UserPackageId.ToString();
+        }
         return await Task.FromResult(response);
     }
 }

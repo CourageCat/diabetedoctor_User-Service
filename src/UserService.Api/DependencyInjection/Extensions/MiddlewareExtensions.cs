@@ -1,4 +1,4 @@
-﻿using UserService.Presentation.Protos.Server.Wallet;
+﻿using UserService.Presentation.Protos.Server.UserPackage;
 
 namespace UserService.Api.DependencyInjection.Extensions;
 
@@ -7,7 +7,7 @@ public static class MiddlewareExtensions
     public static void ConfigureMiddleware(this WebApplication app)
     {
         app.ConfigureSwagger();
-        app.MapGrpcService<WalletProtoService>();
+        app.MapGrpcService<UserPackageProtoService>();
 
         app.UseHttpsRedirection();
 
@@ -31,9 +31,6 @@ public static class MiddlewareExtensions
         
         app.NewVersionedApi(ModeratorEndpoint.ApiName)
             .MapModeratorApiV1();
-        
-        app.NewVersionedApi(PackageTypeEndpoint.ApiName)
-            .MapPackageTypeApiV1();
         
         app.NewVersionedApi(ServicePackageEndpoint.ApiName)
             .MapServicePackageApiV1();

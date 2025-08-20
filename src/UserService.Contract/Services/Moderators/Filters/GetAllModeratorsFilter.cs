@@ -1,7 +1,4 @@
-﻿using FluentValidation;
-using UserService.Contract.Services.Moderators.Queries;
-
-namespace UserService.Contract.Services.Moderators.Filters;
+﻿namespace UserService.Contract.Services.Moderators.Filters;
 
 public record GetAllModeratorsFilter
 {

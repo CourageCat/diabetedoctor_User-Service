@@ -1,14 +1,8 @@
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using UserService.Application.Helper;
 using UserService.Contract.Common.DomainErrors;
 using UserService.Contract.DTOs.HealthRecord;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
-using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 

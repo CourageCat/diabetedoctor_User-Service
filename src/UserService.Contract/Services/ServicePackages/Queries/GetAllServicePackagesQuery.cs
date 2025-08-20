@@ -1,5 +1,4 @@
 ﻿using UserService.Contract.Common.Pagination;
-using UserService.Contract.Services.PackageTypes.Filters;
 using UserService.Contract.Services.ServicePackages.Filters;
 using UserService.Contract.Services.ServicePackages.Responses;
 

@@ -1,5 +1,4 @@
-﻿using UserService.Contract.DTOs;
-using UserService.Domain.Events;
+﻿using UserService.Domain.Events;
 
 namespace UserService.Domain.Models;
 
@@ -22,7 +21,9 @@ public class UserInfo : AggregateRoot<Guid>
     public Wallet Wallet { get; private set; } = null!;
     public AdminProfile AdminProfile { get; private set; } = null!;
     private readonly List<PaymentHistory> _paymentHistories = [];
-    public IReadOnlyCollection<PaymentHistory> PaymentHistory => _paymentHistories.AsReadOnly();
+    public ICollection<PaymentHistory> PaymentHistory { get; private set; }
+    private readonly List<UserPackage> _userPackages = [];
+    public ICollection<UserPackage> UserPackage { get; private set; }
     private readonly List<Media> _medias = [];
     public IReadOnlyCollection<Media> Medias => _medias.AsReadOnly();
 
@@ -157,5 +158,14 @@ public class UserInfo : AggregateRoot<Guid>
 
         var domainEvent = UserInfoUpdatedDomainEvent.CreateUpdatedProfileEvent(Id, fullName, null);
         AddDomainEvent(domainEvent);
+    }
+
+    public void AddUserPackage(UserPackage userPackage)
+    {
+        UserPackage.Add(userPackage);
+    }
+    public void AddPaymentHistory(PaymentHistory paymentHistory)
+    {
+        PaymentHistory.Add(paymentHistory);
     }
 }

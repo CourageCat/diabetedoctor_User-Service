@@ -2,9 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using UserService.Domain.Abstractions;
 using UserService.Infrastructure.Options;
-using UserService.Persistence;
 
 namespace UserService.Infrastructure.EventBus.Kafka;
 

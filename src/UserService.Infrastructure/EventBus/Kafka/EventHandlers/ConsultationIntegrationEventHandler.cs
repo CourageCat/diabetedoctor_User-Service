@@ -1,6 +1,5 @@
 using UserService.Contract.EventBus.IntegrationEvents.Consultation;
 using UserService.Contract.Services.Patients.Commands;
-using UserService.Contract.Services.Users;
 
 namespace UserService.Infrastructure.EventBus.Kafka.EventHandlers;
 

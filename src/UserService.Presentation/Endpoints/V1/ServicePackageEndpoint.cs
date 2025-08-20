@@ -1,12 +1,6 @@
 ﻿using UserService.Contract.Attributes;
 using UserService.Contract.Common.Pagination;
 using UserService.Contract.Infrastructure;
-using UserService.Contract.Services.Doctors.Filters;
-using UserService.Contract.Services.Doctors.Queries;
-using UserService.Contract.Services.Moderators.Filters;
-using UserService.Contract.Services.Moderators.Queries;
-using UserService.Contract.Services.PackageTypes.Filters;
-using UserService.Contract.Services.PackageTypes.Queries;
 using UserService.Contract.Services.ServicePackages.Commands;
 using UserService.Contract.Services.ServicePackages.Filters;
 using UserService.Contract.Services.ServicePackages.Queries;
@@ -44,7 +38,7 @@ public static class ServicePackageEndpoint
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
-        var command = request with { UserId = userId };
+        var command = request with { AdminId = userId };
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

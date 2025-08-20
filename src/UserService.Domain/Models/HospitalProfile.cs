@@ -1,7 +1,4 @@
-﻿using Confluent.Kafka;
-using UserService.Domain.Events;
-
-namespace UserService.Domain.Models;
+﻿namespace UserService.Domain.Models;
 
 public sealed class HospitalProfile : AggregateRoot<Guid>
 {

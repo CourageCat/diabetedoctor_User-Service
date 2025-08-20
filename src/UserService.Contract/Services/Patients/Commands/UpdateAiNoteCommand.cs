@@ -1,5 +1,3 @@
-using UserService.Contract.Services.Patients.Responses;
-
 namespace UserService.Contract.Services.Patients.Commands;
 
 public record UpdateAiNoteCommand : ICommand<Success>

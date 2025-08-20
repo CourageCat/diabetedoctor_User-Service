@@ -6,6 +6,6 @@ namespace UserService.Contract.Infrastructure;
 public interface IPaymentService
 {
     Task<CreatePaymentResponseDto> CreatePaymentLink(CreatePaymentDto paymentData);
-    WebhookData VerifyPayment(WebhookType webhookType);
+    bool VerifyPayment(WebhookType webhookType);
     Task<bool> CancelOrder(long orderId);
 }
