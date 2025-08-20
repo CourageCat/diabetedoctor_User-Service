@@ -192,6 +192,19 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
         {
             query = query.Where(x => x.IsExpired == filter.IsExpired);
         }
+        
+        // Filter by IsExistedSessions
+        if (filter.IsExistedSessions != null)
+        {
+            if (filter.IsExistedSessions.Value)
+            {
+                query = query.Where(x => x.RemainingSessions > 0);
+            }
+            else
+            {
+                query = query.Where(x => x.RemainingSessions <= 0);
+            }
+        }
 
         return query;
     }

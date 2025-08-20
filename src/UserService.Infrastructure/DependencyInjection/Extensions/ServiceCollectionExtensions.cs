@@ -68,7 +68,7 @@ public static class ServiceCollectionExtensions
             options.Topic = kafkaSettings.ConsultationTopic;
             options.IntegrationEventFactory = IntegrationEventFactory.Instance;
             options.ServiceName = nameof(UserService);
-            options.AcceptEvent = e => e.IsEvent<ConsultationBookedIntegrationEvent>();
+            options.AcceptEvent = e => e.IsEvent<ConsultationBookedIntegrationEvent, ConsultationCancelledIntegrationEvent, ConsultationEndedIntegrationEvent>();
         }, kafkaSettings.ConsultationConnectionName);
     }
     
