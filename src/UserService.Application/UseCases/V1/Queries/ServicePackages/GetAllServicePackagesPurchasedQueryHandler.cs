@@ -22,7 +22,7 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
 
-        userPackagesQuery = ApplyFilter(userPackagesQuery, query.Filters, cursorValues);
+        userPackagesQuery = ApplyFilter(userPackagesQuery, query.Filters, cursorValues, query.UserId);
         userPackagesQuery = ApplySorting(userPackagesQuery, query.Filters);
         var userPackagesFoundAfterPagination =
             await userPackagesQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
@@ -47,11 +47,12 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
     }
 
     private IQueryable<UserPackage> ApplyFilter(IQueryable<UserPackage> query, GetAllServicePackagesPurchasedFilter filter,
-        List<string> cursorValues)
+        List<string> cursorValues, Guid userId)
     {
         // Always filter out deleted userPackages
         query = query.Where(x =>
-            x.IsDeleted == false);
+            x.IsDeleted == false
+            && x.UserId == userId);
 
         // Filter Cursor
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
