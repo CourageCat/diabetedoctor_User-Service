@@ -1,6 +1,6 @@
 ﻿using UserService.Contract.Common.Pagination;
 using UserService.Contract.Services.Doctors.Filters;
-using UserService.Contract.Services.Patients.Responses;
+using UserService.Contract.Services.Doctors.Responses;
 
 namespace UserService.Contract.Services.Doctors.Queries;
 

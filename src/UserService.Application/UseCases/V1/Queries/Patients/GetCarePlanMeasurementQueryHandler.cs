@@ -70,6 +70,7 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 {
                     Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
                     Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
+                    Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
                 } : null
             })
             .ToList();

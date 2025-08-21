@@ -14,6 +14,8 @@ public enum PatientMessages
     GetConsultationSessionsSuccessfully,
     [Message("Sử dụng lượt tư vấn thành công", "patient_05")]
     UseConsultationSessionsSuccessfully,
+    [Message("Tất cả bác sĩ đã tạo mẫu lịch cho bệnh nhân: ", "patient_06")]
+    GetAllDoctorsCreatedTemplateSuccessfully,
     
     [Message("Hồ sơ đã tồn tại.", "patient_error_01")]
     ProfileExist,

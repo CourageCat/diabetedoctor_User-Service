@@ -7,15 +7,20 @@ using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Patients;
 
-public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext context) : IQueryHandler<GetAllCarePlanTemplatesQuery, Success<CursorPagedResult<CarePlanTemplateResponse>>>
+public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext context)
+    : IQueryHandler<GetAllCarePlanTemplatesQuery, Success<CursorPagedResult<CarePlanTemplateResponse>>>
 {
-    public async Task<Result<Success<CursorPagedResult<CarePlanTemplateResponse>>>> Handle(GetAllCarePlanTemplatesQuery query, CancellationToken cancellationToken)
+    public async Task<Result<Success<CursorPagedResult<CarePlanTemplateResponse>>>> Handle(
+        GetAllCarePlanTemplatesQuery query, CancellationToken cancellationToken)
     {
-        var patientFound = await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.PatientId, cancellationToken: cancellationToken);
+        var patientFound =
+            await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.PatientId,
+                cancellationToken: cancellationToken);
         if (patientFound is null)
         {
             return Result.Failure<Success<CursorPagedResult<CarePlanTemplateResponse>>>(PatientErrors.ProfileNotExist);
         }
+
         var templateQuery = context.CarePlanMeasurements
             .Include(x => x.DoctorProfile)
             .ThenInclude(x => x!.User)
@@ -26,27 +31,36 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(query.Pagination.Cursor));
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
-        
+
         templateQuery = await ApplyFilter(templateQuery, query.Filters, cursorValues, patientFound.Id);
         templateQuery = ApplySorting(templateQuery, query.Filters);
-        var templatesFoundAfterPagination = await templateQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
+        var templatesFoundAfterPagination =
+            await templateQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = templatesFoundAfterPagination.Count > query.Pagination.PageSize;
         var nextCursor = "";
         if (hasNext)
         {
-            templatesFoundAfterPagination.RemoveRange(query.Pagination.PageSize, templatesFoundAfterPagination.Count - query.Pagination.PageSize);
+            templatesFoundAfterPagination.RemoveRange(query.Pagination.PageSize,
+                templatesFoundAfterPagination.Count - query.Pagination.PageSize);
             var lastDoctor = templatesFoundAfterPagination.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, query.Filters.SortBy)}|{lastDoctor.Id}"));
+            nextCursor =
+                Convert.ToBase64String(
+                    Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, query.Filters.SortBy)}|{lastDoctor.Id}"));
         }
+
         var templateProjection = ApplyProjection(templatesFoundAfterPagination).ToList();
-        var result = CursorPagedResult<CarePlanTemplateResponse>.Create(templateProjection, query.Pagination.PageSize, nextCursor, hasNext);
+        var result =
+            CursorPagedResult<CarePlanTemplateResponse>.Create(templateProjection, query.Pagination.PageSize,
+                nextCursor, hasNext);
         return Result.Success(new Success<CursorPagedResult<CarePlanTemplateResponse>>(
             CarePlanTemplateMessages.GetAllCarePlanTemplatesSuccessfully.GetMessage().Code,
             CarePlanTemplateMessages.GetAllCarePlanTemplatesSuccessfully.GetMessage().Message,
             result));
     }
 
-    private async Task<IQueryable<CarePlanMeasurementTemplate>> ApplyFilter(IQueryable<CarePlanMeasurementTemplate> query, GetAllCarePlanTemplatesFilter filter, List<string> cursorValues, Guid patientId)
+    private async Task<IQueryable<CarePlanMeasurementTemplate>> ApplyFilter(
+        IQueryable<CarePlanMeasurementTemplate> query, GetAllCarePlanTemplatesFilter filter, List<string> cursorValues,
+        Guid patientId)
     {
         // Always filter out deleted doctors
         query = query.Where(x =>
@@ -62,7 +76,8 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             {
                 if (filter.SortBy.ToLower().Equals("recordType"))
                 {
-                    var isParseFirstCursorValueSuccess = Enum.TryParse(cursorValues[0], out RecordType recordTypeInCursor);
+                    var isParseFirstCursorValueSuccess =
+                        Enum.TryParse(cursorValues[0], out RecordType recordTypeInCursor);
                     if (isParseFirstCursorValueSuccess)
                     {
                         if (isAsc)
@@ -81,7 +96,8 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
                 }
                 else if (filter.SortBy.ToLower().Equals("period"))
                 {
-                    var isParseFirstCursorValueSuccess = Enum.TryParse(cursorValues[0], out HealthCarePlanPeriodType periodInCursor);
+                    var isParseFirstCursorValueSuccess =
+                        Enum.TryParse(cursorValues[0], out HealthCarePlanPeriodType periodInCursor);
                     if (isParseFirstCursorValueSuccess)
                     {
                         if (isAsc)
@@ -100,7 +116,8 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
                 }
                 else if (filter.SortBy.ToLower().Equals("subType"))
                 {
-                    var isParseFirstCursorValueSuccess = Enum.TryParse(cursorValues[0], out HealthCarePlanSubTypeType subTypeInCursor);
+                    var isParseFirstCursorValueSuccess =
+                        Enum.TryParse(cursorValues[0], out HealthCarePlanSubTypeType subTypeInCursor);
                     if (isParseFirstCursorValueSuccess)
                     {
                         if (isAsc)
@@ -117,20 +134,44 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
                         }
                     }
                 }
+                else if (filter.SortBy.ToLower().Equals("scheduledAt"))
+                {
+                    var isParseFirstCursorValueSuccess =
+                        TimeOnly.TryParse(cursorValues[0], out TimeOnly scheduledAtInCursor);
+                    if (isParseFirstCursorValueSuccess)
+                    {
+                        if (isAsc)
+                        {
+                            query = query.Where(x =>
+                                x.ScheduledAt > scheduledAtInCursor ||
+                                (x.ScheduledAt == scheduledAtInCursor && x.Id > idInCursor));
+                        }
+                        else
+                        {
+                            query = query.Where(x =>
+                                x.ScheduledAt < scheduledAtInCursor ||
+                                (x.ScheduledAt == scheduledAtInCursor && x.Id < idInCursor));
+                        }
+                    }
+                }
                 else
                 {
-                    var isParseFirstCursorValueSuccess = DateTime.TryParse(cursorValues[0], out DateTime createdDateInCursor);
-                    if (isAsc)
+                    var isParseFirstCursorValueSuccess =
+                        DateTime.TryParse(cursorValues[0], out DateTime createdDateInCursor);
+                    if (isParseFirstCursorValueSuccess)
                     {
-                        query = query.Where(x =>
-                            x.CreatedDate > createdDateInCursor ||
-                            (x.CreatedDate == createdDateInCursor && x.Id > idInCursor));
-                    }
-                    else
-                    {
-                        query = query.Where(x =>
-                            x.CreatedDate < createdDateInCursor ||
-                            (x.CreatedDate == createdDateInCursor && x.Id > idInCursor));
+                        if (isAsc)
+                        {
+                            query = query.Where(x =>
+                                x.CreatedDate > createdDateInCursor ||
+                                (x.CreatedDate == createdDateInCursor && x.Id > idInCursor));
+                        }
+                        else
+                        {
+                            query = query.Where(x =>
+                                x.CreatedDate < createdDateInCursor ||
+                                (x.CreatedDate == createdDateInCursor && x.Id > idInCursor));
+                        }
                     }
                 }
             }
@@ -163,7 +204,7 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             var subTypeFilter = filter.SubType.Value.ToEnum<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
             query = query.Where(x => x.Subtype == subTypeFilter);
         }
-        
+
         // Filter by DoctorId
         if (filter.DoctorId != null)
         {
@@ -181,7 +222,8 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
         return query;
     }
 
-    private IQueryable<CarePlanMeasurementTemplate> ApplySorting(IQueryable<CarePlanMeasurementTemplate> query, GetAllCarePlanTemplatesFilter filter)
+    private IQueryable<CarePlanMeasurementTemplate> ApplySorting(IQueryable<CarePlanMeasurementTemplate> query,
+        GetAllCarePlanTemplatesFilter filter)
     {
         var isAsc = filter.SortDirection == SortDirectionEnum.Asc;
         query = filter.SortBy switch
@@ -195,6 +237,9 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             "subType" => isAsc
                 ? query.OrderBy(x => x.Subtype).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Subtype).ThenByDescending(x => x.Id),
+            "scheduledAt" => isAsc
+                ? query.OrderBy(x => x.ScheduledAt).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.ScheduledAt).ThenByDescending(x => x.Id),
             _ => isAsc
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
@@ -213,28 +258,32 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
                 Period = template.Period.ToEnumNullable<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
                 ScheduledAt = template.ScheduledAt,
                 SubType = template.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
-                Reason =  template.Reason,
+                Reason = template.Reason,
                 CreatedDate = template.CreatedDate,
-                Doctor = template.DoctorProfile != null ? new DoctorDto()
-                {
-                    Id = template.DoctorProfile.Id.ToString(),
-                    Name = template.DoctorProfile.User.DisplayName,
-                } : null
+                Doctor = template.DoctorProfile != null
+                    ? new DoctorDto()
+                    {
+                        Id = template.DoctorProfile.Id.ToString(),
+                        Name = template.DoctorProfile.User.DisplayName,
+                        Avatar = template.DoctorProfile.User.Avatar.Url
+                    }
+                    : null
             });
     }
-    
+
     private string GetSortCursorValue(CarePlanMeasurementTemplate template, string sortBy)
     {
         var result = sortBy switch
         {
             "recordType" => template.RecordType.ToString(),
-            "period" => template.Period.ToString(),
+            "period" => template.Period.ToString()!,
             "subType" => template.Subtype.ToString()!,
+            "scheduledAt" => template.ScheduledAt.ToString()!,
             _ => template.CreatedDate.ToString()!,
         };
         return result;
     }
-    
+
     private static Result<Success<CursorPagedResult<CarePlanTemplateResponse>>> FailureFromMessage(Error error)
     {
         return Result.Failure<Success<CursorPagedResult<CarePlanTemplateResponse>>>(error);

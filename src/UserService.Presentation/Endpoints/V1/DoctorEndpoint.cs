@@ -131,14 +131,16 @@ public static class DoctorEndpoint
     
     private static async Task<IResult> HandleGetAllCarePlanTemplatesAsync(ISender sender, IUserContext context, 
         [AsParameters] CursorPaginationRequest cursorPaginationRequest,
-        [AsParameters] GetAllCarePlanTemplatesFilter filters)
+        [AsParameters] GetAllCarePlanTemplatesFilter filters,
+        Guid patientId)
     {
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();        
         var query = new GetAllCarePlanTemplatesQuery()
         {
-            PatientId = userId,
+            DoctorId = userId,
+            PatientId = patientId,
             Pagination = cursorPaginationRequest,
             Filters = filters
         };

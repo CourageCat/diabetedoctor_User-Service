@@ -57,6 +57,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapDelete("/patients/template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/patients/template/doctor-created", HandleGetAllDoctorCreatedTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
 
         // Care Plan Instance
         group.MapPost("/patients/careplan", HandleCreateCarePlanInstanceAsync)
@@ -455,6 +457,16 @@ public static class PatientEndpoint
             return Results.Unauthorized();
         var command = new GetConsultationSessionsQuery { UserId = userId };
         var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetAllDoctorCreatedTemplateAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetAllDoctorCreatedTemplateQuery { PatientId = userId };
+        var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 }
