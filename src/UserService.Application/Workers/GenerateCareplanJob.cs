@@ -50,7 +50,16 @@ public class GenerateCareplanJob : IJob
 
         foreach (var measurement in templates)
         {
-            var time = MapPeriodToTime(measurement.Period);
+            TimeOnly time;
+            if (measurement.Period != null)
+            {
+                time = MapPeriodToTime(measurement.Period);
+            }
+            else
+            {
+                time = measurement.ScheduledAt!.Value;
+            }
+
             var scheduledDateTime = DateTime.SpecifyKind(
                 scheduledDate.Add(time.ToTimeSpan()),
                 DateTimeKind.Utc

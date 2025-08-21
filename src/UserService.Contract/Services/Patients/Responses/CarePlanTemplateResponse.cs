@@ -1,3 +1,5 @@
+using UserService.Contract.DTOs.Doctor;
+
 namespace UserService.Contract.Services.Patients.Responses;
 
 public record CarePlanTemplateResponse
@@ -9,4 +11,5 @@ public record CarePlanTemplateResponse
     public HealthCarePlanSubTypeEnum?  SubType { get; init; }
     public string? Reason  { get; init; }
     public DateTime? CreatedDate { get; init; }
+    public DoctorDto? Doctor { get; init; }
 }

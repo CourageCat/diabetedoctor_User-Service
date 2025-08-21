@@ -1,3 +1,5 @@
+using UserService.Contract.DTOs.Doctor;
+
 namespace UserService.Contract.Services.Patients.Responses;
 
 public record CarePlanInstanceResponse
@@ -10,4 +12,5 @@ public record CarePlanInstanceResponse
     public DateTime? ScheduledAt { get; init; }
     public DateTime? MeasuredAt { get; init; }
     public bool? IsCompleted { get; init; }
+    public DoctorDto? Doctor { get; init; }
 }

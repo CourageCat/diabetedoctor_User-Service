@@ -17,4 +17,12 @@ public enum CarePlanTemplateMessages
     CarePlanTemplateNotExist,
     [Message("Mẫu lịch đo không thuộc về bệnh nhân này!", "care_plan_template_error_03")]
     CarePlanTemplateNotBelongToPatient,
+    [Message("Không được cập nhật mẫu lịch đo của bác sĩ!", "care_plan_template_error_04")]
+    CanNotUpdateCarePlanTemplateBelongToDoctor,
+    [Message("Không được xóa mẫu lịch đo của bác sĩ!", "care_plan_template_error_05")]
+    CanNotDeleteCarePlanTemplateBelongToDoctor,
+    [Message("Không được cập nhật mẫu lịch đo của bệnh nhân!", "care_plan_template_error_06")]
+    CanNotUpdateCarePlanTemplateBelongToPatient,
+    [Message("Không được xóa mẫu lịch đo của bệnh nhân!", "care_plan_template_error_07")]
+    CanNotDeleteCarePlanTemplateBelongToPatient,
 }

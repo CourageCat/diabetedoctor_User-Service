@@ -33,21 +33,25 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
             return FailureFromMessage(CarePlanTemplateErrors.CarePlanTemplateNotExist);
         }
 
+        if (templateFound.DoctorProfileId != null)
+        {
+            return FailureFromMessage(CarePlanTemplateErrors.CanNotUpdateCarePlanTemplateBelongToDoctor);
+        }
+
         if (templateFound.PatientProfileId != patientFound.Id)
         {
             return FailureFromMessage(CarePlanTemplateErrors.CarePlanTemplateNotBelongToPatient);
         }
         
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
-        var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var duplicatedTemplate = await _carePlanMeasurementRepository.FindSingleAsync(
             template => template.PatientProfileId == patientFound.Id && template.RecordType == recordType &&
-                        template.Period == period, true, cancellationToken);
+                        template.ScheduledAt == command.ScheduledAt && template.DoctorProfileId == null, true, cancellationToken);
         // Check if the index update is duplicated but the duplicated index is different from the index in template found 
         if (duplicatedTemplate is not null)
         {
             if (recordType != templateFound.RecordType ||
-                period != templateFound.Period)
+                command.ScheduledAt != templateFound.ScheduledAt)
             {
                 return FailureFromMessage(CarePlanTemplateErrors.DuplicatedCarePlanTemplate);
             }
@@ -64,9 +68,8 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
     {
         // Convert Enum in Contract to Enum in Model
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
-        var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var subType = command.SubType.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
-        template.Update(recordType, period, subType);
+        template.Update(recordType, null, command.ScheduledAt, subType);
     }
     
     private static Result<Success> FailureFromMessage(Error error)

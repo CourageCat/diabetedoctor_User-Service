@@ -27,10 +27,9 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
         }
         
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
-        var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var duplicatedTemplate = await _carePlanMeasurementRepository.AnyAsync(
             template => template.PatientProfileId == patientFound.Id && template.RecordType == recordType &&
-                        template.Period == period, cancellationToken);
+                        template.ScheduledAt == command.ScheduledAt && template.DoctorProfileId == null, cancellationToken);
         if (duplicatedTemplate)
         {
             return FailureFromMessage(CarePlanTemplateErrors.DuplicatedCarePlanTemplate);
@@ -45,10 +44,9 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
     {
         // Convert Enum in Contract to Enum in Model
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
-        var period = command.Period.ToEnum<HealthCarePlanPeriodEnum,  HealthCarePlanPeriodType>();
         var subType = command.SubType.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
         var carePlanTemplateId = Guid.NewGuid();
-        var carePlanTemplate = CarePlanMeasurementTemplate.Create(carePlanTemplateId, patientId, recordType, period, subType, null);
+        var carePlanTemplate = CarePlanMeasurementTemplate.Create(carePlanTemplateId, patientId, recordType, null, command.ScheduledAt, subType, null, null);
         return carePlanTemplate;
     }
     

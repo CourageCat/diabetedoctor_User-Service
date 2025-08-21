@@ -15,4 +15,8 @@ public enum CarePlanInstanceMessages
     CarePlanInstanceNotExist,
     [Message("Lịch đo không thuộc về bệnh nhân này!", "care_plan_instance_error_03")]
     CarePlanInstanceNotBelongToPatient,
+    [Message("Không được cập nhật lịch đo của bác sĩ!", "care_plan_instance_error_04")]
+    CanNotUpdateCarePlanInstanceBelongToDoctor,
+    [Message("Không được xóa lịch đo của bác sĩ!", "care_plan_instance_error_05")]
+    CanNotDeleteCarePlanInstanceBelongToDoctor,
 }

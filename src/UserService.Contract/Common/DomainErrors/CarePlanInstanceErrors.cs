@@ -10,4 +10,8 @@ public static class CarePlanInstanceErrors
         CarePlanInstanceMessages.CarePlanInstanceNotExist.GetMessage().Message);
     public static readonly Error CarePlanInstanceNotBelongToPatient = Error.NotFound(CarePlanInstanceMessages.CarePlanInstanceNotBelongToPatient.GetMessage().Code,
         CarePlanInstanceMessages.CarePlanInstanceNotBelongToPatient.GetMessage().Message);
+    public static readonly Error CanNotUpdateCarePlanInstanceBelongToDoctor = Error.Conflict(CarePlanInstanceMessages.CanNotUpdateCarePlanInstanceBelongToDoctor.GetMessage().Code,
+        CarePlanInstanceMessages.CanNotUpdateCarePlanInstanceBelongToDoctor.GetMessage().Message);
+    public static readonly Error CanNotDeleteCarePlanInstanceBelongToDoctor = Error.Conflict(CarePlanInstanceMessages.CanNotDeleteCarePlanInstanceBelongToDoctor.GetMessage().Code,
+        CarePlanInstanceMessages.CanNotDeleteCarePlanInstanceBelongToDoctor.GetMessage().Message);
 }

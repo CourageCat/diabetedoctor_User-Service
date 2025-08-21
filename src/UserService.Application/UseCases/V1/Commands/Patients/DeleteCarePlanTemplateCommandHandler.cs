@@ -28,6 +28,10 @@ public sealed class DeleteCarePlanTemplateCommandHandler : ICommandHandler<Delet
         {
             return FailureFromMessage(CarePlanTemplateErrors.CarePlanTemplateNotExist);
         }
+        if (templateFound.DoctorProfileId != null)
+        {
+            return FailureFromMessage(CarePlanTemplateErrors.CanNotDeleteCarePlanTemplateBelongToDoctor);
+        }
 
         if (templateFound.PatientProfileId != patientFound.Id)
         {

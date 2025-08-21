@@ -134,10 +134,12 @@ public sealed class PatientChangedDomainEventHandler
                     patientProfileId: patientId,
                     recordType: x.RecordType.ToEnum<RecordEnum, RecordType>(),
                     period: x.Period.ToEnum<HealthCarePlanPeriodEnum, HealthCarePlanPeriodType>(),
+                    scheduledAt: null,
                     subtype: x.Subtype is not null
                         ? x.Subtype.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>()
                         : null,
-                    reason: x.Reason.IsNullOrEmpty() == false ? x.Reason : null);
+                    reason: x.Reason.IsNullOrEmpty() == false ? x.Reason : null,
+                    doctorProfileId: null);
             }).ToList();
 
             var carePlanInstances = GenerateMeasurementInstancesForPatient(carePlans);

@@ -24,10 +24,15 @@ public sealed class DeleteCarePlanInstanceCommandHandler : ICommandHandler<Delet
         }
         
         var instanceFound =
-            await _carePlanMeasurementInstanceRepository.FindSingleAsync(instance => instance.Id == command.Id, true, cancellationToken);
+            await _carePlanMeasurementInstanceRepository.FindSingleAsync(instance => instance.Id == command.Id, true, cancellationToken, includeProperties: instance => instance.CarePlanMeasurementTemplate! );
         if (instanceFound is null)
         {
             return Result.Failure<Success>(CarePlanInstanceErrors.CarePlanInstanceNotExist);
+        }
+        
+        if (instanceFound.CarePlanMeasurementTemplate?.DoctorProfileId != null)
+        {
+            return Result.Failure<Success>(CarePlanInstanceErrors.CanNotDeleteCarePlanInstanceBelongToDoctor);
         }
 
         if (instanceFound.PatientProfileId != patientFound.Id)

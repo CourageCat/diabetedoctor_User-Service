@@ -1,5 +1,6 @@
 using System.Text;
 using UserService.Contract.Common.DomainErrors;
+using UserService.Contract.DTOs.Doctor;
 using UserService.Contract.Services.Patients.Filters;
 using UserService.Contract.Services.Patients.Queries;
 using UserService.Contract.Services.Patients.Responses;
@@ -10,12 +11,14 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
 {
     public async Task<Result<Success<CursorPagedResult<CarePlanTemplateResponse>>>> Handle(GetAllCarePlanTemplatesQuery query, CancellationToken cancellationToken)
     {
-        var patientFound = await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.PatientId);
+        var patientFound = await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.PatientId, cancellationToken: cancellationToken);
         if (patientFound is null)
         {
             return Result.Failure<Success<CursorPagedResult<CarePlanTemplateResponse>>>(PatientErrors.ProfileNotExist);
         }
         var templateQuery = context.CarePlanMeasurements
+            .Include(x => x.DoctorProfile)
+            .ThenInclude(x => x!.User)
             .AsSplitQuery();
         var cursorValues = new List<string>();
         if (query.Pagination.Cursor != null)
@@ -24,7 +27,7 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
         
-        templateQuery = ApplyFilter(templateQuery, query.Filters, cursorValues, patientFound.Id);
+        templateQuery = await ApplyFilter(templateQuery, query.Filters, cursorValues, patientFound.Id);
         templateQuery = ApplySorting(templateQuery, query.Filters);
         var templatesFoundAfterPagination = await templateQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = templatesFoundAfterPagination.Count > query.Pagination.PageSize;
@@ -43,7 +46,7 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             result));
     }
 
-    private IQueryable<CarePlanMeasurementTemplate> ApplyFilter(IQueryable<CarePlanMeasurementTemplate> query, GetAllCarePlanTemplatesFilter filter, List<string> cursorValues, Guid patientId)
+    private async Task<IQueryable<CarePlanMeasurementTemplate>> ApplyFilter(IQueryable<CarePlanMeasurementTemplate> query, GetAllCarePlanTemplatesFilter filter, List<string> cursorValues, Guid patientId)
     {
         // Always filter out deleted doctors
         query = query.Where(x =>
@@ -160,6 +163,20 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             var subTypeFilter = filter.SubType.Value.ToEnum<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>();
             query = query.Where(x => x.Subtype == subTypeFilter);
         }
+        
+        // Filter by DoctorId
+        if (filter.DoctorId != null)
+        {
+            var doctorFound = await context.DoctorProfiles.FirstOrDefaultAsync(x => x.UserId == filter.DoctorId.Value);
+            if (doctorFound != null)
+            {
+                query = query.Where(x => x.DoctorProfileId == doctorFound.Id);
+            }
+        }
+        else
+        {
+            query = query.Where(x => x.DoctorProfileId == null);
+        }
 
         return query;
     }
@@ -197,7 +214,12 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
                 ScheduledAt = template.ScheduledAt,
                 SubType = template.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
                 Reason =  template.Reason,
-                CreatedDate = template.CreatedDate
+                CreatedDate = template.CreatedDate,
+                Doctor = template.DoctorProfile != null ? new DoctorDto()
+                {
+                    Id = template.DoctorProfile.Id.ToString(),
+                    Name = template.DoctorProfile.User.DisplayName,
+                } : null
             });
     }
     

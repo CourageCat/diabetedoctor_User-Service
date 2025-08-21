@@ -24,16 +24,20 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Guid id,
         Guid patientProfileId,
         RecordType recordType,
-        HealthCarePlanPeriodType period,
+        HealthCarePlanPeriodType? period,
+        TimeOnly? scheduledAt,
         HealthCarePlanSubTypeType? subtype,
-        string? reason)
+        string? reason,
+        Guid? doctorProfileId)
     {
         Id = id;
         PatientProfileId = patientProfileId;
         RecordType = recordType;
         Period = period;
+        ScheduledAt = scheduledAt;
         Subtype = subtype;
         Reason = reason;
+        DoctorProfileId = doctorProfileId;
         CreatedDate = DateTime.UtcNow;
         ModifiedDate = DateTime.UtcNow;
         IsDeleted = false;
@@ -43,34 +47,35 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Guid id,
         Guid patientProfileId,
         RecordType recordType,
-        HealthCarePlanPeriodType period,
+        HealthCarePlanPeriodType? period,
+        TimeOnly? scheduledAt,
         HealthCarePlanSubTypeType? subtype,
-        string? reason)
+        string? reason,
+        Guid? doctorProfileId)
     {
         return new CarePlanMeasurementTemplate(
             id,
             patientProfileId,
             recordType,
             period,
+            scheduledAt,
             subtype,
-            reason
+            reason,
+            doctorProfileId
         );
     }
     
     public void Update(
         RecordType recordType,
-        HealthCarePlanPeriodType period,
+        HealthCarePlanPeriodType? period,
+        TimeOnly? scheduledAt,
         HealthCarePlanSubTypeType? subtype)
     {
         RecordType = recordType;
         Period = period;
+        ScheduledAt = scheduledAt;
         Subtype = subtype;
         ModifiedDate = DateTime.UtcNow;
         Reason = null;
-    }
-
-    public static CarePlanMeasurementTemplate CreateEmpty()
-    {
-        return new CarePlanMeasurementTemplate();
     }
 }

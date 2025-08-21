@@ -1,4 +1,5 @@
 ﻿using UserService.Contract.Common.DomainErrors;
+using UserService.Contract.DTOs.Doctor;
 using UserService.Contract.Services.Patients.Queries;
 using UserService.Contract.Services.Patients.Responses;
 
@@ -29,9 +30,17 @@ public sealed class GetCarePlanMeasurementQueryHandler
         var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
         var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
         var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
-
+        DoctorProfile? doctorFound = null;
+        if (query.DoctorId != null)
+        {
+            doctorFound = await _context.DoctorProfiles.FirstOrDefaultAsync(x => x.UserId == query.DoctorId.Value, cancellationToken);
+        }
         var rawInstances = await _context.CarePlanMeasurementInstances
+            .Include(x => x.CarePlanMeasurementTemplate)
+            .ThenInclude(x => x!.DoctorProfile)
+            .ThenInclude(x => x!.User)
             .Where(x => x.PatientProfileId == patientId &&
+                        (x.CarePlanMeasurementTemplate != null && (doctorFound != null ? x.CarePlanMeasurementTemplate!.DoctorProfileId == doctorFound.Id : x.CarePlanMeasurementTemplate.DoctorProfileId == null)) &&
                         x.ScheduledAt.AddHours(7).Date >= fromDate &&
                         x.ScheduledAt.AddHours(7).Date <= toDate)
             .Select(x => new {
@@ -42,7 +51,8 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 x.Reason,
                 x.ScheduledAt,
                 x.MeasuredAt,
-                x.IsCompleted
+                x.IsCompleted,
+                x.CarePlanMeasurementTemplate,
             })
             .ToListAsync(cancellationToken);
 
@@ -55,7 +65,12 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 Reason = x.Reason,
                 ScheduledAt = x.ScheduledAt,
                 MeasuredAt = x.MeasuredAt,
-                IsCompleted = x.IsCompleted
+                IsCompleted = x.IsCompleted,
+                Doctor = x.CarePlanMeasurementTemplate!.DoctorProfile != null ? new DoctorDto()
+                {
+                    Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
+                    Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
+                } : null
             })
             .ToList();
 
