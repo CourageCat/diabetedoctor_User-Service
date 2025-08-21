@@ -9,6 +9,10 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
 
     public Guid PatientProfileId { get; private set; }
     public PatientProfile PatientProfile { get; private set; }
+    
+    // DoctorProfile
+    public Guid? DoctorProfileId { get; private set; }
+    public DoctorProfile? DoctorProfile { get; private set; } = default!;
     private CarePlanMeasurementTemplate() { } // For EF Cores
 
     // Lịch đo đường huyết từng ngày

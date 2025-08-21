@@ -14,6 +14,9 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
     public UserInfo User { get; private set; } = null!;
     public HospitalProfile HospitalProfile { get; private set; } = default!;
     public HospitalStaff HospitalStaff { get; private set; } = default!;
+    
+    private readonly List<CarePlanMeasurementTemplate> _carePlanMeasurementTemplates = [];
+    public IReadOnlyCollection<CarePlanMeasurementTemplate> CarePlanMeasurementTemplates => _carePlanMeasurementTemplates.AsReadOnly();
 
     private DoctorProfile()
     {

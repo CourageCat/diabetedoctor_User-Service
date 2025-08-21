@@ -20,6 +20,7 @@ public sealed class HealthRecord : DomainEntity<Guid>
     // Ghi chú của người dùng
     public string? PersonNote { get; private set; }
     public string? AssistantNote { get; private set; }
+    public string? DoctorNote { get; private set; }
 
     // Lịch đo đường huyết từng ngày
     public CarePlanMeasurementInstance? CarePlanMeasurementInstance { get; private set; } = null!;
