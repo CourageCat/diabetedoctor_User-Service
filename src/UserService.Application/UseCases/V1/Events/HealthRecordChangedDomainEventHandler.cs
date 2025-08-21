@@ -30,15 +30,11 @@ public sealed class HealthRecordChangedDomainEventHandler
 
             try
             {
-                var httpClientFactory = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>();
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var healthRecordRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<HealthRecord, Guid>>();
                 var carePlanInstanceRepo = scope.ServiceProvider
                     .GetRequiredService<IRepositoryBase<CarePlanMeasurementInstance, Guid>>();
-
-                var patientRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<PatientProfile, Guid>>();
-
-                await HandleUpdateCarePlaneMark(httpClientFactory, healthRecord, unitOfWork, healthRecordRepo,
+                await HandleUpdateCarePlaneMark(healthRecord, @event.CarePlanInstanceId, unitOfWork, healthRecordRepo,
                     carePlanInstanceRepo, cancellationToken);
             }
             catch (Exception ex)
@@ -51,8 +47,8 @@ public sealed class HealthRecordChangedDomainEventHandler
     }
 
     private async Task HandleUpdateCarePlaneMark(
-        IHttpClientFactory httpClientFactory,
         HealthRecord healthRecord,
+        Guid carePlanInstanceId,
         IUnitOfWork unitOfWork,
         IRepositoryBase<HealthRecord, Guid> healthRecordRepo,
         IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanRepo,
@@ -70,13 +66,12 @@ public sealed class HealthRecordChangedDomainEventHandler
         var to = measuredAtUtc.AddMinutes(30);
 
         var carePlanInstance = await carePlanRepo.FindSingleAsync(x =>
+            x.Id == carePlanInstanceId &&
             x.PatientProfileId == healthRecord.PatientProfileId &&
             x.RecordType == healthRecord.RecordType &&
-            x.ScheduledAt >= from &&
-            x.ScheduledAt <= to &&
             !x.IsCompleted, true, cancellationToken);
 
-        if (carePlanInstance != null)
+        if (carePlanInstance != null && carePlanInstance.ScheduledAt >= from && carePlanInstance.ScheduledAt <= to)
         {
             carePlanInstance.MarkCompleted(healthRecord.MeasuredAt, healthRecord.Id);
             carePlanRepo.Update(carePlanInstance);

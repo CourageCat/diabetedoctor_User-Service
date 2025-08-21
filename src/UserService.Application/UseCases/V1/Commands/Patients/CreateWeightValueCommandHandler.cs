@@ -33,7 +33,12 @@ public sealed class CreateWeightValueCommandHandler
 
         _healthRecordRepository.Add(healthRecord);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
+        if (command.CarePlanInstanceId.HasValue)
+        {
+            await _publisher.Publish(
+                new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord, command.CarePlanInstanceId.Value),
+                cancellationToken);
+        }
 
         return Result.Success(new Success<string>(HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Code, HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Message, healthRecord.Id.ToString()));
     }

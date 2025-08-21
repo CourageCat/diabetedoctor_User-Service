@@ -11,7 +11,8 @@ public sealed class CreateBloodGlucoseValueCommandHandler
     private readonly IPublisher _publisher;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreateBloodGlucoseValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository, IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher, IUnitOfWork unitOfWork)
+    public CreateBloodGlucoseValueCommandHandler(IRepositoryBase<PatientProfile, Guid> patientProfileRepository,
+        IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IPublisher publisher, IUnitOfWork unitOfWork)
     {
         _patientProfileRepository = patientProfileRepository;
         _healthRecordRepository = healthRecordRepository;
@@ -19,10 +20,11 @@ public sealed class CreateBloodGlucoseValueCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success<string>>> Handle(CreateBloodGlucoseValueCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Success<string>>> Handle(CreateBloodGlucoseValueCommand command,
+        CancellationToken cancellationToken)
     {
         var patientProfile = await _patientProfileRepository.FindSingleAsync
-            (p => p.UserId == command.UserId,
+        (p => p.UserId == command.UserId,
             includeProperties: p => p.HealthRecords,
             cancellationToken: cancellationToken);
 
@@ -31,11 +33,17 @@ public sealed class CreateBloodGlucoseValueCommandHandler
 
         var healthRecord = CreateHealthRecord(patientProfile.Id, command);
         Console.WriteLine(healthRecord.PatientProfileId);
-        _healthRecordRepository.Add(healthRecord); 
+        _healthRecordRepository.Add(healthRecord);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (command.CarePlanInstanceId.HasValue)
+        {
+            await _publisher.Publish(
+                new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord, command.CarePlanInstanceId.Value),
+                cancellationToken);
+        }
 
-        await _publisher.Publish(new HealthRecordCreatedDomainEvent(Guid.NewGuid(), healthRecord), cancellationToken);
-        return Result.Success(new Success<string>(HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Code, HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Message, healthRecord.Id.ToString()));
+        return Result.Success(new Success<string>(HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Code,
+            HealthRecordMessages.CreateHealthRecordSuccessfully.GetMessage().Message, healthRecord.Id.ToString()));
     }
 
     /// <summary>
@@ -45,9 +53,12 @@ public sealed class CreateBloodGlucoseValueCommandHandler
     {
         var measureTime = command.MeasureTime.ToEnum<BloodGlucoseMeasureTimeEnum, BloodGlucoseMeasureTimeType>();
         var value = BloodGlucoseValue.Of(command.Value, measureTime);
-        var measurementAt = command.MeasurementAt != null ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc) : DateTime.UtcNow;
+        var measurementAt = command.MeasurementAt != null
+            ? DateTime.SpecifyKind((DateTime)command.MeasurementAt, DateTimeKind.Utc)
+            : DateTime.UtcNow;
         var recordId = new UuidV7().Value;
-        var record = HealthRecord.Create(patientId, RecordType.BloodGlucose, value, measuredAt: measurementAt, personNote: command.PersonNote, id: recordId);
+        var record = HealthRecord.Create(patientId, RecordType.BloodGlucose, value, measuredAt: measurementAt,
+            personNote: command.PersonNote, id: recordId);
 
         return record;
     }

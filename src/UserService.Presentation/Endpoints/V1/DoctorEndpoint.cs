@@ -27,6 +27,15 @@ public static class DoctorEndpoint
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         group.MapPut("profile", HandleUpdateDoctorProfileAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
+        // Care Plan Template
+        group.MapPost("{patientId}/template", HandleCreateCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("{patientId}/template", HandleGetAllCarePlanTemplatesAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPut("{patientId}/template/{carePlanTemplateId}", HandleUpdateCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapDelete("{patientId}/template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
         return builder;
     }
     
@@ -84,6 +93,67 @@ public static class DoctorEndpoint
             return Results.Unauthorized();        
         var command = request with { UserId = userId };
 
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleCreateCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] CreateCarePlanTemplateCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId };
+
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleUpdateCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId,
+        [FromBody] UpdateCarePlanTemplateCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { PatientId = userId, Id = carePlanTemplateId};
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetAllCarePlanTemplatesAsync(ISender sender, IUserContext context, 
+        [AsParameters] CursorPaginationRequest cursorPaginationRequest,
+        [AsParameters] GetAllCarePlanTemplatesFilter filters)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var query = new GetAllCarePlanTemplatesQuery()
+        {
+            PatientId = userId,
+            Pagination = cursorPaginationRequest,
+            Filters = filters
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleDeleteCarePlanTemplateAsync(
+        ISender sender,
+        IUserContext context,
+        Guid carePlanTemplateId)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();        
+        var command = new DeleteCarePlanTemplateCommand { PatientId = userId, Id = carePlanTemplateId};
         var result = await sender.Send(command);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
