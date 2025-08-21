@@ -190,7 +190,7 @@ public sealed class PatientChangedDomainEventHandler
         return instances;
     }
 
-    private static TimeOnly MapPeriodToTime(HealthCarePlanPeriodType period)
+    private static TimeOnly MapPeriodToTime(HealthCarePlanPeriodType? period)
     {
         return period switch
         {

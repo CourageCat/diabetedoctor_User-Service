@@ -193,7 +193,8 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
             {
                 Id = template.Id.ToString(),
                 RecordType = template.RecordType.ToEnum<RecordType, RecordEnum>(),
-                Period = template.Period.ToEnum<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
+                Period = template.Period.ToEnumNullable<HealthCarePlanPeriodType, HealthCarePlanPeriodEnum>(),
+                ScheduledAt = template.ScheduledAt,
                 SubType = template.Subtype.ToEnumNullable<HealthCarePlanSubTypeType, HealthCarePlanSubTypeEnum>(),
                 Reason =  template.Reason,
                 CreatedDate = template.CreatedDate

@@ -72,7 +72,7 @@ public class GenerateCareplanJob : IJob
         return instances;
     }
 
-    private static TimeOnly MapPeriodToTime(HealthCarePlanPeriodType period)
+    private static TimeOnly MapPeriodToTime(HealthCarePlanPeriodType? period)
     {
         return period switch
         {
