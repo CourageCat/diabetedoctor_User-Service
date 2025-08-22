@@ -39,10 +39,14 @@ public sealed class GetCarePlanMeasurementQueryHandler
             .Include(x => x.CarePlanMeasurementTemplate)
             .ThenInclude(x => x!.DoctorProfile)
             .ThenInclude(x => x!.User)
-            .Where(x => x.PatientProfileId == patientId &&
-                         
-                        x.ScheduledAt.AddHours(7).Date >= fromDate &&
-                        x.ScheduledAt.AddHours(7).Date <= toDate)
+            .Where(x =>
+                x.PatientProfileId == patientId &&
+                (doctorFound != null ? 
+                    (x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfileId == doctorFound.Id) 
+                    : x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfile != null ? x.CarePlanMeasurementTemplate.DoctorProfile == null : true ) && // <- no filter when doctorFound == null
+                x.ScheduledAt.AddHours(7).Date >= fromDate &&
+                x.ScheduledAt.AddHours(7).Date <= toDate)
+
             .Select(x => new {
                 x.Id,
                 x.RecordType,
@@ -66,12 +70,12 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 ScheduledAt = x.ScheduledAt,
                 MeasuredAt = x.MeasuredAt,
                 IsCompleted = x.IsCompleted,
-                // Doctor = x.CarePlanMeasurementTemplate!.DoctorProfile != null ? new DoctorDto()
-                // {
-                //     Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
-                //     Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
-                //     Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
-                // } : null
+                Doctor = x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfile != null ? new DoctorDto()
+                {
+                    Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
+                    Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
+                    Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
+                } : null
             })
             .ToList();
 
