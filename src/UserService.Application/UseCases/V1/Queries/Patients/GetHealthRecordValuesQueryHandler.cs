@@ -32,11 +32,22 @@ public sealed class GetHealthRecordValuesQueryHandler
         var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
         var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
         var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
-        
-        var healthRecordsQuery = _context.HealthRecords
-            .Where(hr => hr.PatientProfileId == patientId
-                        && hr.MeasuredAt.AddHours(7).Date >= fromDate
-                        && hr.MeasuredAt.AddHours(7).Date <= toDate);
+        IQueryable<HealthRecord> healthRecordsQuery;
+        if (!query.isBelongToDoctorTemplate)
+        {
+            healthRecordsQuery = _context.HealthRecords
+                .Where(hr => hr.PatientProfileId == patientId
+                             && hr.MeasuredAt.AddHours(7).Date >= fromDate
+                             && hr.MeasuredAt.AddHours(7).Date <= toDate);
+        }
+        else
+        {
+            healthRecordsQuery = _context.HealthRecords
+                .Where(hr => hr.PatientProfileId == patientId
+                             && hr.CarePlanMeasurementInstance!.CarePlanMeasurementTemplate!.DoctorProfileId != null
+                             && hr.MeasuredAt.AddHours(7).Date >= fromDate
+                             && hr.MeasuredAt.AddHours(7).Date <= toDate); 
+        }
 
         if (recordTypes is not null)
             healthRecordsQuery = healthRecordsQuery.Where(hr => recordTypes.Contains(hr.RecordType));

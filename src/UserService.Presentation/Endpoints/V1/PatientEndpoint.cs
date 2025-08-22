@@ -198,6 +198,7 @@ public static class PatientEndpoint
         IUserContext context,
         [FromQuery] string recordTypes,
         [FromQuery] bool newest = true,
+        [FromQuery] bool isBelongToDoctorTemplate = false,
         [FromQuery] string? fromDate = null,
         [FromQuery] string? toDate = null,
         [FromQuery] bool onePerType = true
@@ -219,7 +220,7 @@ public static class PatientEndpoint
             .Select(rt => rt.Value)
             .ToList();
 
-        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, fromDateParse,
+        var result = await sender.Send(new GetHealthRecordValuesQuery(userId, parsedRecordTypes, newest, isBelongToDoctorTemplate, fromDateParse,
             toDateParse, onePerType));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -230,6 +231,7 @@ public static class PatientEndpoint
         Guid patientId,
         [FromQuery] string recordTypes,
         [FromQuery] bool newest = true,
+        [FromQuery] bool isBelongToDoctorTemplate = false,
         [FromQuery] string? fromDate = null,
         [FromQuery] string? toDate = null,
         [FromQuery] bool onePerType = true
@@ -246,7 +248,7 @@ public static class PatientEndpoint
             .Select(rt => rt.Value)
             .ToList();
 
-        var result = await sender.Send(new GetHealthRecordValuesQuery(patientId, parsedRecordTypes, newest,
+        var result = await sender.Send(new GetHealthRecordValuesQuery(patientId, parsedRecordTypes, newest, isBelongToDoctorTemplate,
             fromDateParse, toDateParse, onePerType));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
