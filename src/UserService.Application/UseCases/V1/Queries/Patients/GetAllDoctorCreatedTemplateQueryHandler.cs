@@ -28,7 +28,7 @@ public sealed class GetAllDoctorCreatedTemplateQueryHandler(ApplicationDbContext
         return doctorProfiles.ToList().Select(doctor =>
             new DoctorDto()
             {
-                Id = doctor.Id.ToString(),
+                Id = doctor.UserId.ToString(),
                 Name = doctor.User.DisplayName,
                 Avatar = doctor.User.Avatar.Url,
             }
