@@ -33,7 +33,7 @@ public sealed class GetHealthRecordValuesQueryHandler
         var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
         var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
         IQueryable<HealthRecord> healthRecordsQuery;
-        if (!query.isBelongToDoctorTemplate)
+        if (!query.IsBelongToDoctorTemplate)
         {
             healthRecordsQuery = _context.HealthRecords
                 .Where(hr => hr.PatientProfileId == patientId

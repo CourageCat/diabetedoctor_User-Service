@@ -4,7 +4,7 @@ public record GetHealthRecordValuesQuery
     (Guid UserId,
     List<RecordEnum> RecordTypes,
     bool Newest = true,
-    bool isBelongToDoctorTemplate = false,
+    bool IsBelongToDoctorTemplate = false,
     DateTimeOffset? FromDate = null,
     DateTimeOffset? ToDate = null,
     bool OnePerType = true) : IQuery<Success<GetHealthRecordResponse>>;
