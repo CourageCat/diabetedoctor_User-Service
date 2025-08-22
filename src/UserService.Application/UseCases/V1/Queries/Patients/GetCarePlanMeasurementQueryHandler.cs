@@ -40,7 +40,7 @@ public sealed class GetCarePlanMeasurementQueryHandler
             .ThenInclude(x => x!.DoctorProfile)
             .ThenInclude(x => x!.User)
             .Where(x => x.PatientProfileId == patientId &&
-                        (x.CarePlanMeasurementTemplate != null && (doctorFound != null ? x.CarePlanMeasurementTemplate!.DoctorProfileId == doctorFound.Id : x.CarePlanMeasurementTemplate.DoctorProfileId == null)) &&
+                         
                         x.ScheduledAt.AddHours(7).Date >= fromDate &&
                         x.ScheduledAt.AddHours(7).Date <= toDate)
             .Select(x => new {
@@ -66,12 +66,12 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 ScheduledAt = x.ScheduledAt,
                 MeasuredAt = x.MeasuredAt,
                 IsCompleted = x.IsCompleted,
-                Doctor = x.CarePlanMeasurementTemplate!.DoctorProfile != null ? new DoctorDto()
-                {
-                    Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
-                    Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
-                    Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
-                } : null
+                // Doctor = x.CarePlanMeasurementTemplate!.DoctorProfile != null ? new DoctorDto()
+                // {
+                //     Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
+                //     Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
+                //     Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
+                // } : null
             })
             .ToList();
 

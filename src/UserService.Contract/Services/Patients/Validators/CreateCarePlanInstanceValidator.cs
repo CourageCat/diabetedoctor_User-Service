@@ -15,8 +15,8 @@ public class CreateCarePlanInstanceValidator : AbstractValidator<CreateCarePlanI
             .When(x => x.SubType != null)
             .WithMessage("Ngữ cảnh không phù hợp!");
         RuleFor(x => x.ScheduledAt)
-            .Must(scheduleTime => scheduleTime >= DateTime.UtcNow.AddMinutes(30))
-            .WithMessage("Thời điểm đo phải lớn hơn hiện tại ít nhất 30 phút!");
+            .Must(scheduleTime => scheduleTime >= DateTime.UtcNow.AddMinutes(5))
+            .WithMessage("Thời điểm đo phải lớn hơn hiện tại ít nhất 5 phút!");
 
     }
 }
