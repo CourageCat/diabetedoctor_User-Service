@@ -8,17 +8,14 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
     private readonly IRepositoryBase<PatientProfile, Guid> _patientRepository;
     private readonly IRepositoryBase<DoctorProfile, Guid> _doctorRepository;
     private readonly IRepositoryBase<CarePlanMeasurementTemplate, Guid> _carePlanMeasurementRepository;
-    private readonly IRepositoryBase<CarePlanMeasurementInstance, Guid> _carePlanMeasurementInstanceRepository;
 
-    public CreateCarePlanTemplateCommandHandler(IRepositoryBase<PatientProfile, Guid> patientRepository, IRepositoryBase<DoctorProfile, Guid> doctorRepository, IRepositoryBase<CarePlanMeasurementTemplate, Guid> carePlanMeasurementRepository, IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanMeasurementInstanceRepository)
+    public CreateCarePlanTemplateCommandHandler(IRepositoryBase<PatientProfile, Guid> patientRepository, IRepositoryBase<DoctorProfile, Guid> doctorRepository, IRepositoryBase<CarePlanMeasurementTemplate, Guid> carePlanMeasurementRepository)
     {
         _patientRepository = patientRepository;
         _doctorRepository = doctorRepository;
         _carePlanMeasurementRepository = carePlanMeasurementRepository;
-        _carePlanMeasurementInstanceRepository = carePlanMeasurementInstanceRepository;
     }
-
-
+    
     public async Task<Result<Success>> Handle(CreateCarePlanTemplateCommand command, CancellationToken cancellationToken)
     {
         var patientFound =
@@ -45,11 +42,6 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
         
         var carePlanTemplate = CreateCarePlanMeasurementTemplate(patientFound.Id, doctorFound.Id, command);
         _carePlanMeasurementRepository.Add(carePlanTemplate);
-        var carePlanInstance = CreateInstanceFromTemplate(carePlanTemplate);
-        if (carePlanInstance is not null)
-        {
-            _carePlanMeasurementInstanceRepository.Add(carePlanInstance);
-        }
         return Result.Success(new Success(CarePlanTemplateMessages.CreateCarePlanTemplateSuccessfully.GetMessage().Code, CarePlanTemplateMessages.CreateCarePlanTemplateSuccessfully.GetMessage().Message));
     }
 
@@ -62,35 +54,6 @@ public sealed class CreateCarePlanTemplateCommandHandler : ICommandHandler<Creat
         var reason = command.Reason ?? "Bác sĩ không đưa lí do";
         var carePlanTemplate = CarePlanMeasurementTemplate.Create(carePlanTemplateId, patientId, recordType, null, command.ScheduledAt, subType, reason, doctorId);
         return carePlanTemplate;
-    }
-    
-    private CarePlanMeasurementInstance? CreateInstanceFromTemplate(CarePlanMeasurementTemplate template)
-    {
-        var scheduledDate = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam).Date;
-        var now = DateTime.UtcNow;
-        var time = template.ScheduledAt!.Value; // TimeOnly
-
-        var scheduledDateTime = DateTime.SpecifyKind(
-            scheduledDate.Add(time.ToTimeSpan()), // cộng giờ vào ngày
-            DateTimeKind.Utc
-        );
-            
-        var scheduledDateTimeUtc = DateTimeHelper.ToUtcTime(NationEnum.VietNam, scheduledDateTime);
-            
-        // Nếu thời gian đo nhỏ hơn thời gian hiện tại hoặc thời gian đo chỉ hơn thời gian hiện tại dưới 5 phút thì không thêm lịch đo
-        if (scheduledDateTimeUtc <= now || (scheduledDateTimeUtc - now) <= TimeSpan.FromMinutes(5))
-        {
-            return null;
-        }
-        
-        var instanceId = new UuidV7().Value;
-        return CarePlanMeasurementInstance.CreateFromTemplate(
-            instanceId,
-            template: template,
-            patientProfileId: template.PatientProfileId,
-            scheduledAt: scheduledDateTimeUtc
-        );
-        
     }
     
     /// <summary>

@@ -44,7 +44,7 @@ public sealed class GetHealthRecordValuesQueryHandler
         {
             healthRecordsQuery = _context.HealthRecords
                 .Where(hr => hr.PatientProfileId == patientId
-                             && hr.CarePlanMeasurementInstance!.CarePlanMeasurementTemplate!.DoctorProfileId != null
+                             && hr.CarePlanMeasurementInstance != null ? hr.CarePlanMeasurementInstance!.DoctorProfileId != null : true
                              && hr.MeasuredAt.AddHours(7).Date >= fromDate
                              && hr.MeasuredAt.AddHours(7).Date <= toDate); 
         }

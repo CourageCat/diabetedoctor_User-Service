@@ -10,6 +10,8 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
 
     // Thời gian đã đo
     public DateTime? MeasuredAt { get; private set; }
+    // Lịch đo đã thông báo với Bệnh nhân
+    public bool IsNotified  { get; private set; }
 
     // PatientProfile
     public Guid PatientProfileId { get; private set; }
@@ -18,11 +20,9 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     // HealthRecord (nếu đã hoàn tất cập nhật)
     public Guid? HealthRecordId { get; private set; }
     public HealthRecord? HealthRecord { get; private set; }
-
-    // Template gốc
-    public Guid? CarePlanMeasurementTemplateId { get; private set; }
-    public CarePlanMeasurementTemplate? CarePlanMeasurementTemplate { get; private set; }
-
+    // DoctorProfile
+    public Guid? DoctorProfileId { get; private set; }
+    public DoctorProfile? DoctorProfile { get; private set; } = default!;
     // Snapshot lại các trường quan trọng của Template gốc
     public RecordType RecordType { get; private set; }
     public HealthCarePlanPeriodType? Period { get; private set; }
@@ -43,11 +43,12 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
         {
             Id = id,
             PatientProfileId = patientProfileId,
-            CarePlanMeasurementTemplateId = template.Id,
             RecordType = template.RecordType,
             Period = template.Period,
             Subtype = template.Subtype,
             Reason = template.Reason,
+            IsNotified = false,
+            DoctorProfileId = template.DoctorProfileId,
             ScheduledAt = scheduledAt,
             IsCompleted = false,
             CreatedDate = DateTime.UtcNow,
@@ -59,6 +60,7 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
     public static CarePlanMeasurementInstance Create(
         Guid id,
         Guid patientProfileId,
+        Guid? doctorProfileId, 
         RecordType recordType,
         HealthCarePlanSubTypeType? subtype,
         DateTime scheduledAt)
@@ -67,8 +69,10 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
         {
             Id = id,
             PatientProfileId = patientProfileId,
+            DoctorProfileId = doctorProfileId,
             RecordType = recordType,
             Subtype = subtype,
+            IsNotified = false,
             ScheduledAt = scheduledAt,
             IsCompleted = false,
             CreatedDate = DateTime.UtcNow,

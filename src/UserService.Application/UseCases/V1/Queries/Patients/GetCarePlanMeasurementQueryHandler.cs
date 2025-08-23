@@ -36,17 +36,15 @@ public sealed class GetCarePlanMeasurementQueryHandler
             doctorFound = await _context.DoctorProfiles.FirstOrDefaultAsync(x => x.UserId == query.DoctorId.Value, cancellationToken);
         }
         var rawInstances = await _context.CarePlanMeasurementInstances
-            .Include(x => x.CarePlanMeasurementTemplate)
-            .ThenInclude(x => x!.DoctorProfile)
+            .Include(x => x.DoctorProfile)
             .ThenInclude(x => x!.User)
             .Where(x =>
                 x.PatientProfileId == patientId &&
                 (doctorFound != null ? 
-                    (x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfileId == doctorFound.Id) 
-                    : x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfile != null ? x.CarePlanMeasurementTemplate.DoctorProfile == null : true ) && // <- no filter when doctorFound == null
+                    (x.DoctorProfileId == doctorFound.Id) 
+                    : x.DoctorProfileId == null) &&
                 x.ScheduledAt.AddHours(7).Date >= fromDate &&
                 x.ScheduledAt.AddHours(7).Date <= toDate)
-
             .Select(x => new {
                 x.Id,
                 x.RecordType,
@@ -56,8 +54,9 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 x.ScheduledAt,
                 x.MeasuredAt,
                 x.IsCompleted,
-                x.CarePlanMeasurementTemplate,
+                x.DoctorProfile
             })
+            .OrderByDescending(x => x.ScheduledAt)
             .ToListAsync(cancellationToken);
 
         var instances = rawInstances
@@ -70,11 +69,11 @@ public sealed class GetCarePlanMeasurementQueryHandler
                 ScheduledAt = x.ScheduledAt,
                 MeasuredAt = x.MeasuredAt,
                 IsCompleted = x.IsCompleted,
-                Doctor = x.CarePlanMeasurementTemplate != null && x.CarePlanMeasurementTemplate.DoctorProfile != null ? new DoctorDto()
+                Doctor = x.DoctorProfile != null ? new DoctorDto()
                 {
-                    Id = x.CarePlanMeasurementTemplate!.DoctorProfile.Id.ToString(),
-                    Name = x.CarePlanMeasurementTemplate!.DoctorProfile.User.DisplayName,
-                    Avatar = x.CarePlanMeasurementTemplate!.DoctorProfile.User.Avatar.Url
+                    Id = x.DoctorProfile.Id.ToString(),
+                    Name = x.DoctorProfile.User.DisplayName,
+                    Avatar = x.DoctorProfile.User.Avatar.Url
                 } : null
             })
             .ToList();

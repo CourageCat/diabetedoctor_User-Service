@@ -4,7 +4,7 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
 {
     public RecordType RecordType { get; private set; }       // Loại chỉ số: BloodGlucose, BloodPressure...
     public HealthCarePlanPeriodType? Period { get; private set; }               // Thời điểm đo: morning, before_sleep...
-    public TimeOnly? ScheduledAt { get; private set; }               // Thời điểm đo: morning, before_sleep...
+    public TimeOnly ScheduledAt { get; private set; }               // Thời điểm đo: morning, before_sleep...
     public HealthCarePlanSubTypeType? Subtype { get; private set; }             // Ngữ cảnh: fasting, pre-lunch, etc.
     public string? Reason { get; private set; }              // Lý do đo (AI giải thích)
 
@@ -16,16 +16,12 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
     public DoctorProfile? DoctorProfile { get; private set; } = default!;
     private CarePlanMeasurementTemplate() { } // For EF Cores
 
-    // Lịch đo đường huyết từng ngày
-    private readonly List<CarePlanMeasurementInstance> _carePlanMeasurementInstances = [];
-    public IReadOnlyCollection<CarePlanMeasurementInstance> CarePlanMeasurementInstances => _carePlanMeasurementInstances.AsReadOnly();
-
     public CarePlanMeasurementTemplate(
         Guid id,
         Guid patientProfileId,
         RecordType recordType,
         HealthCarePlanPeriodType? period,
-        TimeOnly? scheduledAt,
+        TimeOnly scheduledAt,
         HealthCarePlanSubTypeType? subtype,
         string? reason,
         Guid? doctorProfileId)
@@ -48,7 +44,7 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
         Guid patientProfileId,
         RecordType recordType,
         HealthCarePlanPeriodType? period,
-        TimeOnly? scheduledAt,
+        TimeOnly scheduledAt,
         HealthCarePlanSubTypeType? subtype,
         string? reason,
         Guid? doctorProfileId)
@@ -68,7 +64,7 @@ public sealed class CarePlanMeasurementTemplate : DomainEntity<Guid>
     public void Update(
         RecordType recordType,
         HealthCarePlanPeriodType? period,
-        TimeOnly? scheduledAt,
+        TimeOnly scheduledAt,
         HealthCarePlanSubTypeType? subtype)
     {
         RecordType = recordType;

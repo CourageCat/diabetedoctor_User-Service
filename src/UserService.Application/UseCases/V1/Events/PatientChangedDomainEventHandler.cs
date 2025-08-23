@@ -134,7 +134,7 @@ public sealed class PatientChangedDomainEventHandler
                     patientProfileId: patientId,
                     recordType: x.RecordType.ToEnum<RecordEnum, RecordType>(),
                     period: x.Period.ToEnum<HealthCarePlanPeriodEnum, HealthCarePlanPeriodType>(),
-                    scheduledAt: null,
+                    scheduledAt: MapPeriodToTime(x.Period.ToEnum<HealthCarePlanPeriodEnum, HealthCarePlanPeriodType>()),
                     subtype: x.Subtype is not null
                         ? x.Subtype.ToEnumNullable<HealthCarePlanSubTypeEnum, HealthCarePlanSubTypeType>()
                         : null,

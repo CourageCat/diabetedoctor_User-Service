@@ -5,6 +5,8 @@ public class Wallet : AggregateRoot<Guid>
     public double? Revenue { get; private set; }
     public Guid UserId { get; private set; }
     public UserInfo User { get; private set; } = null!;
+    private readonly List<WalletTransaction> _walletTransactions = [];
+    public IReadOnlyCollection<WalletTransaction> WalletTransactions => _walletTransactions.AsReadOnly();
 
     public Wallet()
     {

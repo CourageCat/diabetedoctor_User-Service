@@ -44,6 +44,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<UserPackage> UserPackages { get; set; }
     public DbSet<PaymentHistory> PaymentHistories { get; set; }
     public DbSet<Wallet> Wallets { get; set; }
+    public DbSet<WalletTransaction> WalletTransactions { get; set; }
     public DbSet<OutboxEvent> OutboxEvents { get; set; }
     public DbSet<OutboxEventConsumer> OutboxEventConsumers { get; set; }
     
