@@ -1,6 +1,5 @@
 using System.Text;
 using UserService.Contract.Common.DomainErrors;
-using UserService.Contract.DTOs.Doctor;
 using UserService.Contract.Services.Doctors.Filters;
 using UserService.Contract.Services.Doctors.Queries;
 using UserService.Contract.Services.Doctors.Responses;

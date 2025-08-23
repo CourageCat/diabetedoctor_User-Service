@@ -43,7 +43,7 @@ public sealed class UpdateCarePlanInstanceCommandHandler : ICommandHandler<Updat
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
         var duplicatedInstance = await _carePlanMeasurementInstanceRepository.FindSingleAsync(
             instance => instance.PatientProfileId == patientFound.Id && instance.RecordType == recordType &&
-                        instance.ScheduledAt == command.ScheduledAt, true, cancellationToken);
+                        instance.ScheduledAt == command.ScheduledAt && instance.DoctorProfileId == null, true, cancellationToken);
         var isNewInstanceLikeOldInstance = false;
         // Check if the index update is duplicated but the duplicated index is different from the index in instance found 
         if (duplicatedInstance is not null)

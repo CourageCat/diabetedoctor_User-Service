@@ -10,6 +10,8 @@ public static class CarePlanTemplateErrors
         CarePlanTemplateMessages.CarePlanTemplateNotExist.GetMessage().Message);
     public static readonly Error CarePlanTemplateNotBelongToPatient = Error.Conflict(CarePlanTemplateMessages.CarePlanTemplateNotBelongToPatient.GetMessage().Code,
         CarePlanTemplateMessages.CarePlanTemplateNotBelongToPatient.GetMessage().Message);
+    public static readonly Error CarePlanTemplateNotBelongToDoctor = Error.Conflict(CarePlanTemplateMessages.CarePlanTemplateNotBelongToDoctor.GetMessage().Code,
+        CarePlanTemplateMessages.CarePlanTemplateNotBelongToDoctor.GetMessage().Message);
     public static readonly Error CanNotUpdateCarePlanTemplateBelongToDoctor = Error.Conflict(CarePlanTemplateMessages.CanNotUpdateCarePlanTemplateBelongToDoctor.GetMessage().Code,
         CarePlanTemplateMessages.CanNotUpdateCarePlanTemplateBelongToDoctor.GetMessage().Message);
     public static readonly Error CanNotDeleteCarePlanTemplateBelongToDoctor = Error.Conflict(CarePlanTemplateMessages.CanNotDeleteCarePlanTemplateBelongToDoctor.GetMessage().Code,

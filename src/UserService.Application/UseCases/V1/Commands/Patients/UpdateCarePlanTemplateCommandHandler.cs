@@ -7,16 +7,13 @@ public sealed class UpdateCarePlanTemplateCommandHandler : ICommandHandler<Updat
 {
     private readonly IRepositoryBase<PatientProfile, Guid> _patientRepository;
     private readonly IRepositoryBase<CarePlanMeasurementTemplate, Guid> _carePlanMeasurementRepository;
-    private readonly IRepositoryBase<CarePlanMeasurementInstance, Guid> _carePlanMeasurementInstanceRepository;
 
-    public UpdateCarePlanTemplateCommandHandler(IRepositoryBase<PatientProfile, Guid> patientRepository, IRepositoryBase<CarePlanMeasurementTemplate, Guid> carePlanMeasurementRepository, IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanMeasurementInstanceRepository)
+    public UpdateCarePlanTemplateCommandHandler(IRepositoryBase<PatientProfile, Guid> patientRepository, IRepositoryBase<CarePlanMeasurementTemplate, Guid> carePlanMeasurementRepository)
     {
         _patientRepository = patientRepository;
         _carePlanMeasurementRepository = carePlanMeasurementRepository;
-        _carePlanMeasurementInstanceRepository = carePlanMeasurementInstanceRepository;
     }
-
-
+    
     public async Task<Result<Success>> Handle(UpdateCarePlanTemplateCommand command, CancellationToken cancellationToken)
     {
         var patientFound =

@@ -24,7 +24,7 @@ public sealed class CreateCarePlanInstanceCommandHandler : ICommandHandler<Creat
         }
         
         var recordType = command.RecordType.ToEnum<RecordEnum, RecordType>();
-        var duplicatedInstance = await _carePlanInstanceRepository.AnyAsync(instance => instance.RecordType == recordType && instance.ScheduledAt == command.ScheduledAt && instance.DoctorProfileId == null, cancellationToken);
+        var duplicatedInstance = await _carePlanInstanceRepository.AnyAsync(instance => instance.PatientProfileId == patientFound.Id && instance.RecordType == recordType && instance.ScheduledAt == command.ScheduledAt && instance.DoctorProfileId == null, cancellationToken);
         if (duplicatedInstance)
         {
             return Result.Failure<Success>(CarePlanInstanceErrors.DuplicatedCarePlanInstance);
