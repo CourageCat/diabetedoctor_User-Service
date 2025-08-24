@@ -34,7 +34,7 @@ public static class DoctorEndpoint
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         group.MapPut("{patientId}/template/{carePlanTemplateId}", HandleUpdateCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
-        group.MapDelete("{patientId}/template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
+        group.MapDelete("template/{carePlanTemplateId}", HandleDeleteCarePlanTemplateAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         
         // Care Plan Instance
@@ -44,7 +44,7 @@ public static class DoctorEndpoint
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         group.MapPut("{patientId}/careplan/{carePlanTemplateId}", HandleUpdateCarePlanInstanceAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
-        group.MapDelete("{patientId}/careplan/{carePlanTemplateId}", HandleDeleteCarePlanInstanceAsync)
+        group.MapDelete("careplan/{carePlanTemplateId}", HandleDeleteCarePlanInstanceAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
         return builder;
     }
