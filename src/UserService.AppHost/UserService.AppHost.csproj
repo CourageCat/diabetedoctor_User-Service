@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\UserService.Api\UserService.Api.csproj" />
+    <ProjectReference Include="..\UserService.Web\UserService.Web.csproj" />
   </ItemGroup>
 
 </Project>
