@@ -32,6 +32,7 @@ public sealed class GetHealthRecordValuesQueryHandler
         var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
         var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
         var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
+
         IQueryable<HealthRecord> healthRecordsQuery;
         if (!query.IsBelongToDoctorTemplate)
         {
@@ -44,9 +45,9 @@ public sealed class GetHealthRecordValuesQueryHandler
         {
             healthRecordsQuery = _context.HealthRecords
                 .Where(hr => hr.PatientProfileId == patientId
-                             && hr.CarePlanMeasurementInstance != null ? hr.CarePlanMeasurementInstance!.DoctorProfileId != null : true
+                             && (hr.CarePlanMeasurementInstance == null || hr.CarePlanMeasurementInstance.DoctorProfileId != null)
                              && hr.MeasuredAt.AddHours(7).Date >= fromDate
-                             && hr.MeasuredAt.AddHours(7).Date <= toDate); 
+                             && hr.MeasuredAt.AddHours(7).Date <= toDate);
         }
 
         if (recordTypes is not null)
@@ -77,9 +78,11 @@ public sealed class GetHealthRecordValuesQueryHandler
             hr.PersonNote,
             hr.AssistantNote
         )).ToList();
-        // Generate Response with null value for not found Record Type
+
+        // Thêm các loại chỉ số không có dữ liệu
         AddNotFoundRecordTypeInHealthRecords(dtos, query.RecordTypes);
 
+        // Tính min và max
         (double? min, double? max) min_max = (null, null);
         if (recordTypes?.Count == 1)
         {
@@ -91,35 +94,49 @@ public sealed class GetHealthRecordValuesQueryHandler
 
             if (values.Any())
             {
-                var extractedValues = values.Select(hr => recordType switch
+                if (recordType == RecordType.BloodPressure)
                 {
-                    RecordType.Weight => ((WeightValue)hr.RecordValue).Value,
-                    RecordType.Height => ((HeightValue)hr.RecordValue).Value,
-                    RecordType.BloodGlucose => ((BloodGlucoseValue)hr.RecordValue).Value,
-                    RecordType.BloodPressure => ((BloodPressureValue)hr.RecordValue).Systolic,
-                    RecordType.HbA1c => ((HbA1cValue)hr.RecordValue).Value,
-                    _ => 0
-                }).Where(v => v > 0);
+                    // Đặc biệt: min = min của Systolic, max = max của Diastolic
+                    var systolicValues = values.Select(hr => ((BloodPressureValue)hr.RecordValue).Systolic);
+                    var diastolicValues = values.Select(hr => ((BloodPressureValue)hr.RecordValue).Diastolic);
 
-                if (extractedValues.Any())
+                    min_max = (
+                        min: systolicValues.Min(),
+                        max: diastolicValues.Max()
+                    );
+                }
+                else
                 {
-                    min_max = (extractedValues.Min(), extractedValues.Max());
+                    // Các chỉ số khác: dùng cùng một giá trị để tính min và max
+                    var extractedValues = values.Select(hr => GetValueByType(hr, recordType))
+                                                .Where(v => v > 0);
+
+                    if (extractedValues.Any())
+                    {
+                        min_max = (extractedValues.Min(), extractedValues.Max());
+                    }
                 }
             }
         }
-        var minmax = recordTypes?.Count == 1 ? new MinMax(min_max.max ?? 0, min_max.min ?? 0) : null;
-        var response = new GetHealthRecordResponse(HealthRecords: dtos, MinMax: minmax);
+
+        var minMaxDto = recordTypes?.Count == 1 
+            ? new MinMax(min_max.max ?? 0, min_max.min ?? 0) 
+            : null;
+
+        var response = new GetHealthRecordResponse(HealthRecords: dtos, MinMax: minMaxDto);
         return Result.Success(new Success<GetHealthRecordResponse>("", "", response));
     }
 
     private void AddNotFoundRecordTypeInHealthRecords(List<HealthRecordDto> healthRecords, List<RecordEnum> recordTypes)
     {
-        var listRecordTypesNotFoundFromHealthRecords = recordTypes
-            .Where(recordType => !healthRecords.Select(hr => hr.RecordType).ToList().Contains(recordType)).ToList();
-        listRecordTypesNotFoundFromHealthRecords.ForEach(recordType =>
+        var listRecordTypesNotFound = recordTypes
+            .Where(rt => !healthRecords.Select(hr => hr.RecordType).Contains(rt))
+            .ToList();
+
+        foreach (var recordType in listRecordTypesNotFound)
         {
             healthRecords.Add(new HealthRecordDto(null, recordType));
-        });
+        }
     }
 
     private static HealthRecordValueDto? MapHealthRecordValueToDto(RecordType recordType, HealthRecordValue value)
@@ -159,6 +176,6 @@ public sealed class GetHealthRecordValuesQueryHandler
 
     private static Result<Success<GetHealthRecordResponse>> FailureFromMessage(Error error)
     {
-        return Result.Failure<Success<GetHealthRecordResponse>> (error);
+        return Result.Failure<Success<GetHealthRecordResponse>>(error);
     }
 }

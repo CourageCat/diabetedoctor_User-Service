@@ -34,5 +34,6 @@
 	  <Folder Include="Services\Moderators\Commands\" />
 	  <Folder Include="Services\Moderators\Validators\" />
 	  <Folder Include="Services\Payments\Queries\" />
+	  <Folder Include="Services\Users\Validators\" />
 	</ItemGroup>
 </Project>

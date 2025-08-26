@@ -9,7 +9,7 @@ public static class QuartzExtensions
         services.AddQuartz(q =>
         {
             // Đăng ký job
-            var jobKey = new JobKey("GenerateCarePlanJob");
+            var jobKey = new JobKey("GenserateCarePlanJob");
             q.AddJob<GenerateCareplanJob>(opts => opts.WithIdentity(jobKey));
 
             // Trigger chạy mỗi ngày lúc 12h đêm (giờ VN)

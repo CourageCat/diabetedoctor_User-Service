@@ -20,10 +20,6 @@ public static class KafkaEventBusExtensions
                 settings.Config.MessageTimeoutMs = 10000;
                 settings.Config.RequestTimeoutMs = 10000;
                 settings.Config.RetryBackoffMs = 1000;
-                settings.Config.SaslUsername = kafkaSettings.SaslUsername;
-                settings.Config.SaslPassword = kafkaSettings.SaslPassword;
-                settings.Config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
-                settings.Config.SaslMechanism = SaslMechanism.Plain;
             },
             configureBuilder: producerBuilder => { producerBuilder.SetValueSerializer(new EventEnvelopeSerializer()); }
         );
@@ -49,10 +45,6 @@ public static class KafkaEventBusExtensions
                 settings.Config.GroupId = groupId;
                 settings.Config.AutoOffsetReset = AutoOffsetReset.Earliest;
                 settings.Config.EnableAutoCommit = false;
-                settings.Config.SaslMechanism = SaslMechanism.Plain;
-                settings.Config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
-                settings.Config.SaslUsername = kafkaSettings.SaslUsername;
-                settings.Config.SaslPassword = kafkaSettings.SaslPassword;
             },
             configureBuilder: consumerBuilder =>
             {
