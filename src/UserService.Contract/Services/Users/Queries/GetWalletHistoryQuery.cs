@@ -5,7 +5,7 @@ using UserService.Contract.Services.Users.Responses;
 
 namespace UserService.Contract.Services.Users.Queries;
 
-public class GetWalletHistoryQuery : IQuery<Success<WalletResponse>>
+public class GetWalletHistoryQuery : IQuery<Success<CursorPagedResult<WalletTransactionResponse>>>
 {
     public Guid UserId { get; init; }
     public string Role { get; init; } = string.Empty;

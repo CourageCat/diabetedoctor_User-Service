@@ -6,9 +6,9 @@ using UserService.Contract.Services.Users.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Users;
 
-public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) : IQueryHandler<GetWalletHistoryQuery, Success<WalletResponse>>
+public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) : IQueryHandler<GetWalletHistoryQuery, Success<CursorPagedResult<WalletTransactionResponse>>>
 {
-    public async Task<Result<Success<WalletResponse>>> Handle(GetWalletHistoryQuery query, CancellationToken cancellationToken)
+    public async Task<Result<Success<CursorPagedResult<WalletTransactionResponse>>>> Handle(GetWalletHistoryQuery query, CancellationToken cancellationToken)
     {
         var userFound =
             await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.UserId,
@@ -17,16 +17,13 @@ public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) :
         {
             if (query.Role.Equals(nameof(RoleType.Patient)))
             {
-                return Result.Failure<Success<WalletResponse>>(PatientErrors.ProfileNotExist);
+                return Result.Failure<Success<CursorPagedResult<WalletTransactionResponse>>>(PatientErrors.ProfileNotExist);
             }
             else
             {
-                return Result.Failure<Success<WalletResponse>>(DoctorErrors.ProfileNotExist);
+                return Result.Failure<Success<CursorPagedResult<WalletTransactionResponse>>>(DoctorErrors.ProfileNotExist);
             }
         }
-
-        var walletFound =
-            await context.Wallets.FirstOrDefaultAsync(wallet => wallet.UserId == query.UserId, cancellationToken);
 
         var transactionQuery = context.WalletTransactions
             .AsSplitQuery();
@@ -54,17 +51,12 @@ public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) :
         }
 
         var transactionProjection = ApplyProjection(transactionsFoundAfterPagination).ToList();
-        var transactions =
+        var result =
             CursorPagedResult<WalletTransactionResponse>.Create(transactionProjection, query.Pagination.PageSize,
                 nextCursor, hasNext);
-        var result = new WalletResponse()
-        {
-            Balance = walletFound is null ? 0 : walletFound.Revenue!.Value,
-            Transactions = transactions,
-        };
-        return Result.Success(new Success<WalletResponse>(
-            CarePlanTemplateMessages.GetAllCarePlanTemplatesSuccessfully.GetMessage().Code,
-            CarePlanTemplateMessages.GetAllCarePlanTemplatesSuccessfully.GetMessage().Message,
+        return Result.Success(new Success<CursorPagedResult<WalletTransactionResponse>>(
+            UserMessages.GetWalletHistorySuccessfully.GetMessage().Code,
+            UserMessages.GetWalletHistorySuccessfully.GetMessage().Message,
             result));
     }
 

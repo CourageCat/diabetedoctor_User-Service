@@ -93,7 +93,7 @@ public static class PatientEndpoint
         group.MapDelete("/media", HandleDeleteFilesAsync);
         
         // Wallet
-        group.MapGet("/wallet", HandleGetWalletHistoryAsync).WithMetadata(
+        group.MapGet("/wallet/history", HandleGetWalletHistoryAsync).WithMetadata(
             new RequireRolesAttribute("Patient", "Doctor"));
 
         return builder;
