@@ -14,7 +14,6 @@ COPY ["src/UserService.Application/UserService.Application.csproj", "src/UserSer
 COPY ["src/UserService.Domain/UserService.Domain.csproj", "src/UserService.Domain/"]
 COPY ["src/UserService.Persistence/UserService.Persistence.csproj", "src/UserService.Persistence/"]
 COPY ["src/UserService.Infrastructure/UserService.Infrastructure.csproj", "src/UserService.Infrastructure/"]
-COPY ["src/UserService.ServiceDefaults/UserService.ServiceDefaults.csproj", "src/UserService.ServiceDefaults/"]
 RUN dotnet restore "src/UserService.Web/UserService.Web.csproj"
 COPY . .
 WORKDIR "/src/src/UserService.Web"
