@@ -2,12 +2,16 @@
 
 public record WalletResponse
 {
+    public double Balance { get; init; }
+    public CursorPagedResult<WalletTransactionResponse> Transactions { get; init; } = null!;
+}
+
+public record WalletTransactionResponse
+{
     public string Id { get; init; } = string.Empty;
-    public string UserId { get; init; } = string.Empty;
-    public string Description { get; init; } = string.Empty;
-    public double Price { get; init; }
-    public int Sessions { get; init; }
-    public int DurationInMonths { get; init; } 
-    public bool IsActive { get; init; }
+    public double Amount { get; init; }
+    public TransactionDirectionEnum Direction { get; init; }
+    public double BalanceAfterTransaction { get; init; }
+    public string? Description { get; init; }
     public DateTime CreatedDate { get; init; }
 }

@@ -1,6 +1,6 @@
 namespace UserService.Domain.Enums;
 
-public enum TransactionType
+public enum TransactionTypeType
 {
     Deposit,
     Withdraw,

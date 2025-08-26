@@ -7,6 +7,8 @@ using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Filters;
 using UserService.Contract.Services.Patients.Queries;
+using UserService.Contract.Services.Users.Filters;
+using UserService.Contract.Services.Users.Queries;
 using UserService.Presentation.Extensions;
 
 namespace UserService.Presentation.Endpoints.V1;
@@ -84,6 +86,15 @@ public static class PatientEndpoint
         group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(
             new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
         group.MapDelete("/media", HandleDeleteFilesAsync);
+        
+        // Media
+        group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(
+            new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
+        group.MapDelete("/media", HandleDeleteFilesAsync);
+        
+        // Wallet
+        group.MapGet("/wallet", HandleGetWalletHistoryAsync).WithMetadata(
+            new RequireRolesAttribute("Patient", "Doctor"));
 
         return builder;
     }
@@ -468,6 +479,24 @@ public static class PatientEndpoint
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
         var query = new GetAllDoctorCreatedTemplateQuery { PatientId = userId };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetWalletHistoryAsync(ISender sender, IUserContext context,
+        [AsParameters] CursorPaginationRequest cursorPaginationRequest,
+        [AsParameters] GetWalletHistoryFilter filters)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetWalletHistoryQuery()
+        {
+            UserId = userId,
+            Role = context.Role,
+            Pagination = cursorPaginationRequest,
+            Filters = filters
+        };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

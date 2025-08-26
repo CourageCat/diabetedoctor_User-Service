@@ -96,13 +96,13 @@ public sealed class GetHealthRecordValuesQueryHandler
             {
                 if (recordType == RecordType.BloodPressure)
                 {
-                    // Đặc biệt: min = min của Systolic, max = max của Diastolic
+                    // Đặc biệt: min = min của Diastolic, max = max của Systolic
                     var systolicValues = values.Select(hr => ((BloodPressureValue)hr.RecordValue).Systolic);
                     var diastolicValues = values.Select(hr => ((BloodPressureValue)hr.RecordValue).Diastolic);
 
                     min_max = (
-                        min: systolicValues.Min(),
-                        max: diastolicValues.Max()
+                        min: diastolicValues.Min(),
+                        max: systolicValues.Max()
                     );
                 }
                 else

@@ -13,7 +13,7 @@ public class WalletTransaction : AggregateRoot<Guid>
     /// <summary>
     /// Dòng tiền: In (cộng vào) / Out (trừ ra)
     /// </summary>
-    public TransactionDirection Direction { get; private set; }
+    public TransactionDirectionType Direction { get; private set; }
 
     /// <summary>
     /// Số dư sau khi thực hiện giao dịch
@@ -23,7 +23,7 @@ public class WalletTransaction : AggregateRoot<Guid>
     /// <summary>
     /// Loại giao dịch: Nạp, Rút, Mua hàng, Hoàn tiền, Khuyến mãi, Tư vấn riêng...
     /// </summary>
-    public TransactionType Type { get; private set; }
+    public TransactionTypeType Type { get; private set; }
 
     /// <summary>
     /// Mô tả chi tiết (tùy chọn)
@@ -37,9 +37,9 @@ public class WalletTransaction : AggregateRoot<Guid>
     public WalletTransaction(
         Guid walletId,
         double amount,
-        TransactionDirection direction,
+        TransactionDirectionType direction,
         double balanceAfterTransaction,
-        TransactionType type,
+        TransactionTypeType type,
         string? description)
     {
         WalletId = walletId;

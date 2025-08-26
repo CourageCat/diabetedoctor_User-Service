@@ -42,10 +42,10 @@ public sealed class GetAllCarePlanTemplatesQueryHandler(ApplicationDbContext con
         {
             templatesFoundAfterPagination.RemoveRange(query.Pagination.PageSize,
                 templatesFoundAfterPagination.Count - query.Pagination.PageSize);
-            var lastDoctor = templatesFoundAfterPagination.ToList()[^1];
+            var lastTemplate = templatesFoundAfterPagination.ToList()[^1];
             nextCursor =
                 Convert.ToBase64String(
-                    Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastDoctor, query.Filters.SortBy)}|{lastDoctor.Id}"));
+                    Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastTemplate, query.Filters.SortBy)}|{lastTemplate.Id}"));
         }
 
         var templateProjection = ApplyProjection(templatesFoundAfterPagination).ToList();
