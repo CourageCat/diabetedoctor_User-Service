@@ -58,6 +58,8 @@ public static class DoctorEndpoint
             return Results.Unauthorized();
         var query = new GetAllDoctorsQuery
         {
+            UserId = userId,
+            Role = context.Role ?? "",
             Pagination = cursorPaginationRequest,
             Filters = filters
         };

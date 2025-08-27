@@ -489,7 +489,6 @@ public static class PatientEndpoint
         var query = new GetWalletHistoryQuery()
         {
             UserId = userId,
-            Role = context.Role ?? "",
             Pagination = cursorPaginationRequest,
             Filters = filters
         };
@@ -505,7 +504,6 @@ public static class PatientEndpoint
         var query = new GetWalletBalanceQuery()
         {
             UserId = userId,
-            Role = context.Role ?? "",
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

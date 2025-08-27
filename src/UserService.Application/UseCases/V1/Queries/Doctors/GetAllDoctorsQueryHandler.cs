@@ -13,6 +13,23 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
     public async Task<Result<Success<CursorPagedResult<DoctorResponse>>>> Handle(GetAllDoctorsQuery query,
         CancellationToken cancellationToken)
     {
+        Guid? hospitalId;
+        if (query.Role == nameof(RoleType.HospitalStaff))
+        {
+            var hospitalStaffFound = await context.HospitalStaffs.FirstOrDefaultAsync(hospitalStaff => hospitalStaff.UserId == query.UserId, cancellationToken);
+            if (hospitalStaffFound == null)
+            {
+                hospitalId = null;
+            }
+            else
+            {
+                hospitalId = hospitalStaffFound.HospitalProfileId;
+            }
+        }
+        else
+        {
+            hospitalId = null;
+        }
         var doctorQuery = context.DoctorProfiles
             .Include(doctor => doctor.User)
             .Include(doctor => doctor.HospitalProfile)
@@ -24,7 +41,7 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
 
-        doctorQuery = ApplyFilter(doctorQuery, query.Filters, cursorValues);
+        doctorQuery = ApplyFilter(doctorQuery, query.Filters, cursorValues, hospitalId);
         doctorQuery = ApplySorting(doctorQuery, query.Filters);
         var doctorFoundAfterPagination = await doctorQuery.Take(query.Pagination.PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = doctorFoundAfterPagination.Count > query.Pagination.PageSize;
@@ -43,7 +60,7 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
             result));
     }
 
-    private IQueryable<DoctorProfile> ApplyFilter(IQueryable<DoctorProfile> query, GetAllDoctorsFilter filter, List<string> cursorValues)
+    private IQueryable<DoctorProfile> ApplyFilter(IQueryable<DoctorProfile> query, GetAllDoctorsFilter filter, List<string> cursorValues, Guid? hospitalId)
     {
         // Always filter out deleted doctors
         query = query.Where(x =>
@@ -197,10 +214,18 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
         }
 
         // Filter by HospitalId
-        if (filter.HospitalId != null)
+        if (hospitalId.HasValue)
         {
-            query = query.Where(x => x.HospitalProfileId == filter.HospitalId);
+            query = query.Where(x => x.HospitalProfileId == hospitalId);
         }
+        else
+        {
+            if (filter.HospitalId != null)
+            {
+                query = query.Where(x => x.HospitalProfileId == filter.HospitalId);
+            }
+        }
+        
 
         return query;
     }
