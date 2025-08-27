@@ -246,6 +246,8 @@ public sealed class GetAllDoctorsQueryHandler(ApplicationDbContext context)
                 Gender = (GenderEnum)doctor.User.Gender,
                 NumberOfExperiences = doctor.NumberOfExperiences,
                 Position = (DoctorPositionEnum)doctor.Position,
+                Rating = doctor.Rating,
+                NumberOfRating = doctor.NumberOfRating,
                 CreatedDate = doctor.CreatedDate,
                 Hospital = new HospitalDto
                 {

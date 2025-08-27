@@ -119,6 +119,8 @@ public sealed class GetAllDoctorsByStaffQueryHandler(ApplicationDbContext contex
                 Gender = (GenderEnum)doctor.User.Gender,
                 NumberOfExperiences = doctor.NumberOfExperiences,
                 Position = (DoctorPositionEnum)doctor.Position,
+                Rating = doctor.Rating,
+                NumberOfRating = doctor.NumberOfRating,
                 CreatedDate = doctor.CreatedDate
             });
     }

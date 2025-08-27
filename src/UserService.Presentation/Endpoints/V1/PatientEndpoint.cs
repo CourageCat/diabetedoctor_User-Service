@@ -87,15 +87,11 @@ public static class PatientEndpoint
             new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
         group.MapDelete("/media", HandleDeleteFilesAsync);
         
-        // Media
-        group.MapPost("/media", HandleUploadFilesAsync).WithMetadata(
-            new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator", "HospitalStaff", "HospitalAdmin"));
-        group.MapDelete("/media", HandleDeleteFilesAsync);
-        
         // Wallet
         group.MapGet("/wallet/history", HandleGetWalletHistoryAsync).WithMetadata(
             new RequireRolesAttribute("Patient", "Doctor"));
-
+        group.MapGet("/wallet/balance", HandleGetWalletBalanceAsync).WithMetadata(
+            new RequireRolesAttribute("Patient", "Doctor"));
         return builder;
     }
 
@@ -493,9 +489,23 @@ public static class PatientEndpoint
         var query = new GetWalletHistoryQuery()
         {
             UserId = userId,
-            Role = context.Role,
+            Role = context.Role ?? "",
             Pagination = cursorPaginationRequest,
             Filters = filters
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetWalletBalanceAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetWalletBalanceQuery()
+        {
+            UserId = userId,
+            Role = context.Role ?? "",
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

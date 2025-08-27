@@ -30,6 +30,8 @@ public sealed class GetDoctorByIdQueryHandler(ApplicationDbContext context)
             NumberOfExperiences = doctorFound.NumberOfExperiences,
             Position = doctorFound.Position.ToEnum<DoctorPositionType, DoctorPositionEnum>(),
             Introduction = doctorFound.Introduction,
+            Rating = doctorFound.Rating,
+            NumberOfRating = doctorFound.NumberOfRating,
             CreatedDate = doctorFound.CreatedDate,
             Hospital = new HospitalDto
             {

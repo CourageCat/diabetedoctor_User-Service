@@ -29,12 +29,11 @@ public class WalletTransaction : AggregateRoot<Guid>
     /// Mô tả chi tiết (tùy chọn)
     /// </summary>
     public string? Description { get; private set; }
-
-    public DateTime CreatedAt { get; private set; }
-
+    
     private WalletTransaction() { }
 
     public WalletTransaction(
+        Guid id,
         Guid walletId,
         double amount,
         TransactionDirectionType direction,
@@ -42,12 +41,21 @@ public class WalletTransaction : AggregateRoot<Guid>
         TransactionTypeType type,
         string? description)
     {
+        Id = id;
         WalletId = walletId;
         Amount = amount;
         Direction = direction;
         BalanceAfterTransaction = balanceAfterTransaction;
         Type = type;
         Description = description;
-        CreatedAt = DateTime.UtcNow;
+        CreatedDate = DateTime.UtcNow;
+        ModifiedDate = DateTime.UtcNow;
+        IsDeleted = false;
+    }
+
+    public static WalletTransaction Create(Guid transactionId, Guid walletId, double amount, TransactionDirectionType direction,
+        double balanceAfterTransaction, TransactionTypeType type, string? description)
+    {
+        return new WalletTransaction(transactionId, walletId, amount, direction, balanceAfterTransaction, type, description);
     }
 }

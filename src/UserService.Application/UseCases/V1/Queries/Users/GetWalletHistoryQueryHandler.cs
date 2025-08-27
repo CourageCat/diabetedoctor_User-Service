@@ -6,23 +6,18 @@ using UserService.Contract.Services.Users.Responses;
 
 namespace UserService.Application.UseCases.V1.Queries.Users;
 
-public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) : IQueryHandler<GetWalletHistoryQuery, Success<CursorPagedResult<WalletTransactionResponse>>>
+public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context)
+    : IQueryHandler<GetWalletHistoryQuery, Success<CursorPagedResult<WalletTransactionResponse>>>
 {
-    public async Task<Result<Success<CursorPagedResult<WalletTransactionResponse>>>> Handle(GetWalletHistoryQuery query, CancellationToken cancellationToken)
+    public async Task<Result<Success<CursorPagedResult<WalletTransactionResponse>>>> Handle(GetWalletHistoryQuery query,
+        CancellationToken cancellationToken)
     {
         var userFound =
-            await context.PatientProfiles.FirstOrDefaultAsync(patient => patient.UserId == query.UserId,
+            await context.UserInfos.FirstOrDefaultAsync(user => user.Id == query.UserId,
                 cancellationToken: cancellationToken);
         if (userFound is null)
         {
-            if (query.Role.Equals(nameof(RoleType.Patient)))
-            {
-                return Result.Failure<Success<CursorPagedResult<WalletTransactionResponse>>>(PatientErrors.ProfileNotExist);
-            }
-            else
-            {
-                return Result.Failure<Success<CursorPagedResult<WalletTransactionResponse>>>(DoctorErrors.ProfileNotExist);
-            }
+            return Result.Failure<Success<CursorPagedResult<WalletTransactionResponse>>>(UserErrors.UserNotFound);
         }
 
         var transactionQuery = context.WalletTransactions
@@ -47,7 +42,8 @@ public sealed class GetWalletHistoryQueryHandler(ApplicationDbContext context) :
             var lastTransaction = transactionsFoundAfterPagination.ToList()[^1];
             nextCursor =
                 Convert.ToBase64String(
-                    Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastTransaction, query.Filters.SortBy)}|{lastTransaction.Id}"));
+                    Encoding.UTF8.GetBytes(
+                        $"{GetSortCursorValue(lastTransaction, query.Filters.SortBy)}|{lastTransaction.Id}"));
         }
 
         var transactionProjection = ApplyProjection(transactionsFoundAfterPagination).ToList();
