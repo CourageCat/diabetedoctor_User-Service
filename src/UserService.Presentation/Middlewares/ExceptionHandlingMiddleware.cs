@@ -30,7 +30,7 @@ public class ExceptionHandlingMiddleware : IMiddleware
         {
             title = GetTitle(exception),
             status = statusCode,
-            detail = exception.Message,
+            message = exception.Message,
             errorCode = GetErrorCode(exception),
             errors = GetErrors(exception),
         };
