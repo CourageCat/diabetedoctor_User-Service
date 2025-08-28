@@ -33,6 +33,6 @@ jobs:
             docker pull ${{ secrets.DOCKER_USERNAME }}/user-service:latest
             docker stop user-service || true
             docker rm user-service || true
-            docker run -d --name user-service -p 32770:8080 --env-file /home/user-service/.env ${{ secrets.DOCKER_USERNAME }}/user-service:latest
+            docker run -d --name user-service -p 32777:8080 32770:8080 --env-file /home/user-service/.env ${{ secrets.DOCKER_USERNAME }}/user-service:latest
 
 
