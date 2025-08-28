@@ -99,4 +99,9 @@ public sealed class CarePlanMeasurementInstance : DomainEntity<Guid>
         MeasuredAt = measuredAt;
         HealthRecordId = healthRecordId;
     }
+
+    public void MarkNotified()
+    {
+        IsNotified = true;
+    }
 }

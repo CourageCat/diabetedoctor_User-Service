@@ -15,7 +15,8 @@ builder.ConfigureApiService();
 builder.WebHost.ConfigureKestrel((context, options) =>
 {
     var kestrelSettings = context.Configuration.GetSection(KestrelSettings.SectionName).Get<KestrelSettings>() ?? throw new  Exception("Kestrel settings not found");;
-    options.ListenAnyIP(kestrelSettings.HttpPort, o => o.Protocols = HttpProtocols.Http1AndHttp2);
+    options.ListenAnyIP(kestrelSettings.HttpPortApi, o => o.Protocols = HttpProtocols.Http1);
+    options.ListenAnyIP(kestrelSettings.HttpPortGrpc, o => o.Protocols = HttpProtocols.Http2);
 });
 
 builder.ConfigureApplicationService();

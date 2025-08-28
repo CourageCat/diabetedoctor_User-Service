@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using UserService.Application.Helper;
 using UserService.Contract.Enums;
 using UserService.Contract.EventBus.IntegrationEvents.CarePlan;
 using UserService.Contract.Helpers;
@@ -16,6 +17,7 @@ internal class CarePlanNotificationBackgroundService(
     IServiceScopeFactory serviceScopeFactory) : BackgroundService
 {
     private const int CarePlanNotificationWorkerFrequency = 3;
+    private const int BatchSize = 100;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -27,8 +29,36 @@ internal class CarePlanNotificationBackgroundService(
             {
                 using var scope = serviceScopeFactory.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var kafkaSettings = scope.ServiceProvider.GetRequiredService<KafkaSettings>();
                 var carePlanNotification = await db.CarePlanMeasurementInstances.Where(instance =>
-                    instance.ScheduledAt - DateTime.UtcNow <= TimeSpan.FromMinutes(5) && instance.IsNotified == false).Include(instance => instance.PatientProfile).ToListAsync(stoppingToken);
+                        instance.ScheduledAt - DateTime.UtcNow <= TimeSpan.FromMinutes(5) &&
+                        instance.IsNotified == false)
+                    .Include(instance => instance.PatientProfile).OrderBy(instance => instance.ScheduledAt)
+                    .Take(BatchSize)
+                    .ToListAsync(stoppingToken);
+                if (carePlanNotification.Count == 0) return;
+        
+                foreach (var carePlan in carePlanNotification)
+                {
+                    try
+                    {
+                        var @event = MapToIntegrationEvent(carePlan);
+                        if (@event is null)
+                            throw new InvalidOperationException($"EventType could not be deserialized.");
+
+                        var outboxEvent =
+                            OutboxEventExtension.ToOutboxEvent(kafkaSettings.UserTopic,
+                                @event);
+                        db.OutboxEvents.Add(outboxEvent);
+                        carePlan.MarkNotified(); 
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogInformation(ex.ToString());
+                    }
+                    db.CarePlanMeasurementInstances.Update(carePlan);
+                    await db.SaveChangesAsync(stoppingToken);
+                }
                 await Task.Delay(TimeSpan.FromSeconds(CarePlanNotificationWorkerFrequency), stoppingToken);
             }
         }
@@ -46,7 +76,7 @@ internal class CarePlanNotificationBackgroundService(
         }
     }
 
-    public CarePlanNotificationScheduledIntegrationEvent MapToIntegrationEvent(CarePlanMeasurementInstance instance)
+    private CarePlanNotificationScheduledIntegrationEvent MapToIntegrationEvent(CarePlanMeasurementInstance instance)
     {
         return new CarePlanNotificationScheduledIntegrationEvent()
         {
