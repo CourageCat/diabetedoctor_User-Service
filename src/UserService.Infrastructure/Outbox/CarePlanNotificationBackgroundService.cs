@@ -82,7 +82,7 @@ internal class CarePlanNotificationBackgroundService(
             UserId = instance.PatientProfile.UserId,
             CarePlanId = instance.Id,
             RecordType = instance.RecordType.ToEnum<RecordType, RecordEnum>(),
-            ScheduledAt = instance.ScheduledAt,
+            ScheduledAt = DateTimeHelper.ToLocalTime(NationEnum.VietNam, instance.ScheduledAt).ToString("HH:mm"),
         };
     }
 }

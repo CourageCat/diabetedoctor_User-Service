@@ -2,8 +2,8 @@
 
 public record CarePlanNotificationScheduledIntegrationEvent : IntegrationEvent
 {
-    public Guid UserId { get; set; } = Guid.Empty!;
-    public Guid CarePlanId { get; set; } = Guid.Empty!;
-    public RecordEnum RecordType { get; set; }
-    public DateTime ScheduledAt { get; set; } = default!;
+    public Guid UserId { get; init; }
+    public Guid CarePlanId { get; init; }
+    public RecordEnum RecordType { get; init; }
+    public string ScheduledAt { get; init; } = default!;
 }
