@@ -1,7 +1,8 @@
-﻿using System.Data.Entity;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using UserService.Application.Helper;
 using UserService.Contract.Enums;
 using UserService.Contract.EventBus.IntegrationEvents.CarePlan;
@@ -14,7 +15,7 @@ namespace UserService.Infrastructure.Outbox;
 
 internal class CarePlanNotificationBackgroundService(
     ILogger<CarePlanNotificationBackgroundService> logger,
-    IServiceScopeFactory serviceScopeFactory) : BackgroundService
+    IServiceScopeFactory serviceScopeFactory, IOptions<KafkaSettings> kafkaSettings) : BackgroundService
 {
     private const int CarePlanNotificationWorkerFrequency = 3;
     private const int BatchSize = 100;
@@ -23,20 +24,19 @@ internal class CarePlanNotificationBackgroundService(
     {
         try
         {
-            logger.LogInformation("Starting CarePlanNotificationBackgroundService");
-
             while (!stoppingToken.IsCancellationRequested)
             {
+                await Task.Delay(TimeSpan.FromSeconds(CarePlanNotificationWorkerFrequency), stoppingToken);
                 using var scope = serviceScopeFactory.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                var kafkaSettings = scope.ServiceProvider.GetRequiredService<KafkaSettings>();
                 var carePlanNotification = await db.CarePlanMeasurementInstances.Where(instance =>
                         instance.ScheduledAt - DateTime.UtcNow <= TimeSpan.FromMinutes(5) &&
+                        instance.ScheduledAt - DateTime.UtcNow >= TimeSpan.FromMinutes(0) &&
                         instance.IsNotified == false)
                     .Include(instance => instance.PatientProfile).OrderBy(instance => instance.ScheduledAt)
                     .Take(BatchSize)
                     .ToListAsync(stoppingToken);
-                if (carePlanNotification.Count == 0) return;
+                if (carePlanNotification.Count == 0) continue;
         
                 foreach (var carePlan in carePlanNotification)
                 {
@@ -47,7 +47,7 @@ internal class CarePlanNotificationBackgroundService(
                             throw new InvalidOperationException($"EventType could not be deserialized.");
 
                         var outboxEvent =
-                            OutboxEventExtension.ToOutboxEvent(kafkaSettings.UserTopic,
+                            OutboxEventExtension.ToOutboxEvent(kafkaSettings.Value.CarePlanTopic,
                                 @event);
                         db.OutboxEvents.Add(outboxEvent);
                         carePlan.MarkNotified(); 
@@ -59,7 +59,6 @@ internal class CarePlanNotificationBackgroundService(
                     db.CarePlanMeasurementInstances.Update(carePlan);
                     await db.SaveChangesAsync(stoppingToken);
                 }
-                await Task.Delay(TimeSpan.FromSeconds(CarePlanNotificationWorkerFrequency), stoppingToken);
             }
         }
         catch (OperationCanceledException)
