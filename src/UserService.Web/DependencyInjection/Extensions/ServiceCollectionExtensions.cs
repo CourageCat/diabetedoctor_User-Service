@@ -68,10 +68,4 @@ public static class ServiceCollectionExtensions
         // Server
         builder.Services.AddGrpc();
     }
-
-    private static void ConfigureKestrel(this WebApplicationBuilder builder)
-    {
-        var kestrelSettings =  builder.Configuration.GetSection(KestrelSettings.SectionName).Get<KestrelSettings>() ?? throw new  Exception("Kestrel settings not found");
-        builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(kestrelSettings.HttpPort, o => o.Protocols = HttpProtocols.Http2));
-    }
 }
