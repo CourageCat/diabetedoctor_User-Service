@@ -2,7 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using UserService.Contract.Enums;
 using UserService.Contract.EventBus.IntegrationEvents.CarePlan;
+using UserService.Contract.Helpers;
+using UserService.Domain.Enums;
 using UserService.Domain.Models;
 using UserService.Persistence;
 
@@ -26,7 +29,6 @@ internal class CarePlanNotificationBackgroundService(
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 var carePlanNotification = await db.CarePlanMeasurementInstances.Where(instance =>
                     instance.ScheduledAt - DateTime.UtcNow <= TimeSpan.FromMinutes(5) && instance.IsNotified == false).Include(instance => instance.PatientProfile).ToListAsync(stoppingToken);
-                
                 await Task.Delay(TimeSpan.FromSeconds(CarePlanNotificationWorkerFrequency), stoppingToken);
             }
         }
@@ -50,7 +52,8 @@ internal class CarePlanNotificationBackgroundService(
         {
             UserId = instance.PatientProfile.UserId,
             CarePlanId = instance.Id,
-
+            RecordType = instance.RecordType.ToEnum<RecordType, RecordEnum>(),
+            ScheduledAt = instance.ScheduledAt,
         };
     }
 }
