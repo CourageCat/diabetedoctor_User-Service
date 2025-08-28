@@ -10,6 +10,7 @@ public static class OutboxExtension
     public static void AddOutboxBackgroundService(this IHostApplicationBuilder builder)
     {
         builder.Services.AddHostedService<OutboxBackgroundService>();
+        builder.Services.AddHostedService<CarePlanNotificationBackgroundService>();
     }
     
     public static void AddOutboxRetryBackgroundService(this IHostApplicationBuilder builder, Action<OutboxOptions> configure)
