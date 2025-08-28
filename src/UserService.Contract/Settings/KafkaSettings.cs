@@ -23,6 +23,8 @@ public class KafkaSettings
     public string ConsultationTopic { get; init; } = null!;
     public string ConsultationConnectionName { get; init; } = null!;
     public string ConsultationTopicConsumerGroup { get; init; } = null!;
+    
+    public string CarePlanTopic { get; init; } = null!;
     public string DeadTopic { get; init; } = null!;
     
     public string RetryTopic { get; init; } = null!;

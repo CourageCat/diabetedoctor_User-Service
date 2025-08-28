@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using UserService.Contract.Settings;
 
 namespace UserService.Api.DependencyInjection.Extensions;
@@ -42,10 +43,10 @@ public static class ServiceCollectionExtensions
 
         builder.Services.AddSwaggerServices();
 
-        builder.Services.AddHttpClient("AiService", client =>
-        {
-            client.BaseAddress = new Uri("http://127.0.0.1:8000");
-        });
+        // builder.Services.AddHttpClient("AiService", client =>
+        // {
+        //     client.BaseAddress = new Uri("http://127.0.0.1:8000");
+        // });
 
         builder.Services
             .AddApiVersioning(options => options.ReportApiVersions = true)
@@ -66,5 +67,11 @@ public static class ServiceCollectionExtensions
         
         // Server
         builder.Services.AddGrpc();
+    }
+
+    private static void ConfigureKestrel(this WebApplicationBuilder builder)
+    {
+        var kestrelSettings =  builder.Configuration.GetSection(KestrelSettings.SectionName).Get<KestrelSettings>() ?? throw new  Exception("Kestrel settings not found");
+        builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(kestrelSettings.HttpPort, o => o.Protocols = HttpProtocols.Http2));
     }
 }

@@ -6,5 +6,4 @@ public record CarePlanNotificationScheduledIntegrationEvent : IntegrationEvent
     public Guid CarePlanId { get; set; } = Guid.Empty!;
     public RecordEnum RecordType { get; set; }
     public DateTime ScheduledTime { get; set; } = default!;
-    public string? FullName { get; set; }
 }
