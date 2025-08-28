@@ -2,12 +2,11 @@
 
 public static class DateTimeHelper
 {
-    private const string VietnamTimeZoneInfo = "SE Asia Standard Time"; 
     public static DateTime ToLocalTimeNow(NationEnum nation)
     {
         return nation switch
         {
-            NationEnum.VietNam => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(VietnamTimeZoneInfo)),
+            NationEnum.VietNam => DateTime.UtcNow.AddHours(7),
         };
     }
     
@@ -15,13 +14,16 @@ public static class DateTimeHelper
     {
         return nation switch
         {
-            NationEnum.VietNam => TimeZoneInfo.ConvertTimeFromUtc(utcTime, TimeZoneInfo.FindSystemTimeZoneById(VietnamTimeZoneInfo)),
+            NationEnum.VietNam => utcTime.AddHours(7),
         };
     }
 
-    public static DateTime ToUtcTime(DateTime localTime)
+    public static DateTime ToUtcTime(NationEnum nation, DateTime localTime)
     {
-        return localTime.ToUniversalTime();
+        return nation switch
+        {
+            NationEnum.VietNam => localTime.AddHours(-7),
+        };
     }
     
 }

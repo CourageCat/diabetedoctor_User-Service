@@ -54,7 +54,7 @@ public class GenerateCareplanJob : IJob
                 scheduledDate.Add(time.ToTimeSpan()),
                 DateTimeKind.Utc
             );
-            var scheduledDateTimeUtc = DateTimeHelper.ToUtcTime(scheduledDateTime);
+            var scheduledDateTimeUtc = DateTimeHelper.ToUtcTime(NationEnum.VietNam, scheduledDateTime);
 
             if (scheduledDateTimeUtc <= now || scheduledDateTimeUtc - now <= TimeSpan.FromMinutes(30))
                 continue;
