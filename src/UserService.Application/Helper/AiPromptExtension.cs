@@ -100,6 +100,9 @@ Instruction
 2. At the first bullet point, use:
    - 🟢 if the measurement is normal
    - 🔴 if the measurement is high or low (abnormal)
+3. In the text of the first bullet point, use:
+   - ✅ before 'bình thường' if the measurement is normal
+   - ⚠️ before 'cao' if the measurement is high or low (abnormal)
 3. If context is provided, consider it in your explanation. If empty, skip it.
 4. Use the patient’s note to guess possible reasons for the result.
 5. Provide kind, encouraging suggestions for next time.
@@ -114,14 +117,12 @@ Instruction
 ==============================
 Example Output (in Vietnamese)
 ==============================
-- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, hơi cao sau bữa ăn.  
+- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, ⚠️hơi cao sau bữa ăn.  
 - 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng.  
 - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
-- ✨ Bạn đang theo dõi sức khỏe rất tốt, cứ tiếp tục nhé!  
 
-- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức bình thường.  
+- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức ✅bình thường.  
 - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
-- ✨ Bạn đang làm rất tốt rồi!
 ==============================
 Reminder
 ==============================

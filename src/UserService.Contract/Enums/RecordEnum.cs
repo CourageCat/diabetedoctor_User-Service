@@ -18,6 +18,5 @@ public enum RecordEnum
     HbA1c,
     
     [Description("Chỉ số Bmi (cân nặng dựa trên cân nặng và chiều cao")]
-    // Chỉ số đánh giá tình trạng cân nặng thông qua cân nặng và chiều cao
     Bmi
 }
