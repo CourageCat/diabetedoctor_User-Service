@@ -118,9 +118,7 @@ Example Output (in Vietnamese)
 - 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. 
 - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
 
-
 - 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức **bình thường**.  
-
 - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
 ==============================
 Reminder
