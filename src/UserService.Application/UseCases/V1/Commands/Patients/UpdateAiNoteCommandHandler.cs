@@ -93,6 +93,11 @@ public sealed class UpdateAiNoteCommandHandler : ICommandHandler<UpdateAiNoteCom
             measurementType = "HbA1c";
             value = $"{hba1c.Value} {hba1c.Unit}";
         }
+        else if (recordValue is BmiValue bmi)
+        {
+            measurementType = "Bmi";
+            value = $"{bmi.Bmi} {bmi.BmiUnit}";
+        }
 
         var request = new RequestForAiNoteDto
         {

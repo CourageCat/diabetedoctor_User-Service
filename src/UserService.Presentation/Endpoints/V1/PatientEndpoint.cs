@@ -39,6 +39,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapPost("/patients/records/height", HandleCreateHeightValueAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("/patients/records/bmi", HandleCreateBmiValueAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapPost("/patients/records/blood-pressure", HandleCreateBloodPressureValueAsync)
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapPost("/patients/records/blood-glucose", HandleCreateBloodGlucoseAsync)
@@ -144,6 +146,21 @@ public static class PatientEndpoint
         ISender sender,
         IUserContext context,
         [FromBody] CreateHeightValueCommand request)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var command = request with { UserId = userId };
+
+        var result = await sender.Send(command);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleCreateBmiValueAsync(
+        ISender sender,
+        IUserContext context,
+        [FromBody] CreateBmiValueCommand request)
     {
         // Sửa lại
         var userIdHeader = context.UserId;

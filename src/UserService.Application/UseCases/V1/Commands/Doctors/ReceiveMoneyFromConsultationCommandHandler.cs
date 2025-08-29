@@ -36,6 +36,7 @@ public class ReceiveMoneyFromConsultationCommandHandler : ICommandHandler<Receiv
         {
             balanceAfterTransaction = walletFound.Revenue + command.ConsultationFee;
             walletFound.Update(balanceAfterTransaction);
+            _walletRepository.Update(walletFound);
             walletId = walletFound.Id;
         }
 

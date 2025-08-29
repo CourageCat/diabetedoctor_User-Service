@@ -97,21 +97,31 @@ Note: {request.Note}  // Patient’s note like diet, sleep, stress, activities..
 Instruction
 ==============================
 1. Determine whether the measurement is high, low, or normal.
-2. If context is provided, consider it in your explanation. If empty, skip it.
-3. Use the patient’s note to guess possible reasons for the result.
-4. Provide kind, encouraging suggestions for next time.
-5. Use a warm, conversational, and supportive tone.
-6. Write ONLY in Vietnamese.
-7. Maximum 250 words.
-8. Do NOT mention you are an AI or assistant.
-9. Do NOT return any JSON, markdown, or heading — just plain text.
-10. Never give strict medical advice — only soft observations or suggestions.
+2. At the first bullet point, use:
+   - 🟢 if the measurement is normal
+   - 🔴 if the measurement is high or low (abnormal)
+3. If context is provided, consider it in your explanation. If empty, skip it.
+4. Use the patient’s note to guess possible reasons for the result.
+5. Provide kind, encouraging suggestions for next time.
+6. Use a warm, conversational, and supportive tone.
+7. Write ONLY in Vietnamese.
+8. Maximum 80 words.
+9. Limit to 3–5 bullet points only.
+10. Do NOT mention you are an AI or assistant.
+11. Do NOT return any JSON, or heading — just markdown.
+12. Never give strict medical advice — only soft observations or suggestions.
  
 ==============================
 Example Output (in Vietnamese)
 ==============================
-Chỉ số huyết áp của bạn tối nay là 145/90 mmHg, hơi cao hơn mức bình thường. Có thể do bạn đang bị căng thẳng vì công việc và uống cà phê – cả hai yếu tố này đều làm tăng huyết áp tạm thời. Bạn nên thử thư giãn trước khi đo và hạn chế uống cà phê vào buổi tối. Duy trì lối sống lành mạnh sẽ giúp chỉ số ổn định hơn. Bạn đang cố gắng rất tốt rồi, cứ tiếp tục nhé!
- 
+- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, hơi cao sau bữa ăn.  
+- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng.  
+- 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
+- ✨ Bạn đang theo dõi sức khỏe rất tốt, cứ tiếp tục nhé!  
+
+- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức bình thường.  
+- 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
+- ✨ Bạn đang làm rất tốt rồi!
 ==============================
 Reminder
 ==============================

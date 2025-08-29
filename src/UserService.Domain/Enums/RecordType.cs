@@ -18,5 +18,8 @@ public enum RecordType
     BloodPressure,
 
     // Chỉ số HbA1c (đường huyết trung bình trong 2–3 tháng)
-    HbA1c
+    HbA1c,
+    
+    // Chỉ số đánh giá tình trạng cân nặng thông qua cân nặng và chiều cao
+    Bmi
 }

@@ -84,7 +84,7 @@ public sealed class GetHealthRecordValuesQueryHandler
 
         // Tính min và max
         (double? min, double? max) min_max = (null, null);
-        if (recordTypes?.Count == 1)
+        if (recordTypes?.Count == 1 && !query.OnePerType)
         {
             var recordType = recordTypes.First();
 
@@ -159,6 +159,9 @@ public sealed class GetHealthRecordValuesQueryHandler
 
             RecordType.HbA1c when value is HbA1cValue hba1c =>
                 new HbA1cValueDto("hba1c", hba1c.Value, hba1c.Unit),
+            
+            RecordType.Bmi when value is BmiValue bmi =>
+                new BmiValueDto("bmi", bmi.Bmi, bmi.Weight, bmi.Height, bmi.BmiUnit, bmi.WeightUnit, bmi.HeightUnit, bmi.Level.ToEnum<BmiLevelType, BmiLevelEnum>()),
 
             _ => null
         };
@@ -171,6 +174,7 @@ public sealed class GetHealthRecordValuesQueryHandler
         RecordType.BloodGlucose => ((BloodGlucoseValue)hr.RecordValue).Value,
         RecordType.BloodPressure => ((BloodPressureValue)hr.RecordValue).Systolic,
         RecordType.HbA1c => ((HbA1cValue)hr.RecordValue).Value,
+        RecordType.Bmi => ((BmiValue)hr.RecordValue).Bmi,
         _ => 0
     };
 

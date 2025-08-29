@@ -18,6 +18,7 @@ public class HealthRecordValueConverter : JsonConverter<HealthRecordValue>
             "blood_glucose" => JsonSerializer.Deserialize<BloodGlucoseValue>(doc.RootElement.GetRawText(), options),
             "blood_pressure" => JsonSerializer.Deserialize<BloodPressureValue>(doc.RootElement.GetRawText(), options),
             "hba1c" => JsonSerializer.Deserialize<HbA1cValue>(doc.RootElement.GetRawText(), options),
+            "bmi" => JsonSerializer.Deserialize<BmiValue>(doc.RootElement.GetRawText(), options),
             _ => throw new JsonException($"Unknown type {type}")
         };
     }
@@ -40,6 +41,9 @@ public class HealthRecordValueConverter : JsonConverter<HealthRecordValue>
                 break;
             case HbA1cValue hba1c:
                 JsonSerializer.Serialize(writer, hba1c, options);
+                break;
+            case BmiValue bmi:
+                JsonSerializer.Serialize(writer, bmi, options);
                 break;
             default:
                 throw new JsonException($"Unknown subtype {value.GetType()}");

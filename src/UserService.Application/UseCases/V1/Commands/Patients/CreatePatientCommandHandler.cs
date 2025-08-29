@@ -1,4 +1,3 @@
-﻿
 ﻿using System.Text.Json;
 using Microsoft.Extensions.Options;
 using UserService.Contract.Common.Constants;
@@ -45,7 +44,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         {
             return FailureFromMessage(PatientErrors.PhoneNumberNotRegistered);
         }
-        
+
         phoneNumber = JsonSerializer.Deserialize<string>(phoneNumber);
         var existingUser = await _userInfoRepo.AnyAsync(u => u.Id == command.UserId, cancellationToken);
         if (existingUser)
@@ -169,7 +168,11 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         var heightValue = HeightValue.Of(command.HeightCm);
         var heightRecord = HealthRecord.Create(patientId, RecordType.Height, heightValue, DateTime.UtcNow);
 
-        return [weightRecord, heightRecord];
+        // Tạo bmi
+        var bmiValue = BmiValue.Of(command.WeightKg, command.HeightCm);
+        var bmiRecord = HealthRecord.Create(patientId, RecordType.Bmi, bmiValue, DateTime.UtcNow);
+
+        return [weightRecord, heightRecord, bmiRecord];
     }
 
     /// <summary>
