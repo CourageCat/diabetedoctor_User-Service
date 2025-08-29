@@ -34,9 +34,9 @@ public class ReceiveMoneyFromConsultationCommandHandler : ICommandHandler<Receiv
         }
         else
         {
-            walletFound.Update(command.ConsultationFee);
-            walletId = walletFound.Id;
             balanceAfterTransaction = walletFound.Revenue + command.ConsultationFee;
+            walletFound.Update(balanceAfterTransaction);
+            walletId = walletFound.Id;
         }
 
         var transactionId = new UuidV7().Value;
