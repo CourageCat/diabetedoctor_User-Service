@@ -18,7 +18,10 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
     private readonly IResponseCacheService _responseCacheService;
     private readonly ILogger<WebhookCommandHandler> _logger;
 
-    public WebhookCommandHandler(IServicePackageRepository servicePackageRepository, IUserPackageRepository userPackageRepository, IRepositoryBase<PaymentHistory, Guid> paymentHistoryRepository, IRepositoryBase<UserInfo, Guid> userInfoRepository, IPaymentService paymentService, IResponseCacheService responseCacheService, ILogger<WebhookCommandHandler> logger)
+    public WebhookCommandHandler(IServicePackageRepository servicePackageRepository,
+        IUserPackageRepository userPackageRepository, IRepositoryBase<PaymentHistory, Guid> paymentHistoryRepository,
+        IRepositoryBase<UserInfo, Guid> userInfoRepository, IPaymentService paymentService,
+        IResponseCacheService responseCacheService, ILogger<WebhookCommandHandler> logger)
     {
         _servicePackageRepository = servicePackageRepository;
         _userPackageRepository = userPackageRepository;
@@ -42,7 +45,7 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
         {
             var servicePackagePaymentInMemory =
                 await _responseCacheService.GetCacheResponseAsync($"order_{command.WebhookType.data.orderCode}");
-            
+
             var servicePackagePayment =
                 JsonConvert.DeserializeObject<ResultCacheDto.ServicePackagePaymentCacheDTO>(
                     servicePackagePaymentInMemory!);
@@ -55,7 +58,7 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
                     $"Can not found User with Id: {servicePackagePayment!.UserId}");
                 throw new Exception();
             }
-            
+
             var servicePackageFound =
                 await _servicePackageRepository.FindSingleAsync(
                     package => package.Id == servicePackagePayment!.ServicePackageId, false, cancellationToken);
@@ -65,38 +68,34 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
                     $"Can not found Service Package with Id: {servicePackagePayment!.ServicePackageId}");
                 throw new Exception();
             }
-            
+
             var consultationFee =
                 await _servicePackageRepository.GetMinimumConsultationFeePerSessionAsync(cancellationToken);
-            var expireDate = DateTime.UtcNow.AddDays(servicePackageFound.Durations.Days);
             var userPackageId = new UuidV7().Value;
-            var firstActivePackage = await _userPackageRepository.GetFirstPackageAsync(servicePackagePayment!.UserId, true, cancellationToken);
+            // Fetch all active packages
+            var activePackages = (await _userPackageRepository.FindAllAsync(
+                up => up.UserId == servicePackagePayment!.UserId && up.Status == PackageStatusType.Active &&
+                      up.RemainingSessions > 0,
+                cancellationToken)).OrderBy(p => p.CreatedDate).ToList();
             UserPackage userPackage;
-            if (firstActivePackage is null)
+            if (activePackages.Count != 0)
             {
                 userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
-                    servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.Active, expireDate,
+                    servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.NotActive,
+                    servicePackageFound.Durations, null,
                     servicePackagePayment!.UserId,
                     servicePackageFound.Id);
             }
             else
             {
-                if (firstActivePackage.RemainingSessions == 0)
-                {
-                    userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
-                        servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.Active, expireDate,
-                        servicePackagePayment!.UserId,
-                        servicePackageFound.Id);
-                }
-                else
-                {
-                    userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
-                        servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.NotActive, expireDate,
-                        servicePackagePayment!.UserId,
-                        servicePackageFound.Id);
-                }
+                var expireDate = DateTime.UtcNow.AddDays(servicePackageFound.Durations.Days);
+                userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
+                    servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.Active,
+                    servicePackageFound.Durations, expireDate,
+                    servicePackagePayment!.UserId,
+                    servicePackageFound.Id);
             }
-            
+
             var paymentHistoryId = new UuidV7().Value;
             var paymentHistory =
                 PaymentHistory.Create(paymentHistoryId,

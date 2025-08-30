@@ -120,7 +120,7 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                         }
                     }
                 }
-                if (filter.SortBy.ToLower().Equals("durationInMonths"))
+                if (filter.SortBy.ToLower().Equals("durations"))
                 {
                     var isParseFirstCursorValueSuccess =
                         TimeSpan.TryParse(cursorValues[0], out TimeSpan durationsInCursor);

@@ -20,7 +20,7 @@ public class UserPackage : AggregateRoot<Guid>
         
     }
 
-    public UserPackage(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, DateTime? expireDate, Guid userId, Guid servicePackageId)
+    public UserPackage(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, TimeSpan durations, DateTime? expireDate, Guid userId, Guid servicePackageId)
     {
         Id = id;
         PackageName = packageName; 
@@ -28,14 +28,15 @@ public class UserPackage : AggregateRoot<Guid>
         TotalSessions = totalSessions;
         RemainingSessions = remainingSessions;
         Status = status;
+        Durations = durations;
         ExpireDate = expireDate;
         UserId = userId;
         ServicePackageId = servicePackageId;
     }
 
-    public static UserPackage Create(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, DateTime expireDate, Guid userId, Guid servicePackageId)
+    public static UserPackage Create(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, TimeSpan durations, DateTime? expireDate, Guid userId, Guid servicePackageId)
     {
-        return new UserPackage(id, packageName, consultationFee, totalSessions, remainingSessions, status, expireDate, userId, servicePackageId);
+        return new UserPackage(id, packageName, consultationFee, totalSessions, remainingSessions, status, durations, expireDate, userId, servicePackageId);
     }
 
     public void ReduceSession()
@@ -53,8 +54,9 @@ public class UserPackage : AggregateRoot<Guid>
         Status = PackageStatusType.Expired;
     }
 
-    public void SetActive()
+    public void SetActive(DateTime expireDate)
     {
         Status = PackageStatusType.Active;
+        ExpireDate = expireDate;
     }
 }

@@ -75,7 +75,7 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
             "sessions" => isAsc
                 ? query.OrderBy(x => x.Sessions).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Sessions).ThenByDescending(x => x.Id),
-            "durationInMonths" => isAsc
+            "durations" => isAsc
                 ? query.OrderBy(x => x.Durations).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Durations).ThenByDescending(x => x.Id),
             "createdDate" => isAsc

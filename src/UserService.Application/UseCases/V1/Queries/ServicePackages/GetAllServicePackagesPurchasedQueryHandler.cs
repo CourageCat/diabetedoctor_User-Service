@@ -41,8 +41,8 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
         var result = CursorPagedResult<ServicePackagePurchasedResponse>.Create(userPackagesProjection,
             query.Pagination.PageSize, nextCursor, hasNext);
         return Result.Success(new Success<CursorPagedResult<ServicePackagePurchasedResponse>>(
-            ServicePackageMessages.GetAllServicePackagesSuccessfully.GetMessage().Code,
-            ServicePackageMessages.GetAllServicePackagesSuccessfully.GetMessage().Message,
+            ServicePackageMessages.GetAllServicePackagesPurchasedSuccessfully.GetMessage().Code,
+            ServicePackageMessages.GetAllServicePackagesPurchasedSuccessfully.GetMessage().Message,
             result));
     }
 
@@ -250,6 +250,7 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
                     PriceAtPurchased = userPackage.PaymentHistory.Amount,
                     TotalSessions = userPackage.TotalSessions,
                     RemainingSessions = userPackage.RemainingSessions,
+                    Durations = userPackage.Durations,
                     ExpireDate = userPackage.ExpireDate,
                     Status = userPackage.Status.ToEnum<PackageStatusType, PackageStatusEnum>(),
                     PurchasedDate = userPackage.CreatedDate!.Value,

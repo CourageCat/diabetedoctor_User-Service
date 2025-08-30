@@ -89,4 +89,10 @@ public sealed class DoctorProfile : AggregateRoot<Guid>
             Introduction = introduction;
         }
     }
+
+    public void UpdateRating(double rating, int numberOfRating)
+    {
+        Rating = rating;
+        NumberOfRating = numberOfRating;
+    }
 }

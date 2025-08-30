@@ -4,56 +4,54 @@ using UserService.Contract.Services.Patients.Responses;
 
 namespace UserService.Application.UseCases.V1.Commands.Patients;
 
-public sealed class CheckSessionRemainingCommandHandler : IQueryHandler<CheckSessionRemainingCommand, Success<CheckSessionRemainingResponse>>
+public sealed class
+    CheckSessionRemainingCommandHandler : IQueryHandler<CheckSessionRemainingCommand,
+    Success<CheckSessionRemainingResponse>>
 {
     private readonly IRepositoryBase<UserInfo, Guid> _userRepository;
     private readonly IUserPackageRepository _userPackageRepository;
 
-    public CheckSessionRemainingCommandHandler(IRepositoryBase<UserInfo, Guid> userRepository, IUserPackageRepository userPackageRepository)
+    public CheckSessionRemainingCommandHandler(IRepositoryBase<UserInfo, Guid> userRepository,
+        IUserPackageRepository userPackageRepository)
     {
         _userRepository = userRepository;
         _userPackageRepository = userPackageRepository;
     }
 
-    public async Task<Result<Success<CheckSessionRemainingResponse>>> Handle(CheckSessionRemainingCommand command,
+    public async Task<Result<Success<CheckSessionRemainingResponse>>> Handle(
+        CheckSessionRemainingCommand command,
         CancellationToken cancellationToken)
     {
-        var userFound = await _userRepository.FindSingleAsync(user => user.Id == command.UserId, false, cancellationToken);
+        var userFound = await _userRepository.FindSingleAsync(
+            user => user.Id == command.UserId, false, cancellationToken);
+
         if (userFound is null)
         {
-            return Result.Failure<Success<CheckSessionRemainingResponse>>(PatientErrors.ProfileNotExist);
+            return Result.Failure<Success<CheckSessionRemainingResponse>>(
+                PatientErrors.ProfileNotExist);
         }
 
-        var firstActivePackage = await _userPackageRepository.GetFirstPackageAsync(command.UserId, true, cancellationToken);
-        UserPackage? firstNotActivePackage = null;
-        CheckSessionRemainingResponse result;
-        // Package is active but remaining session is 0
-        if (firstActivePackage is null || firstActivePackage.RemainingSessions == 0)
+        // Fetch first active package
+        var firstActivePackages = (await _userPackageRepository.FindAllAsync(
+            up => up.UserId == command.UserId && up.Status == PackageStatusType.Active && up.RemainingSessions > 0,
+            cancellationToken)).OrderBy(p => p.CreatedDate).FirstOrDefault();
+
+        if (firstActivePackages == null)
         {
-            firstNotActivePackage = await _userPackageRepository.GetFirstPackageAsync(command.UserId, false, cancellationToken);
-            if (firstNotActivePackage is null)
-            {
-                return Result.Failure<Success<CheckSessionRemainingResponse>>(PatientErrors
-                    .ConsultationSessionsNotEnough);
-            }
-
-            firstNotActivePackage.SetActive();
-            _userPackageRepository.Update(firstNotActivePackage);
-            result = new CheckSessionRemainingResponse()
-            {
-                Price = firstNotActivePackage.ConsultationFee,
-                UserPackageId = firstNotActivePackage.Id,
-            };
+            return Result.Failure<Success<CheckSessionRemainingResponse>>(
+                PatientErrors.ConsultationSessionsNotEnough);
         }
-        else
+
+        var result = new CheckSessionRemainingResponse
         {
-            result = new CheckSessionRemainingResponse()
-            {
-                Price = firstActivePackage.ConsultationFee,
-                UserPackageId = firstActivePackage.Id,
-            };
-        }
+            Price = firstActivePackages.ConsultationFee,
+            UserPackageId = firstActivePackages.Id
+        };
 
-        return Result.Success(new Success<CheckSessionRemainingResponse>("", "", result));
+        return Result.Success(
+            new Success<CheckSessionRemainingResponse>(
+                "",
+                "",
+                result));
     }
 }
