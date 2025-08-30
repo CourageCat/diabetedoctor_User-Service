@@ -11,18 +11,14 @@ namespace UserService.Application.UseCases.V1.Commands.Payments;
 public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Success>
 {
     private readonly IServicePackageRepository _servicePackageRepository;
-    private readonly IRepositoryBase<UserPackage, Guid> _userPackageRepository;
+    private readonly IUserPackageRepository _userPackageRepository;
     private readonly IRepositoryBase<PaymentHistory, Guid> _paymentHistoryRepository;
     private readonly IRepositoryBase<UserInfo, Guid> _userInfoRepository;
     private readonly IPaymentService _paymentService;
     private readonly IResponseCacheService _responseCacheService;
     private readonly ILogger<WebhookCommandHandler> _logger;
 
-    public WebhookCommandHandler(IServicePackageRepository servicePackageRepository,
-        IRepositoryBase<UserPackage, Guid> userPackageRepository,
-        IRepositoryBase<PaymentHistory, Guid> paymentHistoryRepository,
-        IRepositoryBase<UserInfo, Guid> userInfoRepository, IPaymentService paymentService,
-        IResponseCacheService responseCacheService, ILogger<WebhookCommandHandler> logger)
+    public WebhookCommandHandler(IServicePackageRepository servicePackageRepository, IUserPackageRepository userPackageRepository, IRepositoryBase<PaymentHistory, Guid> paymentHistoryRepository, IRepositoryBase<UserInfo, Guid> userInfoRepository, IPaymentService paymentService, IResponseCacheService responseCacheService, ILogger<WebhookCommandHandler> logger)
     {
         _servicePackageRepository = servicePackageRepository;
         _userPackageRepository = userPackageRepository;
@@ -72,12 +68,34 @@ public sealed class WebhookCommandHandler : ICommandHandler<WebhookCommand, Succ
             
             var consultationFee =
                 await _servicePackageRepository.GetMinimumConsultationFeePerSessionAsync(cancellationToken);
-            var expireDate = DateTime.UtcNow.AddMonths(servicePackageFound.DurationInMonths);
+            var expireDate = DateTime.UtcNow.AddDays(servicePackageFound.Durations.Days);
             var userPackageId = new UuidV7().Value;
-            var userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
-                servicePackageFound.Sessions, servicePackageFound.Sessions, expireDate,
-                servicePackagePayment!.UserId,
-                servicePackageFound.Id);
+            var firstActivePackage = await _userPackageRepository.GetFirstPackageAsync(servicePackagePayment!.UserId, true, cancellationToken);
+            UserPackage userPackage;
+            if (firstActivePackage is null)
+            {
+                userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
+                    servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.Active, expireDate,
+                    servicePackagePayment!.UserId,
+                    servicePackageFound.Id);
+            }
+            else
+            {
+                if (firstActivePackage.RemainingSessions == 0)
+                {
+                    userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
+                        servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.Active, expireDate,
+                        servicePackagePayment!.UserId,
+                        servicePackageFound.Id);
+                }
+                else
+                {
+                    userPackage = UserPackage.Create(userPackageId, servicePackageFound.Name, consultationFee,
+                        servicePackageFound.Sessions, servicePackageFound.Sessions, PackageStatusType.NotActive, expireDate,
+                        servicePackagePayment!.UserId,
+                        servicePackageFound.Id);
+                }
+            }
             
             var paymentHistoryId = new UuidV7().Value;
             var paymentHistory =

@@ -123,20 +123,20 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                 if (filter.SortBy.ToLower().Equals("durationInMonths"))
                 {
                     var isParseFirstCursorValueSuccess =
-                        int.TryParse(cursorValues[0], out int durationInMonthsInCursor);
+                        TimeSpan.TryParse(cursorValues[0], out TimeSpan durationsInCursor);
                     if (isParseFirstCursorValueSuccess)
                     {
                         if (isAsc)
                         {
                             query = query.Where(x =>
-                                x.DurationInMonths > durationInMonthsInCursor ||
-                                (x.DurationInMonths == durationInMonthsInCursor && x.Id > idInCursor));
+                                x.Durations > durationsInCursor ||
+                                (x.Durations == durationsInCursor && x.Id > idInCursor));
                         }
                         else
                         {
                             query = query.Where(x =>
-                                x.DurationInMonths < durationInMonthsInCursor ||
-                                (x.DurationInMonths == durationInMonthsInCursor && x.Id < idInCursor));
+                                x.Durations < durationsInCursor ||
+                                (x.Durations == durationsInCursor && x.Id < idInCursor));
                         }
                     }
                 }
@@ -185,9 +185,9 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
             "sessions" => isAsc
                 ? query.OrderBy(x => x.Sessions).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Sessions).ThenByDescending(x => x.Id),
-            "durationInMonths" => isAsc
-                ? query.OrderBy(x => x.DurationInMonths).ThenByDescending(x => x.Id)
-                : query.OrderByDescending(x => x.DurationInMonths).ThenByDescending(x => x.Id),
+            "durations" => isAsc
+                ? query.OrderBy(x => x.Durations).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.Durations).ThenByDescending(x => x.Id),
             _ => isAsc
                 ? query.OrderBy(x => x.Name).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Name).ThenByDescending(x => x.Id),
@@ -205,7 +205,7 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
                     Name = servicePackage.Name,
                     Price = servicePackage.Price,
                     Sessions = servicePackage.Sessions,
-                    DurationInMonths = servicePackage.DurationInMonths,
+                    Durations = servicePackage.Durations,
                     IsActive = servicePackage.IsActive,
                     CreatedDate = servicePackage.CreatedDate!.Value,
                 }
@@ -219,24 +219,9 @@ public sealed class GetAllServicePackagesQueryHandler(ApplicationDbContext conte
             "price" => servicePackage.Price.ToString(),
             "createdDate" => servicePackage.CreatedDate.ToString()!,
             "sessions" => servicePackage.Sessions.ToString(),
-            "durationInMonths" => servicePackage.DurationInMonths.ToString(),
+            "durations" => servicePackage.Durations.ToString(),
             _ => servicePackage.Name,
         };
         return result;
-    }
-
-    private static PackageFeatureValueDto? MapPackageFeatureValueToDto(PackageFeatureTypeType featureType,
-        PackageFeatureValue value)
-    {
-        return featureType switch
-        {
-            PackageFeatureTypeType.MaxConsultation when value is MaxConsultationValue maxConsultation =>
-                new MaxConsultationDto("max_consultaion", maxConsultation.Value),
-
-            PackageFeatureTypeType.AdditionalNotes when value is AdditionalNotesValue additionalNotes =>
-                new AdditionalNotesDto("additional_notes", additionalNotes.Value),
-
-            _ => null
-        };
     }
 }

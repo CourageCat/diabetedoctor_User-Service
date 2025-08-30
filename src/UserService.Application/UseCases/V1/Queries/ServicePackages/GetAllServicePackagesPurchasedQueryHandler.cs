@@ -188,10 +188,11 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
                 x.PackageName.ToLower().Contains(filter.Search.ToLower()));
         }
         
-        // Filter by IsExpired
-        if (filter.IsExpired != null)
+        // Filter by Status
+        if (filter.Status != null)
         {
-            query = query.Where(x => x.IsExpired == filter.IsExpired);
+            var statusFilter = filter.Status.ToEnumNullable<PackageStatusEnum, PackageStatusType>();
+            query = query.Where(x => x.Status == statusFilter);
         }
         
         // Filter by IsExistedSessions
@@ -250,7 +251,7 @@ public sealed class GetAllServicePackagesPurchasedQueryHandler(ApplicationDbCont
                     TotalSessions = userPackage.TotalSessions,
                     RemainingSessions = userPackage.RemainingSessions,
                     ExpireDate = userPackage.ExpireDate,
-                    IsExpired = userPackage.IsExpired,
+                    Status = userPackage.Status.ToEnum<PackageStatusType, PackageStatusEnum>(),
                     PurchasedDate = userPackage.CreatedDate!.Value,
                 }
             );

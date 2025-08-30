@@ -21,12 +21,13 @@ public sealed class UseConsultationSessionCommandHandler : ICommandHandler<UseCo
         {
             throw new Exception("Không tìm thấy người dùng này!");
         }
-        var activePackage = await _userPackageRepository.GetFirstActivePackageAsync(command.UserId, cancellationToken);
-        if (activePackage is null)
+        var activePackage = await _userPackageRepository.GetFirstPackageAsync(command.UserId, true, cancellationToken);
+        if (activePackage is null || activePackage.RemainingSessions == 0)
         {
             throw new Exception("Số lượt tư vấn không đủ!");
         }
         activePackage.ReduceSession();
+        _userPackageRepository.Update(activePackage);
         return Result.Success(new Success("",""));
     }
 }

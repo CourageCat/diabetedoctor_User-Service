@@ -7,7 +7,7 @@ public record ServicePackagePurchasedResponse
     public double PriceAtPurchased { get; init; }
     public int TotalSessions { get; init; }
     public int RemainingSessions { get; init; }
-    public DateTime ExpireDate { get; init; }
-    public bool IsExpired { get; init; }
+    public DateTime? ExpireDate { get; init; }
+    public PackageStatusEnum Status { get; init; }
     public DateTime PurchasedDate { get; init; }
 }

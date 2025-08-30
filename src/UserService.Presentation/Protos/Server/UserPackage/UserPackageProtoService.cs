@@ -1,4 +1,5 @@
 ﻿using Grpc.Core;
+using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Queries;
 
 namespace UserService.Presentation.Protos.Server.UserPackage;
@@ -12,7 +13,7 @@ public class UserPackageProtoService(ISender sender) : UserPackage.UserPackageBa
             {
                 IsSuccess = false
             });
-        var query = new CheckSessionRemainingQuery()
+        var query = new CheckSessionRemainingCommand()
         {
             UserId = userId
         };

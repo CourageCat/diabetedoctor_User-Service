@@ -7,5 +7,5 @@ public record CreateServicePackageCommand : ICommand<Success>
     public string Description { get; init; } = string.Empty;
     public double Price { get; init; }
     public int Sessions { get; init; }
-    public int DurationInMonths  { get; init; }
+    public TimeSpan Durations  { get; init; }
 }

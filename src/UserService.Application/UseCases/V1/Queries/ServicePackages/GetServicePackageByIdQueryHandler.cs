@@ -21,7 +21,7 @@ public sealed class GetServicePackageByIdQueryHandler(ApplicationDbContext conte
             Description = servicePackageFound.Description,
             Price = servicePackageFound.Price,
             Sessions = servicePackageFound.Sessions,
-            DurationInMonths = servicePackageFound.DurationInMonths,
+            Durations = servicePackageFound.Durations,
             CreatedDate = servicePackageFound.CreatedDate!.Value,
         };
         return Result.Success(new Success<ServicePackageResponse>(ServicePackageMessages.GetServicePackageByIdSuccessfully.GetMessage().Code, ServicePackageMessages.GetServicePackageByIdSuccessfully.GetMessage().Message, response));

@@ -76,8 +76,8 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
                 ? query.OrderBy(x => x.Sessions).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.Sessions).ThenByDescending(x => x.Id),
             "durationInMonths" => isAsc
-                ? query.OrderBy(x => x.DurationInMonths).ThenByDescending(x => x.Id)
-                : query.OrderByDescending(x => x.DurationInMonths).ThenByDescending(x => x.Id),
+                ? query.OrderBy(x => x.Durations).ThenByDescending(x => x.Id)
+                : query.OrderByDescending(x => x.Durations).ThenByDescending(x => x.Id),
             "createdDate" => isAsc
                 ? query.OrderBy(x => x.CreatedDate).ThenByDescending(x => x.Id)
                 : query.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.Id),
@@ -98,7 +98,7 @@ public sealed class GetAllServicePackagesByAdminQueryHandler(ApplicationDbContex
                 Name = servicePackage.Name,
                 Price =  servicePackage.Price,
                 Sessions = servicePackage.Sessions,
-                DurationInMonths = servicePackage.DurationInMonths,
+                Durations = servicePackage.Durations,
                 IsActive = servicePackage.IsActive,
                 CreatedDate = servicePackage.CreatedDate!.Value,
             });

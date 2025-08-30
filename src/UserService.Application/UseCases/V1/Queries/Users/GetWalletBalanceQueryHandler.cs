@@ -20,7 +20,7 @@ public sealed class GetWalletBalanceQueryHandler(ApplicationDbContext context) :
             await context.Wallets.FirstOrDefaultAsync(wallet => wallet.UserId == query.UserId, cancellationToken);
         var result = new WalletResponse()
         {
-            Balance = walletFound?.Revenue ?? 0
+            Balance = walletFound?.Balance ?? 0
         };
         return Result.Success(new Success<WalletResponse>(UserMessages.GetWalletBalanceSuccessfully.GetMessage().Code, UserMessages.GetWalletBalanceSuccessfully.GetMessage().Message, result));
     }

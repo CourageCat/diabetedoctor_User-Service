@@ -23,7 +23,7 @@ public sealed class CreateServicePackageCommandHandler : ICommandHandler<CreateS
         }
 
         var servicePackageId = new UuidV7().Value;
-        var servicePackageAdded = ServicePackage.Create(servicePackageId, command.Name, command.Description, command.Price, command.Sessions, command.DurationInMonths, adminFound.Id);
+        var servicePackageAdded = ServicePackage.Create(servicePackageId, command.Name, command.Description, command.Price, command.Sessions, command.Durations, adminFound.Id);
         _servicePackageRepository.Add(servicePackageAdded);        
         return Result.Success(new Success(ServicePackageMessages.CreateServicePackageSuccessfully.GetMessage().Code, ServicePackageMessages.CreateServicePackageSuccessfully.GetMessage().Message));
     }

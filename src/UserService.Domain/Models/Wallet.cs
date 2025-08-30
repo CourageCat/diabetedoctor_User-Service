@@ -2,7 +2,7 @@
 
 public class Wallet : AggregateRoot<Guid>
 {
-    public double Revenue { get; private set; }
+    public double Balance { get; private set; }
     public Guid UserId { get; private set; }
     public UserInfo User { get; private set; } = null!;
     private readonly List<WalletTransaction> _walletTransactions = [];
@@ -12,10 +12,10 @@ public class Wallet : AggregateRoot<Guid>
     {
     }
 
-    public Wallet(Guid id, double revenue, Guid userId)
+    public Wallet(Guid id, double balance, Guid userId)
     {
         Id = id;
-        Revenue = revenue;
+        Balance = balance;
         UserId = userId;
         CreatedDate = DateTime.UtcNow;
         ModifiedDate = DateTime.UtcNow;
@@ -29,6 +29,6 @@ public class Wallet : AggregateRoot<Guid>
     
     public void Update(double revenue)
     {
-        Revenue = revenue;
+        Balance = revenue;
     }
 }
