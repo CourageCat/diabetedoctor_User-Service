@@ -4,6 +4,7 @@ using UserService.Contract.Common.Pagination;
 using UserService.Contract.DTOs;
 using UserService.Contract.Enums;
 using UserService.Contract.Infrastructure;
+using UserService.Contract.Services.Admin.Queries;
 using UserService.Contract.Services.Patients.Commands;
 using UserService.Contract.Services.Patients.Filters;
 using UserService.Contract.Services.Patients.Queries;
@@ -94,6 +95,11 @@ public static class PatientEndpoint
             new RequireRolesAttribute("Patient", "Doctor"));
         group.MapGet("/wallet/balance", HandleGetWalletBalanceAsync).WithMetadata(
             new RequireRolesAttribute("Patient", "Doctor"));
+        
+        // Dashboard
+        group.MapGet("/admins/dashboard", HandleGetDashboardAsync).WithMetadata(
+            new RequireRolesAttribute("SystemAdmin"));
+        
         return builder;
     }
 
@@ -521,6 +527,19 @@ public static class PatientEndpoint
         var query = new GetWalletBalanceQuery()
         {
             UserId = userId,
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetDashboardAsync(ISender sender, IUserContext context)
+    {
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+        var query = new GetDashboardQuery()
+        {
+            AdminId = userId,
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
