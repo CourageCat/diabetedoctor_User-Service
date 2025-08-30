@@ -29,6 +29,6 @@ public class Wallet : AggregateRoot<Guid>
     
     public void Update(double revenue)
     {
-        Revenue += revenue;
+        Revenue = revenue;
     }
 }

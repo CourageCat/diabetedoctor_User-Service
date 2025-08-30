@@ -24,17 +24,18 @@ public class ReceiveMoneyFromConsultationCommandHandler : ICommandHandler<Receiv
         }
         var walletFound = await _walletRepository.FindSingleAsync(w => w.UserId == command.UserId, false, cancellationToken);
         Guid walletId;
+        var consultationFee = command.ConsultationFee * 90 / 100;
         double balanceAfterTransaction;
         if (walletFound is null)
         {
             walletId = new UuidV7().Value;
-            var walletAdded = Wallet.Create(walletId, command.ConsultationFee, command.UserId);
+            var walletAdded = Wallet.Create(walletId, consultationFee, command.UserId);
             _walletRepository.Add(walletAdded);
-            balanceAfterTransaction = command.ConsultationFee;
+            balanceAfterTransaction = consultationFee;
         }
         else
         {
-            balanceAfterTransaction = walletFound.Revenue + command.ConsultationFee;
+            balanceAfterTransaction = walletFound.Revenue + consultationFee;
             walletFound.Update(balanceAfterTransaction);
             _walletRepository.Update(walletFound);
             walletId = walletFound.Id;
@@ -42,7 +43,7 @@ public class ReceiveMoneyFromConsultationCommandHandler : ICommandHandler<Receiv
 
         var transactionId = new UuidV7().Value;
         var description = $"Tiền thanh toán từ cuộc từ vấn với Id: {command.ConversationId}";
-        var walletTransaction = WalletTransaction.Create(transactionId, walletId, command.ConsultationFee, TransactionDirectionType.In, balanceAfterTransaction, TransactionTypeType.ConsultationFee, description);
+        var walletTransaction = WalletTransaction.Create(transactionId, walletId, consultationFee, TransactionDirectionType.In, balanceAfterTransaction, TransactionTypeType.ConsultationFee, description);
         _walletTransactionRepository.Add(walletTransaction);
         return Result.Success(new Success("",""));
     }

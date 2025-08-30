@@ -22,6 +22,6 @@ public class ConsultationIntegrationEventHandler
 
     public async Task Handle(ConsultationEndedIntegrationEvent @event, CancellationToken cancellationToken)
     {
-        await sender.Send(new ReceiveMoneyFromConsultationCommand{UserId = @event.DoctorId, ConsultationFee = @event.ConsultationFee}, cancellationToken);
+        await sender.Send(new ReceiveMoneyFromConsultationCommand{ ConversationId = @event.ConversationId, UserId = @event.DoctorId, ConsultationFee = @event.ConsultationFee}, cancellationToken);
     }
 }

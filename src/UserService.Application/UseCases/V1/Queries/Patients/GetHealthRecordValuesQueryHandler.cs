@@ -28,10 +28,14 @@ public sealed class GetHealthRecordValuesQueryHandler
         List<RecordType>? recordTypes = null;
         if (query.RecordTypes is { Count: > 0 })
             recordTypes = query.RecordTypes.Select(r => r.ToEnum<RecordEnum, RecordType>()).ToList();
-        
+
         var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
-        var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
-        var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
+        var fromDate = query.FromDate.HasValue
+            ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc)
+            : today.Date;
+        var toDate = query.ToDate.HasValue
+            ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc)
+            : today.AddDays(1).Date;
 
         IQueryable<HealthRecord> healthRecordsQuery;
         if (!query.IsBelongToDoctorTemplate)
@@ -45,14 +49,15 @@ public sealed class GetHealthRecordValuesQueryHandler
         {
             healthRecordsQuery = _context.HealthRecords
                 .Where(hr => hr.PatientProfileId == patientId
-                             && (hr.CarePlanMeasurementInstance == null || hr.CarePlanMeasurementInstance.DoctorProfileId != null)
+                             && (hr.CarePlanMeasurementInstance == null ||
+                                 hr.CarePlanMeasurementInstance.DoctorProfileId != null)
                              && hr.MeasuredAt.AddHours(7).Date >= fromDate
                              && hr.MeasuredAt.AddHours(7).Date <= toDate);
         }
 
         if (recordTypes is not null)
             healthRecordsQuery = healthRecordsQuery.Where(hr => recordTypes.Contains(hr.RecordType));
-        
+
         if (query.Newest)
         {
             if (query.OnePerType)
@@ -71,16 +76,18 @@ public sealed class GetHealthRecordValuesQueryHandler
         var healthRecords = await healthRecordsQuery.AsNoTracking().ToListAsync(cancellationToken);
 
         var dtos = healthRecords.Select(hr => new HealthRecordDto(
-            hr.PatientProfileId,
-            hr.RecordType.ToEnum<RecordType, RecordEnum>(),
-            MapHealthRecordValueToDto(hr.RecordType, hr.RecordValue),
-            hr.MeasuredAt,
-            hr.PersonNote,
-            hr.AssistantNote
-        )).ToList();
+                hr.PatientProfileId,
+                hr.RecordType.ToEnum<RecordType, RecordEnum>(),
+                MapHealthRecordValueToDto(hr.RecordType, hr.RecordValue),
+                hr.MeasuredAt,
+                hr.PersonNote,
+                hr.AssistantNote
+            ))
+            .ToList();
 
         // Thêm các loại chỉ số không có dữ liệu
         AddNotFoundRecordTypeInHealthRecords(dtos, query.RecordTypes);
+        dtos = dtos.OrderBy(hr => hr.RecordType).ToList();
 
         // Tính min và max
         (double? min, double? max) min_max = (null, null);
@@ -109,7 +116,7 @@ public sealed class GetHealthRecordValuesQueryHandler
                 {
                     // Các chỉ số khác: dùng cùng một giá trị để tính min và max
                     var extractedValues = values.Select(hr => GetValueByType(hr, recordType))
-                                                .Where(v => v > 0);
+                        .Where(v => v > 0);
 
                     if (extractedValues.Any())
                     {
@@ -119,8 +126,8 @@ public sealed class GetHealthRecordValuesQueryHandler
             }
         }
 
-        var minMaxDto = recordTypes?.Count == 1 
-            ? new MinMax(min_max.max ?? 0, min_max.min ?? 0) 
+        var minMaxDto = recordTypes?.Count == 1
+            ? new MinMax(min_max.max ?? 0, min_max.min ?? 0)
             : null;
 
         var response = new GetHealthRecordResponse(HealthRecords: dtos, MinMax: minMaxDto);
@@ -159,9 +166,10 @@ public sealed class GetHealthRecordValuesQueryHandler
 
             RecordType.HbA1c when value is HbA1cValue hba1c =>
                 new HbA1cValueDto("hba1c", hba1c.Value, hba1c.Unit),
-            
+
             RecordType.Bmi when value is BmiValue bmi =>
-                new BmiValueDto("bmi", bmi.Bmi, bmi.Weight, bmi.Height, bmi.BmiUnit, bmi.WeightUnit, bmi.HeightUnit, bmi.Level.ToEnum<BmiLevelType, BmiLevelEnum>()),
+                new BmiValueDto("bmi", bmi.Bmi, bmi.Weight, bmi.Height, bmi.BmiUnit, bmi.WeightUnit, bmi.HeightUnit,
+                    bmi.Level.ToEnum<BmiLevelType, BmiLevelEnum>()),
 
             _ => null
         };
