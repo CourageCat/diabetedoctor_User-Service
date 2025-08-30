@@ -6,6 +6,7 @@ public class UserPackage : AggregateRoot<Guid>
     public double ConsultationFee { get; private set; }
     public int TotalSessions { get; private set; }
     public int RemainingSessions { get; private set; }
+    public TimeSpan Durations { get; private set; }
     public DateTime? ExpireDate { get; private set; }
     public PackageStatusType Status { get; private set; }
     public Guid UserId { get; private set; }
@@ -19,7 +20,7 @@ public class UserPackage : AggregateRoot<Guid>
         
     }
 
-    public UserPackage(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, DateTime expireDate, Guid userId, Guid servicePackageId)
+    public UserPackage(Guid id, string packageName, double consultationFee, int totalSessions, int remainingSessions, PackageStatusType status, DateTime? expireDate, Guid userId, Guid servicePackageId)
     {
         Id = id;
         PackageName = packageName; 
