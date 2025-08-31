@@ -106,7 +106,7 @@ Instruction
 6. Use a warm, conversational, and supportive tone.
 7. Write ONLY in Vietnamese.
 8. Maximum 80 words.
-9. Limit to 3–5 bullet points only.
+9. Combine 3–5 ideas into one single sentence only, no line breaks, contain “-” and icon at first ideas.
 10. Do NOT mention you are an AI or assistant.
 11. Do NOT return any JSON, or heading — just markdown.
 12. Never give strict medical advice — only soft observations or suggestions.
@@ -114,12 +114,9 @@ Instruction
 ==============================
 Example Output (in Vietnamese)
 ==============================
-- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, hơi **cao** sau bữa ăn.
-- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. 
-- 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
+- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, hơi **cao** sau bữa ăn.- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
 
-- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức **bình thường**.  
-- 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
+- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
 ==============================
 Reminder
 ==============================

@@ -212,17 +212,17 @@ public static class SeedData
         if (!context.ServicePackages.Any())
         {
             var servicePackage1 =
-                ServicePackage.Create(servicePackage1Id, "Gói tư vấn riêng với 5 lượt có thời hạn 30 ngày",
+                ServicePackage.Create(servicePackage1Id, "Gói Cơ bản",
                     "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 5 lượt tư vấn, có giá 10 nghìn VNĐ và có thời hạn 30 ngày",
-                    10000, 5, TimeSpan.FromDays(30), Guid.Parse("0198b2b5-c734-7228-1a70-ff1be7ea8fc1"));
+                    10000, 5, TimeSpan.FromDays(30), adminId);
             
             var servicePackage2 = 
-                ServicePackage.Create(servicePackage2Id, "Gói tư vấn riêng với 20 lượt có thời hạn 90 ngày",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 20 lượt tư vấn, có giá 400 nghìn VNĐ và có thời hạn 90 ngày", 400000, 20, TimeSpan.FromDays(90), Guid.Parse("0198b2b5-c734-7228-1a70-ff1be7ea8fc1"));
+                ServicePackage.Create(servicePackage2Id, "Gói Nâng cao",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 20 lượt tư vấn, có giá 400 nghìn VNĐ và có thời hạn 90 ngày", 400000, 20, TimeSpan.FromDays(90), adminId);
             
             var servicePackage3 = 
-                ServicePackage.Create(servicePackage3Id, "Gói tư vấn riêng với 10 lượt có thời hạn 60 ngày",
-                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 10 lượt tư vấn, có giá 250 nghìn VNĐ và có thời hạn 60 ngày", 250000, 10, TimeSpan.FromDays(60), Guid.Parse("0198b2b5-c734-7228-1a70-ff1be7ea8fc1"));
+                ServicePackage.Create(servicePackage3Id, "Gói Tiện lợi",
+                    "Gói dịch vụ tư vấn riêng cho khách hàng với bác sĩ, có 10 lượt tư vấn, có giá 250 nghìn VNĐ và có thời hạn 60 ngày", 250000, 10, TimeSpan.FromDays(60), adminId);
             context.ServicePackages.AddRange(new List<ServicePackage>()
             {
                 servicePackage1,

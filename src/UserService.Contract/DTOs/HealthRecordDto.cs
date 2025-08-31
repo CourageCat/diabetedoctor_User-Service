@@ -6,5 +6,5 @@ public record HealthRecordDto(
     object? HealthRecord = null,
     DateTime? MesurementAt = null,
     string? PersonNote = null,
-    string? AssistantNote = null
+    List<string>? AssistantNote = null
 );

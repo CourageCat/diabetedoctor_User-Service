@@ -74,14 +74,13 @@ public sealed class GetHealthRecordValuesQueryHandler
         }
 
         var healthRecords = await healthRecordsQuery.AsNoTracking().ToListAsync(cancellationToken);
-
         var dtos = healthRecords.Select(hr => new HealthRecordDto(
                 hr.PatientProfileId,
                 hr.RecordType.ToEnum<RecordType, RecordEnum>(),
                 MapHealthRecordValueToDto(hr.RecordType, hr.RecordValue),
                 hr.MeasuredAt,
                 hr.PersonNote,
-                hr.AssistantNote
+                hr.AssistantNote?.Split("- ", StringSplitOptions.RemoveEmptyEntries).ToList() ?? null
             ))
             .ToList();
 
