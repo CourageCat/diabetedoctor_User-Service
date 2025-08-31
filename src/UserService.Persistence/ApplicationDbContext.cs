@@ -31,6 +31,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<UserInfo> UserInfos { get; set; }
     public DbSet<PatientProfile> PatientProfiles { get; set; }
     public DbSet<HealthRecord> HealthRecords { get; set; }
+    public DbSet<HealthRecordSummary> HealthRecordSummaries { get; set; }
     public DbSet<CarePlanMeasurementTemplate> CarePlanMeasurements { get; set; }
     public DbSet<CarePlanMeasurementInstance> CarePlanMeasurementInstances { get; set; }
     public DbSet<Media> Medias { get; set; }

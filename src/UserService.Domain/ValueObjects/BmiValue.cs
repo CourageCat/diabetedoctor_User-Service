@@ -30,12 +30,15 @@ public sealed class BmiValue : HealthRecordValue
 
     private static BmiLevelType DetermineLevel(double bmi)
     {
-        if (bmi < 18.5) return BmiLevelType.Underweight;
-        if (bmi < 25) return BmiLevelType.Normal;
-        if (bmi < 30) return BmiLevelType.Overweight;
-        if (bmi < 35) return BmiLevelType.ObeseClass1;
-        if (bmi < 40) return BmiLevelType.ObeseClass2;
-        return BmiLevelType.ObeseClass3;
+        return bmi switch
+        {
+            < 18.5 => BmiLevelType.Underweight,
+            < 25 => BmiLevelType.Normal,
+            < 30 => BmiLevelType.Overweight,
+            < 35 => BmiLevelType.ObeseClass1,
+            < 40 => BmiLevelType.ObeseClass2,
+            _ => BmiLevelType.ObeseClass3
+        };
     }
 
     public static BmiValue Of(double weight, double height, string weightUnit = "kg", string heightUnit = "cm", string bmiUnit = "kg/m2")
@@ -45,6 +48,12 @@ public sealed class BmiValue : HealthRecordValue
 
         if (height <= 0)
             throw new ArgumentException("Chỉ số chiều cao phải lớn hơn 0.");
+        
+        if (height > 600)
+            throw new ArgumentException("Chỉ số cân nặng không được vượt quá chỉ số tối đa (600kg).");
+        
+        if (height > 250)
+            throw new ArgumentException("Chỉ số chiều cao không được vượt quá chỉ số tối đa (250cm)");
 
         if (string.IsNullOrWhiteSpace(weightUnit))
             throw new ArgumentException("Đơn vị cân nặng bắt buộc.");

@@ -23,6 +23,10 @@ public sealed class PatientProfile : AggregateRoot<Guid>
     // Bản ghi sức khỏe
     private readonly List<HealthRecord> _healthRecords = [];
     public IReadOnlyCollection<HealthRecord> HealthRecords => _healthRecords.AsReadOnly();
+    
+    // Bản tóm tắt chỉ số sức khỏe
+    private readonly List<HealthRecordSummary> _healthRecordSummaries = [];
+    public IReadOnlyCollection<HealthRecordSummary> HealthRecordSummaries => _healthRecordSummaries.AsReadOnly();
 
     // Mẫu lịch đo đường huyết
     private readonly List<CarePlanMeasurementTemplate> _carePlanMeasurementTemplates = [];

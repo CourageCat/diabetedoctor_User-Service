@@ -99,7 +99,8 @@ Instruction
 1. Determine whether the measurement is high, low, or normal.
 2. At the first bullet point, use:
    - 🟢 if the measurement is normal
-   - 🔴 if the measurement is high or low (abnormal)
+   - 🔴 if the measurement is high (abnormal)
+   - 🟣 if the measurement is low (abnormal)
 3. If context is provided, consider it in your explanation. If empty, skip it.
 4. Use the patient’s note to guess possible reasons for the result.
 5. Provide kind, encouraging suggestions for next time.
@@ -114,9 +115,11 @@ Instruction
 ==============================
 Example Output (in Vietnamese)
 ==============================
-- 🔴 Đường huyết sáng nay của bạn là **180 mg/dL**, hơi **cao** sau bữa ăn.- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
+- 🔴 Đường huyết sáng nay của bạn là **180 mmol/L**, hơi **cao** sau bữa ăn.- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
 
-- 🟢 Đường huyết buổi chiều của bạn là **95 mg/dL**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
+- 🟢 Đường huyết buổi chiều của bạn là **95 mmol/L**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
+
+- 🟣 Đường huyết buổi sáng của bạn là 3.2 mmol/L, thấp hơn mức bình thường lúc đói.- 😴 Có thể do tối qua ăn ít hoặc bỏ bữa sáng.- 🌱 Lần sau bạn nên chuẩn bị bữa nhẹ giàu protein hoặc trái cây để giữ mức ổn định hơn.
 ==============================
 Reminder
 ==============================

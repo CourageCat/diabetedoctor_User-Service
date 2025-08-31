@@ -24,11 +24,18 @@ public sealed class BloodGlucoseValue : HealthRecordValue
 
     public static BloodGlucoseValue Of(double value, BloodGlucoseMeasureTimeType measureTimeType, string unit = "mmol/L")
     {
-        if (value < 0)
-            throw new ArgumentException("Giá trị đường huyết không được âm.");
-
-        var level = AssessLevel(value, measureTimeType);
-        return new BloodGlucoseValue(value, unit, level, measureTimeType);
+        switch (value)
+        {
+            case <= 0:
+                throw new ArgumentException("Giá trị đường huyết không được âm hoặc bằng 0.");
+            case > 16.7:
+                throw new ArgumentException("Giá trị đường huyết không được vượt quá chỉ số tối đa (16.7 mmol/L).");
+            default:
+            {
+                var level = AssessLevel(value, measureTimeType);
+                return new BloodGlucoseValue(value, unit, level, measureTimeType);
+            }
+        }
     }
 
     private static BloodGlucoseLevelType AssessLevel(double mmol, BloodGlucoseMeasureTimeType timeType)

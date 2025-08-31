@@ -21,6 +21,7 @@ public sealed class HealthRecord : DomainEntity<Guid>
     public string? PersonNote { get; private set; }
     public string? AssistantNote { get; private set; }
     public string? DoctorNote { get; private set; }
+    public PatientProfile PatientProfile { get; private set; } = default!;
 
     // Lịch đo đường huyết từng ngày
     public CarePlanMeasurementInstance? CarePlanMeasurementInstance { get; private set; } = null!;
