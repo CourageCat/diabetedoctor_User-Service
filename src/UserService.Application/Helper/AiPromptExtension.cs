@@ -119,7 +119,7 @@ Example Output (in Vietnamese)
 
 - 🟢 Đường huyết buổi chiều của bạn là **95 mmol/L**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
 
-- 🟣 Đường huyết buổi sáng của bạn là 3.2 mmol/L, thấp hơn mức bình thường lúc đói.- 😴 Có thể do tối qua ăn ít hoặc bỏ bữa sáng.- 🌱 Lần sau bạn nên chuẩn bị bữa nhẹ giàu protein hoặc trái cây để giữ mức ổn định hơn.
+- 🟣 Đường huyết buổi sáng của bạn là **3.2 mmol/L**, **thấp** hơn mức bình thường lúc đói.- 😴 Có thể do tối qua ăn ít hoặc bỏ bữa sáng.- 🌱 Lần sau bạn nên chuẩn bị bữa nhẹ giàu protein hoặc trái cây để giữ mức ổn định hơn.
 ==============================
 Reminder
 ==============================
