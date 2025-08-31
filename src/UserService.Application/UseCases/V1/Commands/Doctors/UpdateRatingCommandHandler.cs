@@ -18,7 +18,11 @@ public sealed class UpdateRatingCommandHandler : ICommandHandler<UpdateRatingCom
         {
             throw new Exception("Doctor not found");
         }
-        doctorFound.UpdateRating(command.Rating, command.NumberOfRating);
+        double total = doctorFound.NumberOfRating;
+        double newRate = command.Rating;
+        double avg = (doctorFound.Rating * total + newRate) / (total + 1);
+        double doctorRating = Math.Round(avg * 10.0) / 10.0;
+        doctorFound.UpdateRating(doctorRating);
         _doctorProfileRepository.Update(doctorFound);
         return Result.Success(new Success("", ""));
     }

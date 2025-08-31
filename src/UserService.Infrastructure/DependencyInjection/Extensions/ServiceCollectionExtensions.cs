@@ -62,13 +62,13 @@ public static class ServiceCollectionExtensions
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
-        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>
+        builder.AddKafkaEventConsumer<ConsultationSubscriber>(kafkaSettings, options =>
         {
             options.KafkaGroupId = kafkaSettings.ConsultationTopicConsumerGroup;
             options.Topic = kafkaSettings.ConsultationTopic;
             options.IntegrationEventFactory = IntegrationEventFactory.Instance;
             options.ServiceName = nameof(UserService);
-            options.AcceptEvent = e => e.IsEvent<ConsultationBookedIntegrationEvent, ConsultationCancelledIntegrationEvent, ConsultationEndedIntegrationEvent>();
+            options.AcceptEvent = e => e.IsEvent<ConsultationBookedIntegrationEvent, ConsultationCancelledIntegrationEvent, ConsultationEndedIntegrationEvent, ConsultationReviewedIntegrationEvent>();
         }, kafkaSettings.ConsultationConnectionName);
     }
     

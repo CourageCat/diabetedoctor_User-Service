@@ -24,7 +24,7 @@ public class ReceiveMoneyFromConsultationCommandHandler : ICommandHandler<Receiv
         }
         var walletFound = await _walletRepository.FindSingleAsync(w => w.UserId == command.UserId, false, cancellationToken);
         Guid walletId;
-        var consultationFee = command.ConsultationFee * 90 / 100;
+        var consultationFee = command.ConsultationFee;
         double balanceAfterTransaction;
         if (walletFound is null)
         {

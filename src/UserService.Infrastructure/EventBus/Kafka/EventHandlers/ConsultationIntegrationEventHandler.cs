@@ -8,7 +8,8 @@ public class ConsultationIntegrationEventHandler
     (ISender sender)
     : IIntegrationEventHandler<ConsultationBookedIntegrationEvent>,
         IIntegrationEventHandler<ConsultationCancelledIntegrationEvent>,
-        IIntegrationEventHandler<ConsultationEndedIntegrationEvent>
+        IIntegrationEventHandler<ConsultationEndedIntegrationEvent>,
+        IIntegrationEventHandler<ConsultationReviewedIntegrationEvent>
 {
     public async Task Handle(ConsultationBookedIntegrationEvent @event, CancellationToken cancellationToken)
     {
@@ -23,5 +24,10 @@ public class ConsultationIntegrationEventHandler
     public async Task Handle(ConsultationEndedIntegrationEvent @event, CancellationToken cancellationToken)
     {
         await sender.Send(new ReceiveMoneyFromConsultationCommand{ ConversationId = @event.ConversationId, UserId = @event.DoctorId, ConsultationFee = @event.ConsultationFee}, cancellationToken);
+    }
+
+    public async Task Handle(ConsultationReviewedIntegrationEvent @event, CancellationToken cancellationToken)
+    {
+        await sender.Send(new UpdateRatingCommand{ DoctorId = @event.DoctorId, Rating = @event.Rating}, cancellationToken);
     }
 }
