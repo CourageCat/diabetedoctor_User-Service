@@ -74,7 +74,7 @@ public sealed class CreatePatientCommandHandler : ICommandHandler<CreatePatientP
         // Bước 5: Lưu xuống Database
         _patientProfileRepo.Add(patientProfile);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        var domainEvent = PatientProfileCreatedDomainEvent.Create(command, patientProfile.Id);
+        var domainEvent = PatientProfileCreatedDomainEvent.Create(command, userInfo.Id, userInfo.DisplayName, patientProfile.Id);
         await _publisher.Publish(domainEvent, cancellationToken);
         // Bước 6: Xóa cache sđt
         await _responseCacheService.DeleteCacheResponseAsync(cacheKey);

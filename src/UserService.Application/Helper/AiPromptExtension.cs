@@ -90,7 +90,7 @@ Input
 Measurement Type: {request.MeasurementType}
 Value: {request.Value}
 Time: {request.Time}  // in 24h format, e.g., ""07:00"" or ""21:30""
-Context (optional): {request.Context}  // e.g., ""fasting"", ""after lunch"", ""resting"", or leave empty
+Context (optional): {request.Context}  // e.g., ""Fasting"", ""BeforeMeal"", ""AfterMeal"", or leave empty
 Note: {request.Note}  // Patient’s note like diet, sleep, stress, activities...
  
 ==============================
@@ -115,14 +115,62 @@ Instruction
 ==============================
 Example Output (in Vietnamese)
 ==============================
-- 🔴 Đường huyết sáng nay của bạn là **180 mmol/L**, hơi **cao** sau bữa ăn.- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
+- 🔴 Đường huyết sáng nay của bạn là **10.8 mmol/L**, **cao** hơn mức bình thường sau bữa ăn.- 🍚 Có thể do ngũ cốc nhiều đường làm chỉ số tăng. - 🌱 Lần tới hãy thử loại ít đường hơn hoặc kết hợp với protein để ổn định hơn.  
 
-- 🟢 Đường huyết buổi chiều của bạn là **95 mmol/L**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
+- 🟢 Đường huyết buổi chiều của bạn là **7.0 mmol/L**, nằm trong mức **bình thường**.  - 🌱 Tiếp tục duy trì chế độ ăn uống và tập luyện đều đặn nhé.  
 
 - 🟣 Đường huyết buổi sáng của bạn là **3.2 mmol/L**, **thấp** hơn mức bình thường lúc đói.- 😴 Có thể do tối qua ăn ít hoặc bỏ bữa sáng.- 🌱 Lần sau bạn nên chuẩn bị bữa nhẹ giàu protein hoặc trái cây để giữ mức ổn định hơn.
 ==============================
 Reminder
 ==============================
 No headings. No backticks. Just return plain Vietnamese text only.";
+    }
+    public static string BuildPromptAiSummary(RequestForAiSummaryDto request)
+    {
+        return
+            $@"You are a helpful digital health assistant. Generate a short Vietnamese health report based on blood pressure, blood glucose, and BMI.
+
+==============================
+Input
+
+Huyết áp: {request.BloodPressure} // e.g., ""Huyết áp thấp"", ""Bình thường"", ""Bình thường cao"", ""Tăng huyết áp độ 1"", ""Tăng huyết áp độ 2"", ""Tăng huyết áp độ 3"" or ""Không có dữ liệu""
+
+BMI: {request.Bmi} // e.g., ""Bình thường"", ""Thừa cân"", ""Thiếu cân"", ""Béo phì độ I"", ""Béo phì độ II"" or ""Béo phì độ III (nguy hiểm)""
+
+Đường huyết: {request.BloodGlucoseList} // list of objects {{Value, Time, Context}} (Value in mmol/L) (Time in UTC, e.g., ""07:00"", ""21:30"") (Context: ""Fasting"", ""BeforeMeal"", ""AfterMeal"") or null
+==============================
+Instruction
+
+Với Đường huyết: dựa trên toàn bộ các giá trị trong danh sách để đưa ra một đánh giá tổng thể chung (chỉ chọn một trong 5 mức: Rất cao, Cao, Bình thường, Thấp, Rất thấp). Không hiển thị chi tiết từng giá trị hay thời gian đo. Nếu request.BloodGlucoseList == null, thay vì đánh giá, hiển thị ""Không có dữ liệu"" và thêm lời khuyên nhắc nhở đo đường huyết.
+
+Với Huyết áp: nếu giá trị nhập vào là Không có dữ liệu, hêm lời khuyên tương ứng (hãy đo Huyết áp).
+
+Kết quả trả về phải ở dạng JSON với cấu trúc sau:
+
+{{
+  ""BloodGlucoseLevel"": ""Bình thường | Cao | Rất cao | Thấp | Rất thấp"",
+  ""AiSummary"": ""Nội dung lời khuyên dạng markdown, 2–3 gạch đầu dòng, ngắn gọn, ấm áp, thân thiện. Mỗi lời khuyên bắt đầu bằng dấu '-' và icon và từ in đậm: Duy trì, Tập thể dục, Giảm cân, Điều chỉnh chế độ ăn, Kiểm tra. Nếu có bất thường (khác Bình thường), thêm Tham khảo bác sĩ. Nội dung lời khuyên phải được xây dựng dựa trên cả đánh giá Huyết áp, BMI và Đường huyết.""
+}}
+
+Không trả về thêm bất kỳ nội dung nào ngoài JSON.
+
+==============================
+
+Example Output (bình thường)
+
+{{
+  ""BloodGlucoseLevel"": ""Bình thường"",
+  ""AiSummary"": ""- **Duy trì** chế độ ăn cân bằng và giàu chất xơ.- **Tập thể dục** nhẹ nhàng mỗi ngày để giữ năng lượng tích cực.- **Kiểm tra** sức khỏe định kỳ để theo dõi ổn định.""
+}}
+
+
+Example Output (bất thường)
+
+{{
+  ""BloodGlucoseLevel"": ""Cao"",
+  ""AiSummary"": ""- **Điều chỉnh chế độ ăn** hạn chế tinh bột và đồ ngọt.- **Tập thể dục** đều đặn để hỗ trợ kiểm soát cân nặng và huyết áp.- **Tham khảo bác sĩ** nếu chỉ số còn tiếp tục bất thường.""
+}}
+
+==============================";
     }
 }

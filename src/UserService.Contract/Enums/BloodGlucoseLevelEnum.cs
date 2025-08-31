@@ -15,5 +15,8 @@ public enum BloodGlucoseLevelEnum
     Low,
 
     [Description("Rất thấp")]
-    VeryLow
+    VeryLow,
+    
+    [Description("Không có dữ liệu")]
+    NoInformation
 }

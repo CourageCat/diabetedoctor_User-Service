@@ -52,6 +52,8 @@ public static class PatientEndpoint
             .WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/patients/records/{patientId}", HandleGetHealthRecordsByDoctorAsync)
             .WithMetadata(new RequireRolesAttribute("Doctor"));
+        group.MapGet("/patients/records/summary", HandleGetHealthRecordSummariesAsync)
+            .WithMetadata(new RequireRolesAttribute("Patient"));
 
         // Care Plan Template
         group.MapPost("/patients/template", HandleCreateCarePlanTemplateAsync)
@@ -99,6 +101,8 @@ public static class PatientEndpoint
         // Dashboard
         group.MapGet("/admins/dashboard", HandleGetDashboardAsync).WithMetadata(
             new RequireRolesAttribute("SystemAdmin"));
+
+        //group.MapPost("/patients/test-summary-health-record", HandleTestSummaryHealthRecordAsync);
         
         return builder;
     }
@@ -280,6 +284,19 @@ public static class PatientEndpoint
 
         var result = await sender.Send(new GetHealthRecordValuesQuery(patientId, parsedRecordTypes, newest, isBelongToDoctorTemplate,
             fromDateParse, toDateParse, onePerType));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetHealthRecordSummariesAsync
+    (ISender sender, IUserContext context, [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null)
+    {
+        // Sửa lại
+        var userIdHeader = context.UserId;
+        if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+            return Results.Unauthorized();
+
+        var result = await sender.Send(new GetHealthRecordSummaryQuery(userId, fromDate, toDate));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
@@ -540,6 +557,15 @@ public static class PatientEndpoint
         var query = new GetDashboardQuery()
         {
             AdminId = userId,
+        };
+        var result = await sender.Send(query);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleTestSummaryHealthRecordAsync(ISender sender, IUserContext context)
+    {
+        var query = new TestSummaryHealthRecordCommand()
+        {
         };
         var result = await sender.Send(query);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

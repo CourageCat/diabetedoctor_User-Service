@@ -18,5 +18,8 @@ public enum BloodPressureLevelEnum
     HypertensionStage2,
 
     [Description("Tăng huyết áp độ 3")]
-    HypertensionStage3
+    HypertensionStage3,
+    
+    [Description("Không có dữ liệu")]
+    NoInformation
 }

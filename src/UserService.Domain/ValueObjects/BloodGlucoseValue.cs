@@ -46,8 +46,8 @@ public sealed class BloodGlucoseValue : HealthRecordValue
             {
                 < 3.0 => BloodGlucoseLevelType.VeryLow,
                 < 3.9 => BloodGlucoseLevelType.Low,
-                <= 7.2 => BloodGlucoseLevelType.Normal,
-                <= 10.0 => BloodGlucoseLevelType.High,
+                <= 5.5 => BloodGlucoseLevelType.Normal,
+                <= 6.9 => BloodGlucoseLevelType.High,
                 _ => BloodGlucoseLevelType.VeryHigh
             },
 
@@ -55,7 +55,7 @@ public sealed class BloodGlucoseValue : HealthRecordValue
             {
                 < 3.0 => BloodGlucoseLevelType.VeryLow,
                 < 3.9 => BloodGlucoseLevelType.Low,
-                <= 9.9 => BloodGlucoseLevelType.Normal,
+                <= 7.7 => BloodGlucoseLevelType.Normal,
                 <= 11.0 => BloodGlucoseLevelType.High,
                 _ => BloodGlucoseLevelType.VeryHigh
             },

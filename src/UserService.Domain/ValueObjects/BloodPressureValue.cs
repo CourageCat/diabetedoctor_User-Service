@@ -41,7 +41,7 @@ public sealed class BloodPressureValue : HealthRecordValue
         if (systolic >= 130 || diastolic >= 85)
             return BloodPressureLevelType.HighNormal;
 
-        if (systolic >= 120 || diastolic >= 80)
+        if (systolic >= 90 || diastolic >= 60)
             return BloodPressureLevelType.Normal;
 
         return BloodPressureLevelType.Low;
