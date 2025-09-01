@@ -288,15 +288,14 @@ public static class PatientEndpoint
     }
     
     private static async Task<IResult> HandleGetHealthRecordSummariesAsync
-    (ISender sender, IUserContext context, [FromQuery] DateTime? fromDate = null,
-        [FromQuery] DateTime? toDate = null)
+    (ISender sender, IUserContext context, [FromQuery] DateTime? date = null)
     {
         // Sửa lại
         var userIdHeader = context.UserId;
         if (string.IsNullOrWhiteSpace(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
             return Results.Unauthorized();
 
-        var result = await sender.Send(new GetHealthRecordSummaryQuery(userId, fromDate, toDate));
+        var result = await sender.Send(new GetHealthRecordSummaryQuery(userId, date));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
