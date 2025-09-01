@@ -13,7 +13,8 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
     private readonly IRepositoryBase<HealthRecordSummary, Guid> _healthRecordSummaryRepository;
     private readonly IAiService _aiService;
 
-    public TestSummaryHealthRecordCommandHandler(IRepositoryBase<HealthRecord, Guid> healthRecordRepository, IRepositoryBase<HealthRecordSummary, Guid> healthRecordSummaryRepository, IAiService aiService)
+    public TestSummaryHealthRecordCommandHandler(IRepositoryBase<HealthRecord, Guid> healthRecordRepository,
+        IRepositoryBase<HealthRecordSummary, Guid> healthRecordSummaryRepository, IAiService aiService)
     {
         _healthRecordRepository = healthRecordRepository;
         _healthRecordSummaryRepository = healthRecordSummaryRepository;
@@ -34,30 +35,39 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
                   hr.MeasuredAt.AddHours(7) <= to && hr.MeasuredAt.AddHours(7) >= from, cancellationToken)).ToList();
         BmiLevelEnum bmiLevel;
         BloodPressureLevelEnum bloodPressureLevel;
-        
+
         // Bmi
+        double bmiValue;
         var recentBmi = healthRecords.OrderByDescending(hr => hr.MeasuredAt)
             .FirstOrDefault(hr => hr.RecordType == RecordType.Bmi);
         if (recentBmi is null)
         {
-            var previousDayBmi  = (await _healthRecordRepository.FindAllAsync(
-                hr => hr.PatientProfileId == patientId, cancellationToken)).OrderByDescending(hr => hr.MeasuredAt).FirstOrDefault();
+            var previousDayBmi = (await _healthRecordRepository.FindAllAsync(
+                    hr => hr.PatientProfileId == patientId && hr.RecordType == RecordType.Bmi, cancellationToken))
+                .OrderByDescending(hr => hr.MeasuredAt).FirstOrDefault();
+            bmiValue = Math.Round(((BmiValue)previousDayBmi!.RecordValue).Bmi * 10.0) / 10.0;
             bmiLevel = DetermineBmiLevel(((BmiValue)previousDayBmi!.RecordValue).Bmi);
         }
         else
         {
+            bmiValue = Math.Round(((BmiValue)recentBmi.RecordValue).Bmi * 10.0) / 10.0;
             bmiLevel = DetermineBmiLevel(((BmiValue)recentBmi.RecordValue).Bmi);
         }
+
         // BloodPressures
+        double? meanBloodPressure;
         var meanBloodPressures = healthRecords.Where(hr => hr.RecordType == RecordType.BloodPressure).Select(hr =>
-            ((BloodPressureValue)hr.RecordValue).Diastolic + (((BloodPressureValue)hr.RecordValue).Systolic - ((BloodPressureValue)hr.RecordValue).Diastolic) / 3).ToList();
+                ((BloodPressureValue)hr.RecordValue).Diastolic + (((BloodPressureValue)hr.RecordValue).Systolic -
+                                                                  ((BloodPressureValue)hr.RecordValue).Diastolic) / 3)
+            .ToList();
         if (meanBloodPressures.Count != 0)
         {
-            var meanBloodPressure = meanBloodPressures.Average();
+            meanBloodPressure = Math.Round(meanBloodPressures.Average() * 10.0) / 10.0;
             bloodPressureLevel = DetermineBloodPressureLevel(meanBloodPressure);
         }
         else
         {
+            meanBloodPressure = null;
             bloodPressureLevel = BloodPressureLevelEnum.NoInformation;
         }
 
@@ -69,8 +79,8 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
                 Context = ((BloodGlucoseValue)hr.RecordValue).MeasureTimeType.GetDescription(),
                 Time = TimeOnly.FromDateTime(hr.MeasuredAt).AddHours(7),
             }).ToList();
-        var glucoseString = bloodGlucoses.Count == 0 
-            ? "null" 
+        var glucoseString = bloodGlucoses.Count == 0
+            ? "null"
             : string.Join(", ", bloodGlucoses.Select(x => $"{{Value:{x.Value}, Time:{x.Time}, Context:{x.Context}}}"));
 
         var request = new RequestForAiSummaryDto()
@@ -90,14 +100,14 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
         var bloodGlucoseLevelType = MapToBloodGlucoseLeve(healthRecordSummaryDto!.BloodGlucoseLevel);
         var healthRecordSummaryId = new UuidV7().Value;
         var healthRecordSummary = HealthRecordSummary.Create(healthRecordSummaryId, patientId, bloodPressureLevelType,
-            bloodGlucoseLevelType, bmiLevelType, aiSummary);
+            meanBloodPressure,
+            bloodGlucoseLevelType, bmiLevelType, bmiValue, aiSummary);
         _healthRecordSummaryRepository.Add(healthRecordSummary);
 
         return Result.Success(new Success("", ""));
-
     }
 
-    public static BloodPressureLevelEnum DetermineBloodPressureLevel(double map)
+    public static BloodPressureLevelEnum DetermineBloodPressureLevel(double? map)
     {
         return map switch
         {
@@ -110,7 +120,7 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
         };
     }
 
-    
+
     private static BmiLevelEnum DetermineBmiLevel(double bmi)
     {
         return bmi switch
@@ -126,32 +136,34 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
 
     private BloodGlucoseLevelType MapToBloodGlucoseLeve(string description)
     {
-        if (description.Equals(BloodGlucoseLevelType.Normal.GetDescription()))
+        if (description.Equals(BloodGlucoseLevelEnum.Normal.GetDescription()))
         {
             return BloodGlucoseLevelType.Normal;
         }
-        else if(description.Equals(BloodGlucoseLevelType.Low.GetDescription()))
+
+        if (description.Equals(BloodGlucoseLevelEnum.Low.GetDescription()))
         {
             return BloodGlucoseLevelType.Low;
         }
-        else if(description.Equals(BloodGlucoseLevelType.VeryLow.GetDescription()))
+
+        if (description.Equals(BloodGlucoseLevelEnum.VeryLow.GetDescription()))
         {
             return BloodGlucoseLevelType.VeryLow;
         }
-        else if(description.Equals(BloodGlucoseLevelType.High.GetDescription()))
+
+        if (description.Equals(BloodGlucoseLevelEnum.High.GetDescription()))
         {
             return BloodGlucoseLevelType.High;
         }
-        else if(description.Equals(BloodGlucoseLevelType.VeryHigh.GetDescription()))
+
+        if (description.Equals(BloodGlucoseLevelEnum.VeryHigh.GetDescription()))
         {
             return BloodGlucoseLevelType.VeryHigh;
         }
-        else
-        {
-            return BloodGlucoseLevelType.NoInformation;
-        }
+
+        return BloodGlucoseLevelType.NoInformation;
     }
-    
+
     private HealthRecordSummaryDto? ConvertAiResponseToHealthRecord(string? aiResponse)
     {
         var cleanedJson = aiResponse!.Trim();
