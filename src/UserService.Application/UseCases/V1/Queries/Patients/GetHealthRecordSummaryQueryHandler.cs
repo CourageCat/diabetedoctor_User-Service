@@ -6,7 +6,7 @@ using UserService.Contract.Services.Patients.Responses;
 namespace UserService.Application.UseCases.V1.Queries.Patients;
 
 public sealed class GetHealthRecordSummaryQueryHandler
-    : IQueryHandler<GetHealthRecordSummaryQuery, Success<List<HealthRecordSummaryResponse>>>
+    : IQueryHandler<GetHealthRecordSummaryQuery, Success<HealthRecordSummaryResponse?>>
 {
     private readonly ApplicationDbContext _context;
 
@@ -15,7 +15,7 @@ public sealed class GetHealthRecordSummaryQueryHandler
         _context = context;
     }
 
-    public async Task<Result<Success<List<HealthRecordSummaryResponse>>>> Handle(
+    public async Task<Result<Success<HealthRecordSummaryResponse?>>> Handle(
         GetHealthRecordSummaryQuery query,
         CancellationToken cancellationToken)
     {
@@ -28,9 +28,12 @@ public sealed class GetHealthRecordSummaryQueryHandler
             return FailureFromMessage(PatientErrors.ProfileNotExist);
 
         var today = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam);
-        var fromDate = query.FromDate.HasValue ? DateTime.SpecifyKind(query.FromDate.Value.Date, DateTimeKind.Utc) : today.Date;
-        var toDate = query.ToDate.HasValue ? DateTime.SpecifyKind(query.ToDate.Value.Date, DateTimeKind.Utc) : today.AddDays(1).Date;
-        var rawInstances = await _context.HealthRecordSummaries
+        var fromDate = query.Date.HasValue ? DateTime.SpecifyKind(query.Date.Value.Date, DateTimeKind.Utc) : today.Date;
+        var toDate = DateTime.SpecifyKind(
+            fromDate.Add(new TimeOnly(20, 00).ToTimeSpan()), // cộng giờ vào ngày
+            DateTimeKind.Utc
+        );        
+        var rawInstance = await _context.HealthRecordSummaries
             .Where(x =>
                 x.PatientProfileId == patientId &&
                 x.CreatedDate!.Value.AddHours(7).Date >= fromDate &&
@@ -38,30 +41,38 @@ public sealed class GetHealthRecordSummaryQueryHandler
             .Select(x => new {
                 x.Id,
                 x.BloodPressureLevel,
+                x.MeanBloodPressureValue,
                 x.BloodGlucoseLevel,
                 x.BmiLevel,
+                x.BmiValue,
                 x.AssistantNote,
                 x.CreatedDate
             })
             .OrderByDescending(x => x.CreatedDate)
-            .ToListAsync(cancellationToken);
-
-        var summaries = rawInstances
-            .Select(x => new HealthRecordSummaryResponse{
-                Id = x.Id.ToString(),
-                BloodPressureLevel = x.BloodPressureLevel.ToEnum<BloodPressureLevelType, BloodPressureLevelEnum>(),
-                BloodGlucoseLevel = x.BloodGlucoseLevel.ToEnum<BloodGlucoseLevelType, BloodGlucoseLevelEnum>(),
-                BmiLevel = x.BmiLevel.ToEnum<BmiLevelType, BmiLevelEnum>(),
-                AssistantNote = x.AssistantNote.Split("- ", StringSplitOptions.RemoveEmptyEntries).ToList(),
-                CreatedDate = x.CreatedDate!.Value
-            })
-            .ToList();
-
-        return Result.Success(new Success<List<HealthRecordSummaryResponse>>("", "", summaries));
+            .FirstOrDefaultAsync(cancellationToken);
+        HealthRecordSummaryResponse? result;
+        if (rawInstance is null)
+        {
+            result = null;
+        }
+        else
+        {
+            result =  new HealthRecordSummaryResponse{
+                Id = rawInstance.Id.ToString(),
+                BloodPressureLevel = rawInstance.BloodPressureLevel.ToEnum<BloodPressureLevelType, BloodPressureLevelEnum>(),
+                MeanBloodPressureValue = rawInstance.MeanBloodPressureValue,
+                BloodGlucoseLevel = rawInstance.BloodGlucoseLevel.ToEnum<BloodGlucoseLevelType, BloodGlucoseLevelEnum>(),
+                BmiLevel = rawInstance.BmiLevel.ToEnum<BmiLevelType, BmiLevelEnum>(),
+                BmiValue = rawInstance.BmiValue,
+                AssistantNote = rawInstance.AssistantNote.Split("- ", StringSplitOptions.RemoveEmptyEntries).ToList(),
+                CreatedDate = rawInstance.CreatedDate!.Value
+            };
+        }
+        return Result.Success(new Success<HealthRecordSummaryResponse?>("", "", result));
     }
 
-    private static Result<Success<List<HealthRecordSummaryResponse>>> FailureFromMessage(Error error)
+    private static Result<Success<HealthRecordSummaryResponse?>> FailureFromMessage(Error error)
     {
-        return Result.Failure<Success<List<HealthRecordSummaryResponse>>>(error);
+        return Result.Failure<Success<HealthRecordSummaryResponse?>>(error);
     }
 }

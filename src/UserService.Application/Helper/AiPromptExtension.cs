@@ -149,7 +149,7 @@ Kết quả trả về phải ở dạng JSON với cấu trúc sau:
 
 {{
   ""BloodGlucoseLevel"": ""Bình thường | Cao | Rất cao | Thấp | Rất thấp"",
-  ""AiSummary"": ""Nội dung lời khuyên dạng markdown, 2–3 gạch đầu dòng, ngắn gọn, ấm áp, thân thiện. Mỗi lời khuyên bắt đầu bằng dấu '-' và icon và từ in đậm: Duy trì, Tập thể dục, Giảm cân, Điều chỉnh chế độ ăn, Kiểm tra. Nếu có bất thường (khác Bình thường), thêm Tham khảo bác sĩ. Nội dung lời khuyên phải được xây dựng dựa trên cả đánh giá Huyết áp, BMI và Đường huyết.""
+  ""AiSummary"": ""Nội dung lời khuyên dạng markdown, 2–3 gạch đầu dòng, ngắn gọn khoảng 5 từ chỉ nhấn mạnh lời khuyên không cần giải thích, ấm áp, thân thiện. Mỗi lời khuyên bắt đầu bằng dấu '-' và icon và từ in đậm: Duy trì, Tập thể dục, Giảm cân, Điều chỉnh chế độ ăn, Kiểm tra. Nếu có bất thường (khác Bình thường), thêm Tham khảo bác sĩ. Nội dung lời khuyên phải được xây dựng dựa trên cả đánh giá Huyết áp, BMI và Đường huyết.""
 }}
 
 Không trả về thêm bất kỳ nội dung nào ngoài JSON.
