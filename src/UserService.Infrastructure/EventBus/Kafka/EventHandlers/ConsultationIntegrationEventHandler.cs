@@ -18,7 +18,7 @@ public class ConsultationIntegrationEventHandler
 
     public async Task Handle(ConsultationCancelledIntegrationEvent @event, CancellationToken cancellationToken)
     {
-        await sender.Send(new RefundConsultationSessionCommand{UserId = @event.UserId, UserPackageId = @event.UserPackageId}, cancellationToken);
+        await sender.Send(new RefundConsultationSessionCommand{UserId = @event.ReceiverUserId, UserPackageId = @event.UserPackageId}, cancellationToken);
     }
 
     public async Task Handle(ConsultationEndedIntegrationEvent @event, CancellationToken cancellationToken)
