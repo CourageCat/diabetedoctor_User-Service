@@ -141,15 +141,15 @@ BMI: {request.Bmi} // e.g., ""Bình thường"", ""Thừa cân"", ""Thiếu cân
 ==============================
 Instruction
 
-Với Đường huyết: dựa trên toàn bộ các giá trị trong danh sách để đưa ra một đánh giá tổng thể chung (chỉ chọn một trong 5 mức: Rất cao, Cao, Bình thường, Thấp, Rất thấp). Không hiển thị chi tiết từng giá trị hay thời gian đo. Nếu request.BloodGlucoseList == null, thay vì đánh giá, hiển thị ""Không có dữ liệu"" và thêm lời khuyên nhắc nhở đo đường huyết.
+Với Đường huyết: dựa trên toàn bộ các giá trị trong danh sách để đưa ra một đánh giá tổng thể chung (chỉ chọn một trong 5 mức: Rất cao, Cao, Bình thường, Thấp, Rất thấp). Không hiển thị chi tiết từng giá trị hay thời gian đo. Nếu giá trị nhập vào là ""null"", thay vì đánh giá, hiển thị ""Không có dữ liệu"" và thêm lời khuyên: Hãy đo đường huyết.
 
-Với Huyết áp: nếu giá trị nhập vào là Không có dữ liệu, hêm lời khuyên tương ứng (hãy đo Huyết áp).
+Với Huyết áp: nếu giá trị nhập vào là ""Không có dữ liệu"", thêm lời khuyên: Hãy đo huyết áp.
 
 Kết quả trả về phải ở dạng JSON với cấu trúc sau:
 
 {{
   ""BloodGlucoseLevel"": ""Bình thường | Cao | Rất cao | Thấp | Rất thấp"",
-  ""AiSummary"": ""Nội dung lời khuyên dạng markdown, 2–3 gạch đầu dòng, ngắn gọn khoảng 5 từ chỉ nhấn mạnh lời khuyên không cần giải thích, ấm áp, thân thiện. Mỗi lời khuyên bắt đầu bằng dấu '-' và icon và từ in đậm: Duy trì, Tập thể dục, Giảm cân, Điều chỉnh chế độ ăn, Kiểm tra. Nếu có bất thường (khác Bình thường), thêm Tham khảo bác sĩ. Nội dung lời khuyên phải được xây dựng dựa trên cả đánh giá Huyết áp, BMI và Đường huyết.""
+  ""AiSummary"": ""Nội dung lời khuyên dạng markdown, bắt buộc phải có 2–3 gạch đầu dòng, ngắn gọn khoảng 5 từ chỉ nhấn mạnh lời khuyên không cần giải thích, ấm áp, thân thiện. Mỗi lời khuyên bắt đầu bằng dấu '-' và icon và từ in đậm: Duy trì, Tập thể dục, Giảm cân, Điều chỉnh chế độ ăn, Kiểm tra. Nếu có bất thường (khác Bình thường), thêm Tham khảo bác sĩ. Nội dung lời khuyên phải được xây dựng dựa trên cả đánh giá Huyết áp, BMI và Đường huyết.""
 }}
 
 Không trả về thêm bất kỳ nội dung nào ngoài JSON.

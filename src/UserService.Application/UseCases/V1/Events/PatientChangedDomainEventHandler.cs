@@ -1,11 +1,14 @@
-﻿using System.Text.Json;
+﻿using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using UserService.Application.Helper;
 using UserService.Contract.EventBus.IntegrationEvents;
 using UserService.Contract.Infrastructure;
 using UserService.Contract.Services.Patients.Commands;
+using UserService.Contract.Settings;
 
 namespace UserService.Application.UseCases.V1.Events;
 
@@ -17,56 +20,73 @@ public sealed class PatientChangedDomainEventHandler
     private readonly ILogger<PatientChangedDomainEventHandler> _logger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAiService _aiService;
+    private readonly AiServiceSettings  _aiServiceSettings;
 
     public PatientChangedDomainEventHandler(IBackgroundTaskQueue taskQueue, IServiceScopeFactory scopeFactory,
-        ILogger<PatientChangedDomainEventHandler> logger, IUnitOfWork unitOfWork, IAiService aiService)
+        ILogger<PatientChangedDomainEventHandler> logger, IUnitOfWork unitOfWork, IAiService aiService, IOptions<AiServiceSettings> aiServiceConfigs)
     {
         _taskQueue = taskQueue;
         _scopeFactory = scopeFactory;
         _logger = logger;
         _unitOfWork = unitOfWork;
         _aiService = aiService;
+        _aiServiceSettings = aiServiceConfigs.Value;
     }
 
     public Task Handle(PatientProfileCreatedDomainEvent @event, CancellationToken cancellationToken)
+{
+    _taskQueue.QueueBackgroundWorkItem(async token =>
     {
-        _taskQueue.QueueBackgroundWorkItem(async token =>
+        using var scope = _scopeFactory.CreateScope();
+
+        try
         {
-            using var scope = _scopeFactory.CreateScope();
+            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var carePlantemplateRepo = scope.ServiceProvider
+                .GetRequiredService<IRepositoryBase<CarePlanMeasurementTemplate, Guid>>();
+            var carePlanInstanceRepo = scope.ServiceProvider
+                .GetRequiredService<IRepositoryBase<CarePlanMeasurementInstance, Guid>>();
 
-            try
+            // Khởi tạo 2 Task nhưng chưa await
+            var carePlanTask = GenerateCarePlanAsync(
+                @event.PatientId, unitOfWork,
+                carePlantemplateRepo, carePlanInstanceRepo,
+                @event.PatientProfile, token).ContinueWith(t =>
             {
-                var httpClientFactory = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>();
-                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-                var carePlantemplateRepo = scope.ServiceProvider
-                    .GetRequiredService<IRepositoryBase<CarePlanMeasurementTemplate, Guid>>();
-                var carePlanInstanceRepo = scope.ServiceProvider
-                    .GetRequiredService<IRepositoryBase<CarePlanMeasurementInstance, Guid>>();
+                if (t.IsFaulted)
+                    _logger.LogError(t.Exception, "carePlanTask failed");
+            }, token);
 
-                var patientRepo = scope.ServiceProvider.GetRequiredService<IRepositoryBase<PatientProfile, Guid>>();
-
-                await GenerateCarePlanAsync(@event.PatientId, httpClientFactory, unitOfWork,
-                    carePlantemplateRepo, carePlanInstanceRepo, patientRepo, @event.PatientProfile, token);
-                await _unitOfWork.SaveChangesAsync(token);
-            }
-            catch (Exception ex)
+            var generatePatientProfileInAiServiceTask = GeneratePatientProfileInAiServiceAsync(
+                @event.UserId, @event.FullName, @event.PatientId,
+                @event.PatientProfile, token).ContinueWith(t =>
             {
-                _logger.LogError(ex,
-                    "Failed to generate care plan in background for PatientProfileId: {PatientProfileId}",
-                    @event.PatientProfile);
-            }
-        });
+                if (t.IsFaulted)
+                    _logger.LogError(t.Exception, "generatePatientProfileInAiServiceTask failed");
+            }, token);
 
-        return Task.CompletedTask;
-    }
+            // Chạy song song và đợi cả hai hoàn thành
+            await Task.WhenAll(carePlanTask, generatePatientProfileInAiServiceTask);
+
+            await _unitOfWork.SaveChangesAsync(token);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Failed to generate care plan in background for PatientProfileId: {PatientProfileId}",
+                @event.PatientProfile);
+        }
+    });
+
+    return Task.CompletedTask;
+}
+
 
     private async Task GenerateCarePlanAsync(
         Guid patientId,
-        IHttpClientFactory httpClientFactory,
         IUnitOfWork unitOfWork,
         IRepositoryBase<CarePlanMeasurementTemplate, Guid> carePlanRepo,
         IRepositoryBase<CarePlanMeasurementInstance, Guid> carePlanInstanceRepo,
-        IRepositoryBase<PatientProfile, Guid> patientRepo,
         CreatePatientProfileCommand command,
         CancellationToken cancellationToken)
     {
@@ -117,6 +137,7 @@ public sealed class PatientChangedDomainEventHandler
             PastDiseases: pastDiseases,
             Lifestyle: lifestyle ?? "Không có tập thể dục"
         );
+        
         var propmt = AiPromptExtension.BuildPromptCarePlan(request);
         var response = await _aiService.GenerateContentAsync(propmt, cancellationToken);
         try
@@ -152,6 +173,82 @@ public sealed class PatientChangedDomainEventHandler
         {
             // ignored
         }
+    }
+    
+    private async Task GeneratePatientProfileInAiServiceAsync(
+        Guid userId,
+        string fullName,
+        Guid patientId,
+        CreatePatientProfileCommand command,
+        CancellationToken cancellationToken)
+    {
+        var age = DateTime.Today.Year - command.DateOfBirth.Year;
+        if (command.DateOfBirth.Date > DateTime.Today.AddYears(-age)) age--;
+
+        var gender = command.Gender.GetDescription();
+
+        var h = command.HeightCm / 100f;
+        float bmi = (float)(command.WeightKg / (h * h));
+
+        var diabetesType = command.Diabetes.GetDescription();
+        var insulinSchedule = command.InsulinInjectionFrequency?
+            .GetDescription();
+
+        var complications = command.Complications?.Count != 0
+            ? (command.Complications?
+                .Select(c => c.GetDescription())
+                .ToList() ?? new List<string>())
+            : new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(command.OtherComplicationDescription))
+        {
+            complications.Add(command.OtherComplicationDescription);
+        }
+
+        var pastDiseases = command.MedicalHistories?
+            .Select(p => p.GetDescription())
+            .ToList() ?? new List<string>();
+
+        var lifestyle = command.ExerciseFrequency
+            ?.GetDescription();
+
+        var treatmentMethod = command.Diabetes == DiabetesEnum.Type1
+            ? TreatmentMethodEnum.InsulinInjection.GetDescription()
+            : command.Type2TreatmentMethod
+                ?.GetDescription();
+
+        // Tạo options cho snake_case
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = new SnakeCaseNamingPolicy(),
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
+
+        // Tạo request DTO
+        var request = new CreatePatientInAiServiceRequestDto(
+            PatientId: patientId.ToString(),
+            Age: age,
+            Gender: gender,
+            Bmi: bmi,
+            DiabetesType: diabetesType,
+            InsulinSchedule: insulinSchedule ?? "Không có tần suất tiêm Insulin",
+            Complications: complications,
+            TreatmentMethod: treatmentMethod ?? "Không có phương pháp điều trị",
+            PastDiseases: pastDiseases,
+            Lifestyle: lifestyle ?? "Không có tập thể dục", 
+            UserId: userId.ToString(),
+            FullName: fullName
+        );
+
+        using var client = new HttpClient();
+        var responseCreatedProfileInAiService = await client.PostAsJsonAsync(
+            $"{_aiServiceSettings.Url}/api/v1/users",
+            request,
+            options,           // Gửi JSON với snake_case
+            cancellationToken
+        );
+        // Nếu API là POST JSON
+        responseCreatedProfileInAiService.EnsureSuccessStatusCode();
     }
 
     private static List<CarePlanMeasurementInstance> GenerateMeasurementInstancesForPatient(
@@ -191,6 +288,8 @@ public sealed class PatientChangedDomainEventHandler
 
         return instances;
     }
+    
+    
 
     private static TimeOnly MapPeriodToTime(HealthCarePlanPeriodType? period)
     {
@@ -210,13 +309,6 @@ public sealed class PatientChangedDomainEventHandler
             HealthCarePlanPeriodType.BeforeSleep => new TimeOnly(22, 30),
             _ => new TimeOnly(8, 0), // default fallback
         };
-    }
-
-    private PatientCreatedProfileIntegrationEvent MapToPatientCreatedProfileIntegrationEvent(
-        PatientProfile patientProfile)
-    {
-        return new PatientCreatedProfileIntegrationEvent
-            { UserId = patientProfile.UserId };
     }
 
     private List<CarePlanMeasurementItemDto>? ConvertAiResponseToListCarePlans(string? aiResponse)
@@ -239,5 +331,29 @@ public sealed class PatientChangedDomainEventHandler
             }
         };
         return JsonSerializer.Deserialize<List<CarePlanMeasurementItemDto>>(cleanedJson, options);
+    }
+}
+
+public class SnakeCaseNamingPolicy : JsonNamingPolicy
+{
+    public override string ConvertName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return name;
+
+        var builder = new System.Text.StringBuilder();
+        for (int i = 0; i < name.Length; i++)
+        {
+            var c = name[i];
+            if (char.IsUpper(c))
+            {
+                if (i > 0) builder.Append('_');
+                builder.Append(char.ToLower(c));
+            }
+            else
+            {
+                builder.Append(c);
+            }
+        }
+        return builder.ToString();
     }
 }

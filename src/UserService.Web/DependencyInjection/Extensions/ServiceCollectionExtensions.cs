@@ -15,7 +15,8 @@ public static class ServiceCollectionExtensions
             .Configure<RedisSettings>(configuration.GetSection(RedisSettings.SectionName))
             .Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName))
             .Configure<GeminiSettings>(configuration.GetSection(GeminiSettings.SectionName))
-            .Configure<PayOSSettings>(configuration.GetSection(PayOSSettings.SectionName));
+            .Configure<PayOSSettings>(configuration.GetSection(PayOSSettings.SectionName))
+            .Configure<AiServiceSettings>(configuration.GetSection(AiServiceSettings.SectionName));
         return services;
     }
     
@@ -36,9 +37,10 @@ public static class ServiceCollectionExtensions
         builder.Services.AddConfigurationAppSetting(builder.Configuration);
 
         builder.Services.AddCarter();
+        
+        builder.Services.AddScoped<ExceptionHandlingMiddleware>();
 
         builder.Services
-             .AddTransient<ExceptionHandlingMiddleware>()
              .AddTransient<RequireRoleMiddleware>();
 
         builder.Services.AddSwaggerServices();

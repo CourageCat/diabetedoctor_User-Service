@@ -11,6 +11,7 @@ public static class OutboxExtension
     {
         builder.Services.AddHostedService<OutboxBackgroundService>();
         builder.Services.AddHostedService<CarePlanNotificationBackgroundService>();
+        builder.Services.AddHostedService<UserPackageExpirationBackgroundService>();
     }
     
     public static void AddOutboxRetryBackgroundService(this IHostApplicationBuilder builder, Action<OutboxOptions> configure)

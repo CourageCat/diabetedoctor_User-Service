@@ -25,7 +25,7 @@ public class TestSummaryHealthRecordCommandHandler : ICommandHandler<TestSummary
         CancellationToken cancellationToken)
     {
         var patientId = Guid.Parse("0198b2d9-1783-73a6-8141-e86d95e5cbeb");
-        var from = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam).Date.AddDays(-1);
+        var from = DateTimeHelper.ToLocalTimeNow(NationEnum.VietNam).Date.AddDays(1);
         var to = DateTime.SpecifyKind(
             from.Add(new TimeOnly(20, 00).ToTimeSpan()), // cộng giờ vào ngày
             DateTimeKind.Utc
