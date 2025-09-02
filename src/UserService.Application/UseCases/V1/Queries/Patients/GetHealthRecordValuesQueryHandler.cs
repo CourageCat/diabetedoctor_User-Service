@@ -86,7 +86,17 @@ public sealed class GetHealthRecordValuesQueryHandler
 
         // Thêm các loại chỉ số không có dữ liệu
         AddNotFoundRecordTypeInHealthRecords(dtos, query.RecordTypes);
-        dtos = dtos.OrderBy(hr => hr.RecordType).ToList();
+        // Request: danh sách thứ tự cần sắp
+        // Tạo dictionary để ánh xạ thứ tự
+        var orderMap = query.RecordTypes
+            .Select((value, index) => new { value, index })
+            .ToDictionary(x => x.value, x => x.index);
+
+        // Sắp xếp theo thứ tự trong request
+        dtos = dtos
+            .OrderBy(hr => orderMap.ContainsKey(hr.RecordType!.Value) ? orderMap[hr.RecordType!.Value] : int.MaxValue)
+            .ToList();
+
 
         // Tính min và max
         (double? min, double? max) min_max = (null, null);
